@@ -759,6 +759,10 @@ let bonusTimer=null,bonusRemaining=20,bonusPoints=0,bonusHits=0,bonusTarget=null
 let recentWords=[], sessionSeed=0;
 
 const $=id=>document.getElementById(id);
+const store=(()=>{const mem={};let persist=true;const mk=k=>{try{const t=window[k];t.setItem("__t","1");t.removeItem("__t");return t}catch(e){persist=false;return{getItem:x=>mem[k+x]??null,setItem:(x,v)=>{mem[k+x]=String(v)}}}};const l=mk("localStorage"),s=mk("sessionStorage");return{l,s,get persist(){return persist}}})();
+function loadPlayers(){try{const a=JSON.parse(store.l.getItem("cq_players")||"[]");return Array.isArray(a)?a.filter(x=>x&&typeof x==="object"):[]}catch(e){return[]}}
+function savePlayers(a){try{store.l.setItem("cq_players",JSON.stringify(a))}catch(e){}}
+function loadRecent(){try{const a=JSON.parse(store.s.getItem("cq_recent")||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
 function show(id){["loginView","homeView","playView","bonusView","otherView"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
 function toast(s){$("toast").textContent=s;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),2200)}
 function speak(s){if(!("speechSynthesis"in window)){toast("此瀏覽器不支援語音播放");return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(s);u.lang="en-US";u.rate=.88;speechSynthesis.speak(u)}
@@ -768,17 +772,19 @@ function pickEnglishOther(correct,n){return shuffle(WORDS.map(x=>x.en).filter(x=
 function pickChineseOther(correct,n){return shuffle(WORDS.map(x=>x.zh).filter(x=>x!==correct)).slice(0,n)}
 function randomLetters(n){return Array.from({length:n},()=>String.fromCharCode(97+Math.floor(Math.random()*26)))}
 
-function login(){
+function login(){try{loginCore()}catch(e){console.error(e);toast("登入失敗："+(e&&e.message||e))}}
+function loginCore(){
  let c=$("classCode").value.trim().toUpperCase(),s=$("seat").value.trim(),n=$("nickname").value.trim(),p=$("pin").value.trim();
  if(!c||!s||!n||!/^\d{4}$/.test(p)){toast("請填妥班級、座號、暱稱及 4 位數密碼");return}
- let all=JSON.parse(localStorage.getItem("cq_players")||"[]");
- let found=all.find(x=>Number((x.c===c))+Number((x.s===s))+Number((x.n.toLowerCase()===n.toLowerCase()))>=2);
+ let all=loadPlayers();
+ let found=all.find(x=>Number((x.c===c))+Number((x.s===s))+Number((String(x.n||"").toLowerCase()===n.toLowerCase()))>=2);
  if(found&&found.pin!==p){toast("識別資料符合，但密碼不正確");return}
  if(!found){found={c,s,n,pin:p,data:fresh()};all.push(found)}else{found.c=c;found.s=s;found.n=n}
+ if(!found.data||typeof found.data!=="object")found.data=fresh();
  if(!found.data.bonusCleared)found.data.bonusCleared={};
- localStorage.setItem("cq_players",JSON.stringify(all));player=found;progress=player.data||fresh();if(!progress.everWrong)progress.everWrong={};if(!progress.bonusCleared)progress.bonusCleared={};if(!progress.pets)progress.pets=[];if(!progress.accessories)progress.accessories=[];if(progress.activePet===undefined)progress.activePet=null;if(progress.activeAcc===undefined)progress.activeAcc=null;player.data=progress;save();enterHome();
+ savePlayers(all);player=found;progress=player.data||fresh();if(!progress.everWrong)progress.everWrong={};if(!progress.bonusCleared)progress.bonusCleared={};if(!progress.pets)progress.pets=[];if(!progress.accessories)progress.accessories=[];if(progress.activePet===undefined)progress.activePet=null;if(progress.activeAcc===undefined)progress.activeAcc=null;player.data=progress;save();enterHome();if(!store.persist)toast("此瀏覽器禁止儲存資料，進度只會保留到關閉頁面");
 }
-function save(){if(!player)return;player.data=progress;let a=JSON.parse(localStorage.getItem("cq_players")||"[]");let i=a.findIndex(x=>x.c===player.c&&x.s===player.s&&x.n===player.n);if(i<0)a.push(player);else a[i]=player;localStorage.setItem("cq_players",JSON.stringify(a));renderStats();syncScore()}
+function save(){if(!player)return;player.data=progress;let a=loadPlayers();let i=a.findIndex(x=>x.c===player.c&&x.s===player.s&&x.n===player.n);if(i<0)a.push(player);else a[i]=player;savePlayers(a);renderStats();syncScore()}
 function enterHome(){show("homeView");renderStats();renderMap();renderPetBadge()}
 function logout(){player=null;progress=null;$("userBadge").textContent="尚未登入";show("loginView")}
 function avatarAccessoryHTML(id){
@@ -953,7 +959,7 @@ function buildQueue(levelIdx){
  let idxs=shuffle(WORDS.map((_,j)=>j));
  // Prefer words not recently used in this browser session
  try{
-  recentWords=JSON.parse(sessionStorage.getItem("cq_recent")||"[]");
+  recentWords=loadRecent();
  }catch(e){recentWords=[]}
  idxs.sort((a,b)=>{
   // 優先：目前錯題 > 曾經錯題 > 較少出現
@@ -1138,10 +1144,10 @@ function answer(ok,chosen){
  let f=$("feedback");f.classList.remove("hidden");let w=current.w;
  // track recent
  try{
-  recentWords=JSON.parse(sessionStorage.getItem("cq_recent")||"[]");
+  recentWords=loadRecent();
   recentWords=recentWords.filter(x=>x!==current.idx);
   recentWords.unshift(current.idx);
-  sessionStorage.setItem("cq_recent",JSON.stringify(recentWords.slice(0,24)));
+  try{store.s.setItem("cq_recent",JSON.stringify(recentWords.slice(0,24)))}catch(e){}
  }catch(e){}
 
  if(ok){
@@ -1457,7 +1463,7 @@ function showMyRecord(){
  show("otherView");
 }
 function showLeaderboard(){
- let a=JSON.parse(localStorage.getItem("cq_players")||"[]").sort((x,y)=>(y.data?.main||0)-(x.data?.main||0));
+ let a=loadPlayers().sort((x,y)=>(y.data?.main||0)-(x.data?.main||0));
  const medals=["🥇","🥈","🥉"];
  const top=a.slice(0,3);
  const podiumHtml = top.length?`<div class="lb-podium">${top.map((x,i)=>{
