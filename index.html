@@ -1817,6 +1817,22 @@ let prState = {
   particles: []
 };
 
+const prPetImgCache = {};
+
+function getPrPetImage(petInfo) {
+  if (!petInfo) return null;
+  // 優先使用 PET_CATALOG 的 src，否則嘗試對應 assets/pets/{id}.png
+  const src = petInfo.src || (typeof PETS_FOLDER !== "undefined" ? `${PETS_FOLDER}/${encodeURIComponent(petInfo.id)}.png` : `assets/pets/${encodeURIComponent(petInfo.id)}.png`);
+  if (!prPetImgCache[src]) {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.src = src;
+    prPetImgCache[src] = img;
+  }
+  const cached = prPetImgCache[src];
+  return (cached && cached.complete && cached.naturalWidth > 0) ? cached : null;
+}
+
 function ensurePetRoomData() {
   if (!progress) return;
   if (!progress.pets || !progress.pets.length) progress.pets = ["cat"];
@@ -1896,10 +1912,13 @@ function renderPetRoomUI() {
   $("prMoodText").textContent = mood;
 
   $("prPetSelect").innerHTML = progress.pets.map(id => {
-    const info = PET_CATALOG.find(x => x.id === id) || { id, name: id, emoji: "🐾" };
-    const isAct = id === activeId;
-    return `<button class="pr-pet-chip ${isAct ? "active" : ""}" onclick="switchRoomPet('${id}')">${info.emoji || "🌟"} ${info.name}</button>`;
-  }).join("");
+  const info = PET_CATALOG.find(x => x.id === id) || { id, name: id, emoji: "🐾" };
+  const isAct = id === activeId;
+  const iconHtml = info.src
+    ? `<img src="${info.src}" alt="${info.name}" style="width:22px;height:22px;object-fit:contain;image-rendering:pixelated;">`
+    : (info.emoji || "🌟");
+  return `<button class="pr-pet-chip ${isAct ? "active" : ""}" onclick="switchRoomPet('${id}')">${iconHtml} ${info.name}</button>`;
+}).join("");
 
   renderDecoGrid();
 }
@@ -2106,6 +2125,37 @@ function drawPixelRect(ctx, x, y, w, h, color) {
   ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
 }
 
+function drawRoomPet(ctx, petInfo, x, y, dir, action, tick) {
+  const img = getPrPetImage(petInfo);
+  const bob = action === "walk"
+    ? Math.abs(Math.sin(tick * 0.25)) * 5
+    : Math.sin(tick * 0.08) * 1.5;
+
+  ctx.save();
+  // 腳下陰影
+  ctx.fillStyle = "rgba(0,0,0,0.22)";
+  ctx.beginPath();
+  ctx.ellipse(x, y + 6, 18, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 關閉平滑以維持 8-bit 像素銳利度
+  ctx.imageSmoothingEnabled = false;
+  ctx.translate(x, y - bob);
+  if (dir < 0) ctx.scale(-1, 1);
+
+  if (img) {
+    const size = 48; // 像素房間內的寵物顯示大小，可依需求調整
+    ctx.drawImage(img, -size / 2, -size + 8, size, size);
+  } else {
+    // 圖片尚未載入或找不到檔案時，改回顯示 Emoji
+    ctx.font = "34px serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.fillText(petInfo?.emoji || "🐱", 0, 8);
+  }
+  ctx.restore();
+}
+
 function drawPetRoom(ctx) {
   const pr = progress.petRoom;
   const theme = PR_THEMES.find(t => t.id === pr.theme) || PR_THEMES[0];
@@ -2188,7 +2238,9 @@ function drawPetRoom(ctx) {
   }
 
   // Draw 8-bit Pixel Pet
-  drawPixelPet(ctx, prState.pet.x, prState.pet.y, prState.pet.dir, progress.activePet, prState.tick, prState.pet.action);
+  const activeId = progress.activePet;
+const pInfo = PET_CATALOG.find(p => p.id === activeId) || { id: activeId, name: "小夥伴", emoji: "🐱" };
+drawRoomPet(ctx, pInfo, prState.pet.x, prState.pet.y, prState.pet.dir, prState.pet.action, prState.tick);
 
   // Particles
   ctx.font = "14px serif";
