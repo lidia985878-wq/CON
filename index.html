@@ -803,6 +803,7 @@ function petIconHTML(p,accessoryId=progress?.activeAcc){
  if(p.id==="hefeng704") return `<span class="pet-icon-wrap pet-avatar-wrap"><img src="${HEFENG_PET_DATA}" alt="${p.name}">${a?avatarAccessoryHTML(a.id):""}</span>`;
  return `<span class="pet-icon-wrap pet-emoji-wrap"><span class="pet-emoji">${p.emoji}</span>${a?avatarAccessoryHTML(a.id):""}</span>`;
 }
+if(p.src) return `<span class="pet-icon-wrap pet-avatar-wrap"><img src="${p.src}" alt="${p.name}">${a?avatarAccessorySVG(a.id):""}</span>`;
 function petLogoHTML(){
  if(!progress||!progress.activePet) return "";
  let p=PET_CATALOG.find(x=>x.id===progress.activePet);
