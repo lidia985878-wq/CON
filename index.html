@@ -538,6 +538,235 @@ button:focus-visible,.node:focus-visible{outline:3px solid #e8b64d;outline-offse
 .seo-faq summary{cursor:pointer;font-weight:750;color:#24384c;font-size:14px}
 .seo-faq details p{margin:8px 0 0;font-size:13px;color:#4a5568}
 
+
+/* ===== 8-bit Pixel Pet Room ===== */
+#petRoomView {
+  background: linear-gradient(180deg, #fffdf8, #f7f0e2);
+  border: 2px solid #d4b886;
+}
+.pr-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.pr-header h2 {
+  margin: 0;
+  color: #244d73;
+  font-size: clamp(20px, 4vw, 26px);
+}
+.pr-header .pr-sub {
+  font-size: 12px;
+  color: #64748b;
+}
+.pr-currency {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #1a2744;
+  color: #ffe9a8;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 14px;
+  border: 2px solid #e8b64d;
+}
+.pr-layout {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 820px) {
+  .pr-layout { grid-template-columns: 1fr; }
+}
+.pr-stage-card {
+  background: #2b2118;
+  border: 4px solid #6b4e31;
+  border-radius: 16px;
+  padding: 10px;
+  box-shadow: inset 0 0 0 2px #a67c52, 0 10px 24px #0003;
+}
+.pr-canvas-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #f5ebd6;
+  border-radius: 8px;
+  overflow: hidden;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+#petRoomCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  cursor: pointer;
+}
+.pr-room-tip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  color: #f3e5cb;
+  font-size: 12px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pr-badge-lv {
+  background: #e8b64d;
+  color: #3d240b;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.pr-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pr-card {
+  background: #fff;
+  border: 2px solid #e8dfd0;
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.pr-card h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: #244d73;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.pr-pet-select {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.pr-pet-chip {
+  flex: 0 0 auto;
+  background: #f2f6fa;
+  color: #24384c;
+  border: 2px solid #cbd5e0;
+  box-shadow: none;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.pr-pet-chip.active {
+  background: #fff3c4;
+  border-color: #d69c32;
+  color: #5c3a0e;
+}
+.pr-bars {
+  display: grid;
+  gap: 8px;
+}
+.pr-bar-row {
+  display: grid;
+  grid-template-columns: 62px 1fr 40px;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.pr-bar-track {
+  height: 12px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid #cbd5e0;
+}
+.pr-bar-fill {
+  height: 100%;
+  transition: width 0.25s ease;
+}
+.pr-bar-fill.hunger { background: linear-gradient(90deg, #f6ad55, #dd6b20); }
+.pr-bar-fill.happy  { background: linear-gradient(90deg, #f687b3, #d53f8c); }
+.pr-bar-fill.clean  { background: linear-gradient(90deg, #63b3ed, #3182ce); }
+.pr-bar-fill.exp    { background: linear-gradient(90deg, #68d391, #2f855a); }
+.pr-care-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.pr-care-actions button {
+  padding: 9px 8px;
+  font-size: 13px;
+  min-height: 44px;
+  border-radius: 10px;
+}
+.pr-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.pr-tab {
+  flex: 1;
+  background: #edf2f7;
+  color: #2d3748;
+  box-shadow: none;
+  border: 2px solid #cbd5e0;
+  border-radius: 10px;
+  padding: 6px 8px;
+  font-size: 13px;
+  min-height: 38px;
+}
+.pr-tab.active {
+  background: #244d73;
+  color: #fff;
+  border-color: #1a365d;
+}
+.pr-deco-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.pr-deco-item {
+  background: #f8fafc;
+  border: 2px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  color: #1a202c;
+  box-shadow: none;
+  min-height: auto;
+}
+.pr-deco-item.placed {
+  background: #fffbeb;
+  border-color: #e8b64d;
+}
+.pr-deco-item .d-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 800;
+}
+.pr-deco-item .d-cost {
+  font-size: 11px;
+  color: #718096;
+  font-weight: 700;
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand">✦ CONFUCIUS QUEST<small>孔子文化英文冒險島</small></div><div class="pill" id="userBadge">尚未登入</div></header>
@@ -566,7 +795,7 @@ button:focus-visible,.node:focus-visible{outline:3px solid #e8b64d;outline-offse
  </div>
  <div class="selected-level" id="selectedLevel"><div class="selected-copy"><span class="muted">選擇地圖上的一個地點</span><h3>準備開始你的冒險了嗎？</h3><p>先點選發亮的任務點，查看挑戰內容。</p></div><button id="launchLevelBtn" disabled>開啟挑戰</button></div>
 </div>
-<div class="panel statrow map-shortcuts"><button class="pink" onclick="openZombie()">🧟 錯題殭屍谷</button><button class="gold" onclick="showLeaderboard()">🏆 排行榜</button><button class="secondary" onclick="showMyRecord()">📖 我的紀錄</button></div>
+<div class="panel statrow map-shortcuts"><button class="pink" onclick="openZombie()">🧟 錯題殭屍谷</button><button class="gold" onclick="showLeaderboard()">🏆 排行榜</button><button class="gold" onclick="openPetRoom()">🏠 寵物房間</button><button class="secondary" onclick="showMyRecord()">📖 我的紀錄</button></div>
 <div id="petHomeBox"></div>
 <div class="grid">
 <div class="panel bonus-card"><h3>🩴 加碼遊戲 · 打蟲養成</h3><p class="muted">每關通關後 20 秒：用拖鞋打蟑螂／老鼠！答對可能掉落寵物與配飾。</p><button id="bonusBtn" onclick="pickBonusReplay()" disabled>選擇加碼關卡 🔒</button></div>
@@ -592,6 +821,62 @@ button:focus-visible,.node:focus-visible{outline:3px solid #e8b64d;outline-offse
 <div class="actions"><button class="secondary" onclick="endBonusEarly()">結束加碼</button></div>
 </section>
 <section id="otherView" class="hidden panel"></section>
+<section id="petRoomView" class="hidden panel">
+  <div class="pr-header">
+    <div>
+      <h2>🎮 8-bit 像素寵物房間</h2>
+      <div class="pr-sub">點擊房間地板可讓寵物走過去，點擊寵物可互動摸頭！</div>
+    </div>
+    <div class="pr-currency">
+      <span>⭐ 星星：<b id="prStars">0</b></span>
+      <span>🪙 剩餘可用：<b id="prCoins">0</b></span>
+    </div>
+  </div>
+  <div class="pr-layout">
+    <div class="pr-stage-card">
+      <div class="pr-canvas-wrap">
+        <canvas id="petRoomCanvas" width="320" height="240"></canvas>
+      </div>
+      <div class="pr-room-tip">
+        <span><b id="prActiveName">小橘貓</b> <span class="pr-badge-lv" id="prLevelBadge">Lv.1</span></span>
+        <span id="prMoodText">心情很好，正在房間裡散步～</span>
+      </div>
+    </div>
+    <div class="pr-side">
+      <div class="pr-card">
+        <h3><span>切換寵物</span><span class="muted" id="prPetCount">1/11</span></h3>
+        <div class="pr-pet-select" id="prPetSelect"></div>
+      </div>
+      <div class="pr-card">
+        <h3><span>📊 寵物培養狀態</span><span class="muted" id="prExpText">EXP 0/100</span></h3>
+        <div class="pr-bars">
+          <div class="pr-bar-row"><span>🍖 飽食度</span><div class="pr-bar-track"><div class="pr-bar-fill hunger" id="prBarHunger" style="width:80%"></div></div><span id="prValHunger">80</span></div>
+          <div class="pr-bar-row"><span>💖 心情值</span><div class="pr-bar-track"><div class="pr-bar-fill happy" id="prBarHappy" style="width:85%"></div></div><span id="prValHappy">85</span></div>
+          <div class="pr-bar-row"><span>🧼 清潔度</span><div class="pr-bar-track"><div class="pr-bar-fill clean" id="prBarClean" style="width:90%"></div></div><span id="prValClean">90</span></div>
+          <div class="pr-bar-row"><span>✨ 成長值</span><div class="pr-bar-track"><div class="pr-bar-fill exp" id="prBarExp" style="width:0%"></div></div><span id="prValExp">0%</span></div>
+        </div>
+        <div class="pr-care-actions">
+          <button onclick="petCareAction('feed')">🍖 餵食 (-2★)</button>
+          <button class="pink" onclick="petCareAction('play')">🎾 玩耍 (免費)</button>
+          <button class="secondary" onclick="petCareAction('bath')">🛁 洗澡 (免費)</button>
+          <button class="gold" onclick="petCareAction('study')">📖 讀書 (+EXP)</button>
+        </div>
+      </div>
+      <div class="pr-card">
+        <h3><span>🏠 房間裝飾</span></h3>
+        <div class="pr-tabs">
+          <button class="pr-tab active" id="prTabTheme" onclick="switchDecoTab('theme')">壁紙與地板</button>
+          <button class="pr-tab" id="prTabFurn" onclick="switchDecoTab('furn')">像素家具擺設</button>
+        </div>
+        <div class="pr-deco-grid" id="prDecoGrid"></div>
+      </div>
+    </div>
+  </div>
+  <div class="actions" style="margin-top:14px">
+    <button class="secondary" onclick="closePetRoom()">返回孔廟地圖</button>
+  </div>
+</section>
+
 <section class="seo-guide" aria-label="遊戲介紹與常見問題">
 <h2>關於《CONFUCIUS QUEST 孔子文化英文冒險島》</h2>
 <p>這是一款專為國中生打造的免費互動式英文學習遊戲，將孔廟建築文化融入探索地圖與五大英文闖關挑戰。學生可在手機、平板或電腦瀏覽器中直接遊玩，透過單字測驗、加碼小遊戲、連擊星星與寵物收集系統，在趣味挑戰中累積英文實力。</p>
@@ -774,7 +1059,7 @@ const store=(()=>{const mem={};let persist=true;const mk=k=>{try{const t=window[
 function loadPlayers(){try{const a=JSON.parse(store.l.getItem("cq_players")||"[]");return Array.isArray(a)?a.filter(x=>x&&typeof x==="object"):[]}catch(e){return[]}}
 function savePlayers(a){try{store.l.setItem("cq_players",JSON.stringify(a))}catch(e){}}
 function loadRecent(){try{const a=JSON.parse(store.s.getItem("cq_recent")||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
-function show(id){["loginView","homeView","playView","bonusView","otherView"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function show(id){["loginView","homeView","playView","bonusView","otherView","petRoomView"].forEach(x=>{const el=$(x);if(el)el.classList.toggle("hidden",x!==id)})}
 function toast(s){$("toast").textContent=s;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),2200)}
 function speak(s){if(!("speechSynthesis"in window)){toast("此瀏覽器不支援語音播放");return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(s);u.lang="en-US";u.rate=.88;speechSynthesis.speak(u)}
 function fresh(){return {main:0,bonus:0,stars:0,bestCombo:0,unlocked:1,cleared:{},wrong:{},everWrong:{},lastSync:"",bonusCleared:{},pets:[],accessories:[],activePet:null,activeAcc:null}}
@@ -867,7 +1152,7 @@ function renderPetPanelHTML(){
   <div class="pet-grid">${petSlots}</div>
   <p style="font-weight:800;margin:12px 0 4px">配飾 ${accs.length}/${ACC_CATALOG.length}</p>
   <div class="pet-grid">${accSlots}</div>
-  <div class="actions" style="margin-top:10px"><button class="secondary" onclick="clearPet()">收起寵物</button></div>
+  <div class="actions" style="margin-top:10px"><button class="gold" onclick="openPetRoom()">🏠 進入 8-bit 寵物房間</button><button class="secondary" onclick="clearPet()">收起寵物</button></div>
  </div>`;
 }
 function selectPet(id){if(!(progress.pets||[]).includes(id))return;progress.activePet=id;save();toast("已選擇寵物！");renderStats()}
@@ -1502,6 +1787,466 @@ function showLeaderboard(){
 function syncScore(){
  if(!window.GSHEET_URL)return;
  fetch(window.GSHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"save",classCode:player.c,seat:player.s,nickname:player.n,pin:player.pin,main:progress.main,bonus:progress.bonus,stars:progress.stars,bestCombo:progress.bestCombo,cleared:progress.cleared,wrong:progress.wrong})}).then(()=>$("syncState").textContent="已送出成績同步請求。").catch(()=>$("syncState").textContent="同步失敗，成績仍保存在本機。");
+}
+
+
+/* ===== 8-bit Pixel Pet Room System ===== */
+const PR_THEMES = [
+  { id: "wood", name: "經典木屋", cost: 0, wall: "#f5e6c8", wall2: "#ecd7b0", trim: "#8b633d", floor1: "#d6a874", floor2: "#c89762", win: "#8ecae6" },
+  { id: "temple", name: "孔廟紅牆", cost: 6, wall: "#c95b4e", wall2: "#b44a3e", trim: "#5c2a1f", floor1: "#cbd5e1", floor2: "#b8c5d6", win: "#ffe8a3" },
+  { id: "bamboo", name: "竹林書齋", cost: 8, wall: "#d9ebd4", wall2: "#c3deb9", trim: "#567d46", floor1: "#d4b996", floor2: "#c2a580", win: "#b8e994" },
+  { id: "night", name: "星空夜閣", cost: 10, wall: "#2b3a67", wall2: "#222f55", trim: "#1a2238", floor1: "#495867", floor2: "#3b4754", win: "#141b2d" }
+];
+
+const PR_FURNITURE = [
+  { id: "rug", name: "紅金地毯", icon: "🟥", cost: 0, x: 100, y: 158, w: 120, h: 42 },
+  { id: "desk", name: "書案筆墨", icon: "📚", cost: 4, x: 22, y: 124, w: 68, h: 48 },
+  { id: "bed", name: "暖暖寵物窩", icon: "🛏️", cost: 5, x: 230, y: 146, w: 64, h: 36 },
+  { id: "plant", name: "翠竹盆栽", icon: "🎋", cost: 3, x: 256, y: 106, w: 34, h: 52 },
+  { id: "lantern", name: "吉祥紅燈籠", icon: "🏮", cost: 4, x: 148, y: 18, w: 26, h: 34 },
+  { id: "scroll", name: "孔廟卷軸", icon: "📜", cost: 5, x: 192, y: 38, w: 42, h: 54 },
+  { id: "bowl", name: "美食飼料碗", icon: "🥣", cost: 2, x: 46, y: 186, w: 36, h: 20 },
+  { id: "toy", name: "毛線球", icon: "🧶", cost: 3, x: 210, y: 192, w: 26, h: 22 }
+];
+
+let prState = {
+  raf: null,
+  tab: "theme",
+  tick: 0,
+  pet: { x: 160, y: 170, tx: 160, ty: 170, dir: 1, action: "idle", actionTimer: 0 },
+  particles: []
+};
+
+function ensurePetRoomData() {
+  if (!progress) return;
+  if (!progress.pets || !progress.pets.length) progress.pets = ["cat"];
+  if (!progress.activePet || !progress.pets.includes(progress.activePet)) {
+    progress.activePet = progress.pets[0];
+  }
+  if (!progress.petRoom) {
+    progress.petRoom = {
+      theme: "wood",
+      ownedThemes: ["wood"],
+      placedFurn: ["rug"],
+      ownedFurn: ["rug"],
+      spentStars: 0,
+      stats: {}
+    };
+  }
+  const pr = progress.petRoom;
+  if (!pr.stats) pr.stats = {};
+  if (typeof pr.spentStars !== "number") pr.spentStars = 0;
+  progress.pets.forEach(id => {
+    if (!pr.stats[id]) {
+      pr.stats[id] = { lv: 1, exp: 0, hunger: 80, happy: 85, clean: 90 };
+    }
+  });
+}
+
+function getAvailableStars() {
+  ensurePetRoomData();
+  return Math.max(0, (progress.stars || 0) - (progress.petRoom.spentStars || 0));
+}
+
+function openPetRoom() {
+  if (!progress) { toast("請先登入冒險島！"); return; }
+  ensurePetRoomData();
+  show("petRoomView");
+  renderPetRoomUI();
+  initPetRoomCanvas();
+}
+
+function closePetRoom() {
+  if (prState.raf) { cancelAnimationFrame(prState.raf); prState.raf = null; }
+  backHome();
+}
+
+function switchDecoTab(tab) {
+  prState.tab = tab;
+  $("prTabTheme").classList.toggle("active", tab === "theme");
+  $("prTabFurn").classList.toggle("active", tab === "furn");
+  renderDecoGrid();
+}
+
+function renderPetRoomUI() {
+  ensurePetRoomData();
+  const pr = progress.petRoom;
+  const activeId = progress.activePet;
+  const pInfo = PET_CATALOG.find(p => p.id === activeId) || { id: activeId, name: "小夥伴", emoji: "🐱" };
+  const st = pr.stats[activeId];
+
+  $("prStars").textContent = progress.stars || 0;
+  $("prCoins").textContent = getAvailableStars();
+  $("prActiveName").textContent = pInfo.name;
+  $("prLevelBadge").textContent = "Lv." + st.lv;
+  $("prPetCount").textContent = `${progress.pets.length}/${PET_CATALOG.length}`;
+
+  const needExp = st.lv * 100;
+  const expPct = Math.min(100, Math.round((st.exp / needExp) * 100));
+  $("prExpText").textContent = `EXP ${st.exp}/${needExp}`;
+  $("prBarHunger").style.width = st.hunger + "%"; $("prValHunger").textContent = st.hunger;
+  $("prBarHappy").style.width = st.happy + "%";   $("prValHappy").textContent = st.happy;
+  $("prBarClean").style.width = st.clean + "%";   $("prValClean").textContent = st.clean;
+  $("prBarExp").style.width = expPct + "%";       $("prValExp").textContent = expPct + "%";
+
+  let mood = "心情很好，正在房間裡散步～";
+  if (st.hunger < 35) mood = "肚子有點餓了，快來餵食吧！";
+  else if (st.clean < 35) mood = "好像有點髒了，洗個澡會更開心！";
+  else if (st.happy < 35) mood = "想跟你一起玩耍或摸摸頭～";
+  $("prMoodText").textContent = mood;
+
+  $("prPetSelect").innerHTML = progress.pets.map(id => {
+    const info = PET_CATALOG.find(x => x.id === id) || { id, name: id, emoji: "🐾" };
+    const isAct = id === activeId;
+    return `<button class="pr-pet-chip ${isAct ? "active" : ""}" onclick="switchRoomPet('${id}')">${info.emoji || "🌟"} ${info.name}</button>`;
+  }).join("");
+
+  renderDecoGrid();
+}
+
+function switchRoomPet(id) {
+  if (!progress.pets.includes(id)) return;
+  progress.activePet = id;
+  ensurePetRoomData();
+  save();
+  spawnPrParticles(prState.pet.x, prState.pet.y - 24, "✨", 6);
+  renderPetRoomUI();
+}
+
+function renderDecoGrid() {
+  const pr = progress.petRoom;
+  const avail = getAvailableStars();
+  if (prState.tab === "theme") {
+    $("prDecoGrid").innerHTML = PR_THEMES.map(t => {
+      const owned = pr.ownedThemes.includes(t.id);
+      const active = pr.theme === t.id;
+      return `<button class="pr-deco-item ${active ? "placed" : ""}" onclick="selectOrBuyTheme('${t.id}')">
+        <div class="d-top"><span>${t.name}</span><span>${active ? "✓使用中" : (owned ? "套用" : "")}</span></div>
+        <div class="d-cost">${owned ? "已擁有" : `需要 ${t.cost} ★ ${avail < t.cost ? "(不足)" : ""}`}</div>
+      </button>`;
+    }).join("");
+  } else {
+    $("prDecoGrid").innerHTML = PR_FURNITURE.map(f => {
+      const owned = pr.ownedFurn.includes(f.id);
+      const placed = pr.placedFurn.includes(f.id);
+      return `<button class="pr-deco-item ${placed ? "placed" : ""}" onclick="toggleOrBuyFurn('${f.id}')">
+        <div class="d-top"><span>${f.icon} ${f.name}</span><span>${placed ? "✓已擺放" : (owned ? "擺放" : "")}</span></div>
+        <div class="d-cost">${owned ? (placed ? "點擊收起" : "點擊擺上") : `需要 ${f.cost} ★ ${avail < f.cost ? "(不足)" : ""}`}</div>
+      </button>`;
+    }).join("");
+  }
+}
+
+function selectOrBuyTheme(id) {
+  const t = PR_THEMES.find(x => x.id === id);
+  if (!t) return;
+  const pr = progress.petRoom;
+  if (!pr.ownedThemes.includes(id)) {
+    if (getAvailableStars() < t.cost) { toast("可用星星不足，先去闖關賺星星吧！"); return; }
+    pr.spentStars += t.cost;
+    pr.ownedThemes.push(id);
+    toast(`解鎖主題：${t.name}！`);
+  }
+  pr.theme = id;
+  save();
+  spawnPrParticles(160, 80, "✨", 8);
+  renderPetRoomUI();
+}
+
+function toggleOrBuyFurn(id) {
+  const f = PR_FURNITURE.find(x => x.id === id);
+  if (!f) return;
+  const pr = progress.petRoom;
+  if (!pr.ownedFurn.includes(id)) {
+    if (getAvailableStars() < f.cost) { toast("可用星星不足，先去闖關賺星星吧！"); return; }
+    pr.spentStars += f.cost;
+    pr.ownedFurn.push(id);
+    pr.placedFurn.push(id);
+    toast(`購買並擺放：${f.name}！`);
+  } else {
+    if (pr.placedFurn.includes(id)) {
+      pr.placedFurn = pr.placedFurn.filter(x => x !== id);
+      toast(`已收起：${f.name}`);
+    } else {
+      pr.placedFurn.push(id);
+      toast(`已擺放：${f.name}`);
+    }
+  }
+  save();
+  spawnPrParticles(f.x + f.w / 2, f.y + f.h / 2, "✨", 6);
+  renderPetRoomUI();
+}
+
+function petCareAction(type) {
+  ensurePetRoomData();
+  const pr = progress.petRoom;
+  const st = pr.stats[progress.activePet];
+  let gainedExp = 0;
+
+  if (type === "feed") {
+    if (getAvailableStars() < 2) { toast("餵食需要 2 顆可用星星喔！"); return; }
+    pr.spentStars += 2;
+    st.hunger = Math.min(100, st.hunger + 30);
+    st.happy = Math.min(100, st.happy + 10);
+    gainedExp = 25;
+    spawnPrParticles(prState.pet.x, prState.pet.y - 20, "🍖", 5);
+    toast("吃得好滿足！飽食度 +30、EXP +25");
+  } else if (type === "play") {
+    st.happy = Math.min(100, st.happy + 25);
+    st.hunger = Math.max(10, st.hunger - 8);
+    gainedExp = 20;
+    prState.pet.action = "jump";
+    prState.pet.actionTimer = 40;
+    spawnPrParticles(prState.pet.x, prState.pet.y - 24, "💖", 6);
+    toast("玩得好開心！心情值 +25、EXP +20");
+  } else if (type === "bath") {
+    st.clean = Math.min(100, st.clean + 35);
+    st.happy = Math.min(100, st.happy + 5);
+    gainedExp = 15;
+    spawnPrParticles(prState.pet.x, prState.pet.y - 18, "🫧", 7);
+    toast("洗得香噴噴！清潔度 +35、EXP +15");
+  } else if (type === "study") {
+    st.hunger = Math.max(10, st.hunger - 10);
+    st.clean = Math.max(10, st.clean - 5);
+    gainedExp = 40;
+    spawnPrParticles(prState.pet.x, prState.pet.y - 24, "⭐", 6);
+    toast("一起溫習單字！EXP +40");
+  }
+
+  st.exp += gainedExp;
+  while (st.exp >= st.lv * 100) {
+    st.exp -= st.lv * 100;
+    st.lv += 1;
+    spawnPrParticles(prState.pet.x, prState.pet.y - 30, "🎉", 10);
+    toast(`🎉 恭喜！寵物升級到 Lv.${st.lv}！`);
+  }
+  save();
+  renderPetRoomUI();
+}
+
+function spawnPrParticles(x, y, char, count) {
+  for (let i = 0; i < count; i++) {
+    prState.particles.push({
+      x: x + (Math.random() - 0.5) * 32,
+      y: y + (Math.random() - 0.5) * 16,
+      vx: (Math.random() - 0.5) * 0.8,
+      vy: -0.6 - Math.random() * 0.9,
+      life: 40 + Math.floor(Math.random() * 20),
+      char
+    });
+  }
+}
+
+function initPetRoomCanvas() {
+  const cv = $("petRoomCanvas");
+  if (!cv) return;
+  const ctx = cv.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+
+  cv.onclick = e => {
+    const rect = cv.getBoundingClientRect();
+    const cx = Math.round(((e.clientX - rect.left) / rect.width) * 320);
+    const cy = Math.round(((e.clientY - rect.top) / rect.height) * 240);
+    const dx = cx - prState.pet.x;
+    const dy = cy - prState.pet.y;
+    if (Math.hypot(dx, dy) < 28) {
+      prState.pet.action = "jump";
+      prState.pet.actionTimer = 30;
+      const st = progress.petRoom.stats[progress.activePet];
+      st.happy = Math.min(100, st.happy + 5);
+      spawnPrParticles(prState.pet.x, prState.pet.y - 26, "💖", 4);
+      save();
+      renderPetRoomUI();
+      toast("摸摸頭！寵物開心地跳了起來～");
+    } else {
+      prState.pet.tx = Math.max(36, Math.min(284, cx));
+      prState.pet.ty = Math.max(138, Math.min(216, cy));
+      prState.pet.dir = prState.pet.tx >= prState.pet.x ? 1 : -1;
+    }
+  };
+
+  if (prState.raf) cancelAnimationFrame(prState.raf);
+  const loop = () => {
+    prState.tick++;
+    updatePetRoom();
+    drawPetRoom(ctx);
+    prState.raf = requestAnimationFrame(loop);
+  };
+  loop();
+}
+
+function updatePetRoom() {
+  const p = prState.pet;
+  if (p.actionTimer > 0) {
+    p.actionTimer--;
+    if (p.actionTimer === 0) p.action = "idle";
+  }
+  const dx = p.tx - p.x;
+  const dy = p.ty - p.y;
+  const dist = Math.hypot(dx, dy);
+  if (dist > 2) {
+    p.x += (dx / dist) * 1.1;
+    p.y += (dy / dist) * 1.1;
+    p.dir = dx >= 0 ? 1 : -1;
+  } else if (prState.tick % 180 === 0 && Math.random() < 0.7) {
+    p.tx = 40 + Math.random() * 240;
+    p.ty = 142 + Math.random() * 68;
+  }
+  for (let i = prState.particles.length - 1; i >= 0; i--) {
+    const pt = prState.particles[i];
+    pt.x += pt.vx;
+    pt.y += pt.vy;
+    pt.life--;
+    if (pt.life <= 0) prState.particles.splice(i, 1);
+  }
+}
+
+function drawPixelRect(ctx, x, y, w, h, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+}
+
+function drawPetRoom(ctx) {
+  const pr = progress.petRoom;
+  const theme = PR_THEMES.find(t => t.id === pr.theme) || PR_THEMES[0];
+
+  // Wall
+  drawPixelRect(ctx, 0, 0, 320, 130, theme.wall);
+  for (let i = 0; i < 320; i += 32) {
+    drawPixelRect(ctx, i, 0, 16, 130, theme.wall2);
+  }
+  // Baseboard / trim
+  drawPixelRect(ctx, 0, 122, 320, 10, theme.trim);
+  // Floor tiles (pixel checkerboard)
+  for (let y = 132; y < 240; y += 18) {
+    for (let x = 0; x < 320; x += 20) {
+      const alt = ((x / 20) + ((y - 132) / 18)) % 2 === 0;
+      drawPixelRect(ctx, x, y, 20, 18, alt ? theme.floor1 : theme.floor2);
+    }
+  }
+  // Window
+  drawPixelRect(ctx, 56, 26, 68, 56, theme.trim);
+  drawPixelRect(ctx, 62, 32, 56, 44, theme.win);
+  drawPixelRect(ctx, 88, 32, 4, 44, theme.trim);
+  drawPixelRect(ctx, 62, 52, 56, 4, theme.trim);
+  if (theme.id === "night") {
+    drawPixelRect(ctx, 72, 40, 3, 3, "#ffe8a3");
+    drawPixelRect(ctx, 104, 38, 2, 2, "#fff");
+    drawPixelRect(ctx, 76, 62, 2, 2, "#fff");
+  }
+
+  // Placed furniture
+  const placed = pr.placedFurn || [];
+  if (placed.includes("rug")) {
+    drawPixelRect(ctx, 96, 156, 128, 46, "#8c2f39");
+    drawPixelRect(ctx, 102, 162, 116, 34, "#c8553d");
+    drawPixelRect(ctx, 106, 166, 108, 26, "#f4d35e");
+    drawPixelRect(ctx, 110, 170, 100, 18, "#c8553d");
+  }
+  if (placed.includes("scroll")) {
+    drawPixelRect(ctx, 192, 30, 42, 6, "#5c3a1e");
+    drawPixelRect(ctx, 196, 36, 34, 48, "#fff6df");
+    drawPixelRect(ctx, 204, 44, 18, 3, "#3a2d21");
+    drawPixelRect(ctx, 204, 52, 18, 3, "#3a2d21");
+    drawPixelRect(ctx, 204, 60, 12, 3, "#3a2d21");
+    drawPixelRect(ctx, 192, 84, 42, 6, "#5c3a1e");
+  }
+  if (placed.includes("lantern")) {
+    drawPixelRect(ctx, 159, 0, 2, 18, "#3a2414");
+    drawPixelRect(ctx, 148, 18, 24, 24, "#d62828");
+    drawPixelRect(ctx, 152, 22, 16, 16, "#f77f00");
+    drawPixelRect(ctx, 158, 42, 4, 8, "#fcbf49");
+  }
+  if (placed.includes("desk")) {
+    drawPixelRect(ctx, 18, 130, 68, 10, "#7f5539");
+    drawPixelRect(ctx, 22, 140, 8, 24, "#5c3a21");
+    drawPixelRect(ctx, 74, 140, 8, 24, "#5c3a21");
+    drawPixelRect(ctx, 28, 118, 24, 12, "#3a86ff");
+    drawPixelRect(ctx, 54, 122, 18, 8, "#e63946");
+  }
+  if (placed.includes("bed")) {
+    drawPixelRect(ctx, 228, 148, 66, 26, "#457b9d");
+    drawPixelRect(ctx, 234, 152, 54, 16, "#f1faee");
+    drawPixelRect(ctx, 238, 156, 46, 10, "#a8dadc");
+  }
+  if (placed.includes("plant")) {
+    drawPixelRect(ctx, 260, 126, 22, 20, "#a44a3f");
+    drawPixelRect(ctx, 256, 122, 30, 6, "#cb6d51");
+    drawPixelRect(ctx, 268, 92, 6, 32, "#2d6a4f");
+    drawPixelRect(ctx, 256, 98, 14, 6, "#52b788");
+    drawPixelRect(ctx, 272, 104, 14, 6, "#52b788");
+  }
+  if (placed.includes("bowl")) {
+    drawPixelRect(ctx, 44, 190, 32, 12, "#e07a5f");
+    drawPixelRect(ctx, 48, 186, 24, 6, "#f2cc8f");
+    drawPixelRect(ctx, 52, 184, 16, 4, "#7f5539");
+  }
+  if (placed.includes("toy")) {
+    drawPixelRect(ctx, 210, 196, 18, 16, "#ff595e");
+    drawPixelRect(ctx, 214, 194, 10, 4, "#ffca3a");
+    drawPixelRect(ctx, 226, 206, 10, 3, "#ff595e");
+  }
+
+  // Draw 8-bit Pixel Pet
+  drawPixelPet(ctx, prState.pet.x, prState.pet.y, prState.pet.dir, progress.activePet, prState.tick, prState.pet.action);
+
+  // Particles
+  ctx.font = "14px serif";
+  ctx.textAlign = "center";
+  prState.particles.forEach(pt => {
+    ctx.fillText(pt.char, Math.round(pt.x), Math.round(pt.y));
+  });
+}
+
+function drawPixelPet(ctx, x, y, dir, petId, tick, action) {
+  const palette = {
+    cat:     { body: "#f4a261", accent: "#e76f51", ear: "#e76f51", belly: "#fff3e0" },
+    dog:     { body: "#e9c46a", accent: "#b07d3c", ear: "#8d5b24", belly: "#fff8e6" },
+    rabbit:  { body: "#f8f9fa", accent: "#f28482", ear: "#f5cac3", belly: "#ffffff" },
+    panda:   { body: "#f8f9fa", accent: "#22223b", ear: "#22223b", belly: "#ffffff" },
+    fox:     { body: "#e76f51", accent: "#2b2d42", ear: "#d62828", belly: "#fff3e0" },
+    owl:     { body: "#6c584c", accent: "#dde5b6", ear: "#4a3f35", belly: "#f0ead2" },
+    dragon:  { body: "#52b788", accent: "#ffd166", ear: "#2d6a4f", belly: "#d8f3dc" },
+    chick:   { body: "#ffd166", accent: "#f77f00", ear: "#f4a261", belly: "#fff8d6" },
+    hamster: { body: "#d4a373", accent: "#faedcd", ear: "#bc6c25", belly: "#fefae0" },
+    frog:    { body: "#70e000", accent: "#38b000", ear: "#008000", belly: "#ccff33" },
+    hefeng704:{ body: "#457b9d", accent: "#e8b64d", ear: "#1d3557", belly: "#f1faee" }
+  };
+  const pal = palette[petId] || palette.cat;
+  const isWalking = Math.hypot(prState.pet.tx - x, prState.pet.ty - y) > 2;
+  const bob = action === "jump" ? -Math.abs(Math.sin(tick * 0.35)) * 18 : (isWalking ? -Math.abs(Math.sin(tick * 0.25)) * 4 : Math.sin(tick * 0.08) * 1.5);
+
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+  // Shadow
+  drawPixelRect(ctx, -14, 2, 28, 6, "rgba(0,0,0,0.18)");
+  ctx.translate(0, Math.round(bob));
+  ctx.scale(dir, 1);
+
+  // Ears / Top
+  drawPixelRect(ctx, -12, -32, 6, 8, pal.ear);
+  drawPixelRect(ctx, 6, -32, 6, 8, pal.ear);
+  // Head
+  drawPixelRect(ctx, -14, -26, 28, 18, pal.body);
+  // Body
+  drawPixelRect(ctx, -12, -10, 24, 14, pal.body);
+  drawPixelRect(ctx, -6, -8, 12, 10, pal.belly);
+  // Eyes
+  drawPixelRect(ctx, -6, -20, 4, 4, "#1a1a2e");
+  drawPixelRect(ctx, 6, -20, 4, 4, "#1a1a2e");
+  // Blush
+  drawPixelRect(ctx, -10, -16, 4, 2, "#ff8fab");
+  drawPixelRect(ctx, 10, -16, 4, 2, "#ff8fab");
+  // Nose/Mouth
+  drawPixelRect(ctx, 0, -16, 3, 2, pal.accent);
+  // Feet (animated walk)
+  const step = isWalking ? Math.round(Math.sin(tick * 0.3) * 3) : 0;
+  drawPixelRect(ctx, -10 + step, 2, 6, 4, pal.accent);
+  drawPixelRect(ctx, 4 - step, 2, 6, 4, pal.accent);
+  // Tail
+  drawPixelRect(ctx, -18, -8, 6, 4, pal.accent);
+
+  ctx.restore();
 }
 
 window.addEventListener("DOMContentLoaded",()=>{
