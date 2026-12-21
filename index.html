@@ -654,42 +654,53 @@ const GITHUB_USER = "lidia985878-wq";
 const GITHUB_REPO = "CON";
 const PETS_FOLDER = "assets/pets";
 
+function applyRemotePets(names) {
+  const existingIds = new Set(BASE_PET_CATALOG.map(p => p.id));
+  const seen = new Set();
+  const newPets = names
+    .filter(n => /\.(png|jpe?g|webp|gif)$/i.test(n))
+    .map(n => {
+      const id = n.replace(/\.[^.]+$/, "");
+      return { id, name: id, emoji: "🐾", src: `${PETS_FOLDER}/${encodeURIComponent(n)}`, rarity: "SR" };
+    })
+    .filter(p => !existingIds.has(p.id) && !seen.has(p.id) && seen.add(p.id));
+  PET_CATALOG = [...BASE_PET_CATALOG, ...newPets];
+  // 若已登入，重新渲染寵物區塊
+  if (typeof progress !== "undefined" && progress) {
+    const box = document.getElementById("petHomeBox");
+    if (box) box.innerHTML = renderPetPanelHTML();
+    renderPetBadge();
+  }
+}
+
 async function autoLoadPetsFromGitHub() {
+  const CACHE_KEY = "cq_pets_cache";
+  let names = null;
   try {
-    const apiUrl = `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${PETS_FOLDER}`;
-    const res = await fetch(apiUrl);
+    // 1) GitHub API（免維護；未驗證請求每小時每個 IP 限 60 次，學校共用網路可能被擋）
+    const res = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${PETS_FOLDER}`);
     if (!res.ok) throw new Error(`GitHub API 回應異常 (${res.status})`);
     const files = await res.json();
-    if (!Array.isArray(files)) return PET_CATALOG;
-
-    const remotePets = files
-      .filter(f => /\.(png|jpe?g|webp|gif)$/i.test(f.name))
-      .map(f => {
-        const cleanName = f.name.replace(/\.[^.]+$/, "");
-        return {
-          id: cleanName,
-          name: cleanName,
-          emoji: "",
-          src: `${PETS_FOLDER}/${f.name}`,
-          rarity: "SR"
-        };
-      });
-
-    // 合併內建寵物與 GitHub 自動抓取的寵物（避免重複 ID）
-    const existingIds = new Set(BASE_PET_CATALOG.map(p => p.id));
-    const newPets = remotePets.filter(p => !existingIds.has(p.id));
-    PET_CATALOG = [...BASE_PET_CATALOG, ...newPets];
-
-    console.log("已從 GitHub 自動載入寵物：", PET_CATALOG);
-
-    // 重新渲染首頁寵物區塊（若有登入）
-    const box = document.getElementById("petHomeBox");
-    if (box && typeof renderPetPanelHTML === "function") {
-      box.innerHTML = renderPetPanelHTML();
+    if (Array.isArray(files)) {
+      names = files.filter(f => f.type === "file").map(f => f.name);
+      try { store.l.setItem(CACHE_KEY, JSON.stringify(names)); } catch (e) {}
     }
-    if (typeof renderPetBadge === "function") renderPetBadge();
   } catch (err) {
-    console.warn("無法從 GitHub 自動載入寵物，已改用內建清單：", err);
+    console.warn("GitHub API 無法使用，改用備援：", err);
+    // 2) 上次成功的快取
+    try { names = JSON.parse(store.l.getItem(CACHE_KEY) || "null"); } catch (e) {}
+    // 3) 選用：assets/pets/pets.json（內容為檔名陣列，例如 ["a.png","b.webp"]）
+    if (!Array.isArray(names)) {
+      try {
+        const r = await fetch(`${PETS_FOLDER}/pets.json`, { cache: "no-cache" });
+        if (r.ok) names = await r.json();
+      } catch (e) {}
+    }
+  }
+  try {
+    if (Array.isArray(names)) applyRemotePets(names);
+  } catch (err) {
+    console.warn("套用自訂寵物失敗：", err);
   }
   return PET_CATALOG;
 }
@@ -807,6 +818,7 @@ function avatarAccessoryHTML(id){
 function petIconHTML(p,accessoryId=progress?.activeAcc){
  let a=accessoryId?ACC_CATALOG.find(x=>x.id===accessoryId):null;
  if(p.id==="hefeng704") return `<span class="pet-icon-wrap pet-avatar-wrap"><img src="${HEFENG_PET_DATA}" alt="${p.name}">${a?avatarAccessoryHTML(a.id):""}</span>`;
+ if(p.src) return `<span class="pet-icon-wrap pet-avatar-wrap"><img src="${p.src}" alt="${p.name}" onerror="this.replaceWith(document.createTextNode('🐾'))">${a?avatarAccessoryHTML(a.id):""}</span>`;
  return `<span class="pet-icon-wrap pet-emoji-wrap"><span class="pet-emoji">${p.emoji}</span>${a?avatarAccessoryHTML(a.id):""}</span>`;
 }
 function petLogoHTML(){
