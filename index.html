@@ -1419,9 +1419,10 @@ function renderPetPanelHTML(){
   return `<div class="${cls}" ${click}><div class="emoji">${owned?a.emoji:"❓"}</div><div class="lab">${owned?a.name:"???"}</div></div>`;
  }).join("");
  return `<div class="pet-panel"><h3>🐾 我的寵物（加碼遊戲掉落）</h3>
-  <p class="muted">點選已擁有的寵物／配飾，會顯示在暱稱旁邊。禾豐寵物在尚未取得時會優先掉落。</p>
+  <p class="muted">點選已擁有的寵物／配飾，會顯示在暱稱旁邊。稀有寵物只能由加碼關卡取得的蛋孵化。</p>
   <p style="font-weight:800;margin:8px 0 4px">寵物 ${pets.length}/${PET_CATALOG.length}</p>
   <div class="pet-grid">${petSlots}</div>
+   ${eggHTML()}
   <p style="font-weight:800;margin:12px 0 4px">配飾 ${accs.length}/${ACC_CATALOG.length}</p>
   <div class="pet-grid">${accSlots}</div>
   <div class="actions" style="margin-top:10px"><button class="gold" onclick="openPetRoom()">🏠 進入 8-bit 寵物房間</button><button class="secondary" onclick="clearPet()">收起寵物</button></div>
@@ -1434,6 +1435,43 @@ function showDrop(msg){
  let d=document.createElement("div");d.className="drop-toast";d.innerHTML=msg;document.body.appendChild(d);
  setTimeout(()=>d.remove(),2200);
 }
+const EGG_CHANCE=0.25, EGG_MIN_HITS=3, EGG_STAR_COST=3;
+const STUDENT_NAME=/^\d{3}[\s_-]*[\u4e00-\u9fff·]{2,5}$/; // 班級+姓名
+const isRare=id=>PET_STATS[id]?.rare??[id,PET_CATALOG.find(p=>p.id===id)?.name].some(n=>STUDENT_NAME.test(n||""));
+function tryEggDrop(){
+ if(bonusHits<EGG_MIN_HITS||Math.random()>EGG_CHANCE)return;
+ progress.eggs=progress.eggs||[];
+ const pool=PET_CATALOG.filter(p=>isRare(p.id)&&!(progress.pets||[]).includes(p.id)&&!progress.eggs.some(e=>e.id===p.id));
+ if(!pool.length)return;
+ progress.eggs.push({id:pool[Math.floor(Math.random()*pool.length)].id,warm:0,day:""});
+ showDrop("🥚 加碼關卡獲得稀有蛋！到首頁寵物區培養孵化");
+}
+function warmEgg(i,paid){
+ ensurePetRoomData();
+ const e=progress.eggs?.[i];if(!e)return;
+ const today=new Date().toDateString();
+ if(paid){
+  if(starBalance()<EGG_STAR_COST){toast("星星不足");return}
+  if(!isDev())progress.petRoom.spentStars+=EGG_STAR_COST;
+ }else{
+  if(e.day===today&&!isDev()){toast("今天已經保溫過了，明天再來");return}
+  e.day=today;
+ }
+ e.warm+=paid?10:20;
+ if(e.warm>=100){
+  progress.eggs.splice(i,1);
+  if(!progress.pets.includes(e.id))progress.pets.push(e.id);
+  if(!progress.activePet)progress.activePet=e.id;
+  ensurePetRoomData();
+  showDrop(`🐣 稀有寵物 ${PET_CATALOG.find(p=>p.id===e.id)?.name||e.id} 孵化了！`);
+ }
+ save();renderStats();
+}
+function eggHTML(){
+ return (progress.eggs||[]).map((e,i)=>`<div style="margin:8px 0">🥚 稀有蛋　孵化度 ${e.warm}/100
+ <button class="gold" onclick="warmEgg(${i})">每日保溫 +20</button>
+ <button class="secondary" onclick="warmEgg(${i},true)">加溫 +10（${EGG_STAR_COST}★）</button></div>`).join("");
+}
 function tryPetDrop(force){
  if(!progress.pets)progress.pets=[];
  if(!progress.accessories)progress.accessories=[];
@@ -1441,10 +1479,10 @@ function tryPetDrop(force){
  let roll=Math.random();
  let chance=force?0.55:0.18;
  if(roll>chance) return null;
- let featuredMissing=PET_CATALOG.some(p=>p.featured&&!progress.pets.includes(p.id));
+ let featuredMissing=PET_CATALOG.some(p=>p.featured&&!isRare(p.id)&&!progress.pets.includes(p.id));
  let wantPet=Math.random()<(featuredMissing?0.8:0.55);
  if(wantPet){
-  let missing=PET_CATALOG.filter(p=>!progress.pets.includes(p.id));
+  let missing=PET_CATALOG.filter(p=>!isRare(p.id)&&!progress.pets.includes(p.id));
   if(!missing.length){wantPet=false}
   else{
    const featured=missing.find(p=>p.featured);
@@ -2076,6 +2114,7 @@ function finishBonus(){
  if(!progress.bonusCleared)progress.bonusCleared={};
  progress.bonusCleared[bonusLevel+1]=(progress.bonusCleared[bonusLevel+1]||0)+1;
  // 結算時若命中夠多，較高機率掉寵物
+ tryEggDrop();
  if(bonusHits>=3) tryPetDrop(true);
  else if(bonusHits>=1) tryPetDrop(false);
  save();
@@ -2367,9 +2406,9 @@ function getPrPetImage(petInfo) {
 
 function ensurePetRoomData() {
   if (!progress) return;
-  if (!progress.pets || !progress.pets.length) progress.pets = ["cat"];
+  if (!progress.pets) progress.pets = [];
   if (!progress.activePet || !progress.pets.includes(progress.activePet)) {
-    progress.activePet = progress.pets[0];
+    progress.activePet = progress.pets[0] || null;
   }
   if (!progress.petRoom) {
     progress.petRoom = {
@@ -2404,6 +2443,7 @@ function getAvailableStars() {
 
 function openPetRoom() {
   if (!progress) { toast("請先登入冒險島！"); return; }
+  if (!(progress.pets || []).length) { toast("還沒有寵物，先通關並挑戰加碼遊戲吧！"); return; }
   ensurePetRoomData();
   prDecay();
   prState.studyKey = null;
@@ -2598,15 +2638,13 @@ function petCareAction(type) {
     prState.pet.action = "jump";
     prState.pet.actionTimer = 40;
     spawnPrParticles(prState.pet.x, prState.pet.y - 24, "💖", 6);
-    toast("玩得好開心！心情值 +25、EXP +20");
-    prGainExp(st, 20);
+    toast("玩得好開心！心情值 +25");
   } else if (type === "bath") {
     if (st.clean >= 100) { toast("寵物現在很乾淨喔！"); return; }
     st.clean = Math.min(100, st.clean + 35);
     st.happy = Math.min(100, st.happy + 5);
     spawnPrParticles(prState.pet.x, prState.pet.y - 18, "🫧", 7);
-    toast("洗得香噴噴！清潔度 +35、EXP +15");
-    prGainExp(st, 15);
+    toast("洗得香噴噴！清潔度 +35");
   }
   d[type]++;
   prCheckTasks(st);
@@ -2689,7 +2727,8 @@ const MON_BEATS = { fire: "grass", grass: "water", water: "fire" };
 const MON_TYPE_OF = { cat: "fire", fox: "fire", dragon: "fire", chick: "fire", dog: "water", panda: "grass", rabbit: "grass", frog: "water", owl: "grass", hamster: "grass", hefeng704: "water" };
 const MON_SKILL = { fire: "火花衝擊", water: "水波衝擊", grass: "葉刃衝擊" };
 const BATTLE_LIMIT = 5;
-const WILD_LV_RANGE = [-2, 2]; // 野生寵物等級：出戰寵物等級 -2 ～ +2（最低 Lv.1）
+const SCORE_PER_WILD_LV = 150; // 主線總分每 150 分，野生基準等級 +1
+const WILD_LV_RANGE = [-2, 2]; // 野生寵物等級：基準等級 -2 ～ +2（最低 Lv.1）
 const DAILY_BALLS = 5;   // 每日免費邀請球（所有對戰場次共用，隔天重置、不累積）
 const BALL_PRICE = 3;    // 加購一顆邀請球所需星星
 const CATCH_BASE = 0;    // 邀請基本成功率
@@ -2718,7 +2757,8 @@ function buyBall() {
 }
 let battle = null;
 const monType = id => MON_TYPE_OF[id] || Object.keys(MON_TYPES)[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % 3];
-const monStage = lv => lv >= 6 ? 3 : lv >= 3 ? 2 : 1;
+const STAGE2_LV = 10, STAGE3_LV = 20; // 成長期、完全體解鎖等級
+const monStage = lv => lv >= STAGE3_LV ? 3 : lv >= STAGE2_LV ? 2 : 1;
 const monStageName = lv => ["幼年期", "成長期", "完全體"][monStage(lv) - 1];
 const monHp = lv => 60 + lv * 10 + monStage(lv) * 10;
 const monInfo = id => PET_CATALOG.find(p => p.id === id) || { id, name: id, emoji: "🐾" };
@@ -2793,9 +2833,10 @@ async function loadPetStats(){
     XLSX.utils.sheet_to_json(wb.Sheets["寵物能力"]||wb.Sheets[wb.SheetNames[0]]).forEach(row=>{
       const id=String(row.id||"").trim(); if(!id)return;
       const read=(prefix,max)=>Object.fromEntries(PET_SUBJECTS.map(([k,n])=>{const raw=row[prefix+n], v=Number(raw);return [k,raw===""||raw==null||!Number.isFinite(v)?undefined:Math.max(0,Math.min(max,Math.round(v)))]}));
-      out[id]={base:read("初始_",STAT_MAX),growth:read("成長_",10)};
+      out[id]={base:read("初始_",STAT_MAX),growth:read("成長_",10),rare:String(row["稀有"]??"").trim()===""?undefined:/^(1|y|yes|true|是|v|稀有)$/i.test(String(row["稀有"]).trim())};
     });
     PET_STATS=out;
+    if(progress)renderStats();
   }catch(e){console.warn("pet_stats.xlsx 讀取失敗，使用內建能力值：",e)}
 }
 loadPetStats();
@@ -2829,12 +2870,13 @@ function startPetBattle() {
   if (statOf(progress.activePet).hunger <= 0) { save(); renderPetRoomUI(); toast("寵物餓到沒力氣了！先餵食才能出戰"); return; }
   if (!isDev() && (d.battle || 0) >= BATTLE_LIMIT) { toast("今天的對戰次數用完了，明天再來！"); return; }
   // 真人頭像角色（featured）不會當野生對手
-  const all = PET_CATALOG.filter(p => !p.featured && p.id !== progress.activePet);
+  const all = PET_CATALOG.filter(p => !p.featured && !isRare(p.id) && p.id !== progress.activePet);
   const fresh = all.filter(p => !progress.pets.includes(p.id));
   const pool = fresh.length ? fresh : all;
+  if (!pool.length) { toast("目前沒有可遇見的野生夥伴"); return; }
   const foe = pool[Math.floor(Math.random() * pool.length)];
-  const myLv = statOf(progress.activePet).lv;
-  const lo = Math.max(1, myLv + WILD_LV_RANGE[0]), hi = Math.max(lo, myLv + WILD_LV_RANGE[1]);
+  const baseLv = 1 + Math.floor((progress.main || 0) / SCORE_PER_WILD_LV);
+  const lo = Math.max(1, baseLv + WILD_LV_RANGE[0]), hi = Math.max(lo, baseLv + WILD_LV_RANGE[1]);
   const lv = lo + Math.floor(Math.random() * (hi - lo + 1));
   // 野生寵物也依等級隨機成長；邀請成功後保留這組能力值
   const wild = { hunger: 80, happy: 80, clean: 80 };
@@ -3051,7 +3093,7 @@ function renderPetRoomExtras() {
   $("prBuyBall").textContent = `🔮 購買邀請球 ×1 (-${BALL_PRICE}★)`;
   $("prBattleInfo").textContent = isDev() ? "今日剩 ∞ 次" : `今日剩 ${Math.max(0, BATTLE_LIMIT - (prToday().battle || 0))} 次`;
   const evo = me.path ? `<span>進化路線 ${MON_PATHS[me.path][0]}：${MON_PATHS[me.path][1]}${monStage(me.lv) === 3 ? "（完全體強化）" : ""}</span>`
-    : monStage(me.lv) < 2 ? '<span class="muted">Lv.3 進化時可選擇路線；Lv.6 路線強化；Lv.5 學會必殺技</span>'
+    : monStage(me.lv) < 2 ? `<span class="muted">Lv.${STAGE2_LV} 進化成長期時可選擇路線；Lv.${STAGE3_LV} 完全體路線強化；Lv.5 學會必殺技</span>`
     : `<span><b>✨ 選擇進化路線（選後不能更改）</b></span>` + Object.entries(MON_PATHS).map(([k, v]) => `<button type="button" class="secondary" data-path="${k}">${v[0]}｜${v[1]}</button>`).join("");
   $("prMonInfo").innerHTML = `<span>屬性 ${MON_TYPES[monType(progress.activePet)]}｜${monStageName(me.lv)}｜HP ${monMaxHp(me)}</span>` + evo;
   $("prMonInfo").querySelectorAll("[data-path]").forEach(b => b.onclick = () => choosePath(b.dataset.path));
