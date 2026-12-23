@@ -1419,7 +1419,7 @@ function renderPetPanelHTML(){
   return `<div class="${cls}" ${click}><div class="emoji">${owned?a.emoji:"❓"}</div><div class="lab">${owned?a.name:"???"}</div></div>`;
  }).join("");
  return `<div class="pet-panel"><h3>🐾 我的寵物（加碼遊戲掉落）</h3>
-  <p class="muted">點選已擁有的寵物／配飾，會顯示在暱稱旁邊。稀有寵物只能由加碼關卡取得的蛋孵化。</p>
+  <p class="muted">點選已擁有的寵物／配飾，會顯示在暱稱旁邊。稀有寵物可由加碼關卡的蛋孵化，野外也有低機率遇見。</p>
   <p style="font-weight:800;margin:8px 0 4px">寵物 ${pets.length}/${PET_CATALOG.length}</p>
   <div class="pet-grid">${petSlots}</div>
    ${eggHTML()}
@@ -2727,6 +2727,7 @@ const MON_BEATS = { fire: "grass", grass: "water", water: "fire" };
 const MON_TYPE_OF = { cat: "fire", fox: "fire", dragon: "fire", chick: "fire", dog: "water", panda: "grass", rabbit: "grass", frog: "water", owl: "grass", hamster: "grass", hefeng704: "water" };
 const MON_SKILL = { fire: "火花衝擊", water: "水波衝擊", grass: "葉刃衝擊" };
 const BATTLE_LIMIT = 5;
+const WILD_RARE_CHANCE = 0.05; // 每場遇到稀有寵物的機率
 const SCORE_PER_WILD_LV = 150; // 主線總分每 150 分，野生基準等級 +1
 const WILD_LV_RANGE = [-2, 2]; // 野生寵物等級：基準等級 -2 ～ +2（最低 Lv.1）
 const DAILY_BALLS = 5;   // 每日免費邀請球（所有對戰場次共用，隔天重置、不累積）
@@ -2869,10 +2870,11 @@ function startPetBattle() {
   prDecay();
   if (statOf(progress.activePet).hunger <= 0) { save(); renderPetRoomUI(); toast("寵物餓到沒力氣了！先餵食才能出戰"); return; }
   if (!isDev() && (d.battle || 0) >= BATTLE_LIMIT) { toast("今天的對戰次數用完了，明天再來！"); return; }
-  // 真人頭像角色（featured）不會當野生對手
+  // 一般野生對手不含稀有與 featured；稀有寵物另以低機率出現
   const all = PET_CATALOG.filter(p => !p.featured && !isRare(p.id) && p.id !== progress.activePet);
   const fresh = all.filter(p => !progress.pets.includes(p.id));
-  const pool = fresh.length ? fresh : all;
+  const rares = PET_CATALOG.filter(p => isRare(p.id) && !progress.pets.includes(p.id));
+  const pool = rares.length && Math.random() < WILD_RARE_CHANCE ? rares : fresh.length ? fresh : all;
   if (!pool.length) { toast("目前沒有可遇見的野生夥伴"); return; }
   const foe = pool[Math.floor(Math.random() * pool.length)];
   const baseLv = 1 + Math.floor((progress.main || 0) / SCORE_PER_WILD_LV);
