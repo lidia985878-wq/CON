@@ -941,7 +941,7 @@ button:focus-visible,.node:focus-visible{outline:3px solid #e8b64d;outline-offse
           <div class="pr-bar-row"><span>✨ 成長值</span><div class="pr-bar-track"><div class="pr-bar-fill exp" id="prBarExp" style="width:0%"></div></div><span id="prValExp">0%</span></div>
         </div>
         <div class="pr-care-actions">
-          <button onclick="petCareAction('feed')">🍖 餵食 (-2★)</button>
+          <button onclick="petCareAction('feed')">🍙 餵飯糰 (-2★)</button>
           <button class="pink" onclick="petCareAction('play')">🎾 玩耍 (免費)</button>
           <button class="secondary" onclick="petCareAction('bath')">🛁 洗澡 (免費)</button>
           <button class="gold" onclick="petCareAction('study')">📖 讀書 (答對+EXP)</button>
@@ -952,6 +952,13 @@ button:focus-visible,.node:focus-visible{outline:3px solid #e8b64d;outline-offse
         <h3><span>⚔️ 冒險對戰</span><span class="muted" id="prBattleInfo"></span></h3>
         <div id="prMonInfo" class="pr-tasks"></div>
         <div class="pr-care-actions"><button class="pink" onclick="startPetBattle()">🌿 尋找野生夥伴</button><button class="secondary" onclick="openPetDex()">📕 夥伴圖鑑</button></div>
+      </div>
+      <div class="pr-card">
+        <h3><span>🛒 商店</span><span class="muted" id="prBallInfo"></span></h3>
+        <div class="pr-care-actions"><button class="gold" id="prBuyBall" onclick="buyBall()">🔮 購買邀請球</button></div>
+        <div class="muted">每日免費 5 顆，所有對戰共用；加購的球可保留到之後使用。</div>
+        <div class="muted">食物買了立即餵給目前的寵物；免費飼料每天一份（所有寵物共用）；飽食度歸零的寵物無法出戰。</div>
+        <div class="pr-deco-grid" id="prFoodGrid"></div>
       </div>
       <div class="pr-card">
         <h3><span>📋 今日任務</span><span class="muted" id="prTaskCount">0/4</span></h3>
@@ -2441,7 +2448,8 @@ function renderPetRoomUI() {
   $("prBarExp").style.width = expPct + "%";       $("prValExp").textContent = expPct + "%";
 
   let mood = "心情很好，正在房間裡散步～";
-  if (st.hunger < 35) mood = "肚子有點餓了，快來餵食吧！";
+  if (st.hunger <= 0) mood = "餓到沒力氣出戰了，先到商店買食物吧！";
+  else if (st.hunger < 35) mood = "肚子有點餓了，快來餵食吧！";
   else if (st.clean < 35) mood = "好像有點髒了，洗個澡會更開心！";
   else if (st.happy < 35) mood = "想跟你一起玩耍或摸摸頭～";
   $("prMoodText").textContent = mood;
@@ -2541,15 +2549,15 @@ function prToday() {
   return pr.daily;
 }
 
-/* 依離開時間讓狀態慢慢下降（最低 20，不會生病或消失） */
+/* 依離開時間讓狀態慢慢下降（飽食度可降到 0，歸零無法出戰；心情與清潔最低 20） */
 function prDecay() {
   const now = Date.now();
   Object.values(progress.petRoom.stats).forEach(st => {
     if (!st.ts) { st.ts = now; return; }
     const h = Math.floor((now - st.ts) / 3600000);
     if (h < 1) return;
-    const drop = (v, rate) => Math.min(v, Math.max(20, v - h * rate));
-    st.hunger = drop(st.hunger, 2);
+    const drop = (v, rate, min = 20) => Math.min(v, Math.max(min, v - h * rate));
+    st.hunger = drop(st.hunger, 2, 0);
     st.happy = drop(st.happy, 1);
     st.clean = drop(st.clean, 1);
     st.ts += h * 3600000;
@@ -2582,18 +2590,10 @@ function petCareAction(type) {
   if (!isDev() && PR_LIMIT[type] && d[type] >= PR_LIMIT[type]) { toast("今天的次數用完了，明天再來吧！"); return; }
 
   if (type === "study") { openPetStudy(); return; }
-  if (type === "feed") {
-    if (st.hunger >= 100) { toast("寵物已經吃飽了！"); return; }
-    if (getAvailableStars() < 2) { toast("餵食需要 2 顆可用星星喔！"); return; }
-    pr.spentStars += 2;
-    st.hunger = Math.min(100, st.hunger + 30);
-    st.happy = Math.min(100, st.happy + 10);
-    spawnPrParticles(prState.pet.x, prState.pet.y - 20, "🍖", 5);
-    toast("吃得好滿足！-2 ★、飽食度 +30、EXP +25");
-    prGainExp(st, 25);
-  } else if (type === "play") {
+  if (type === "feed") { feedPet("rice"); return; }
+  if (type === "play") {
     st.happy = Math.min(100, st.happy + 25);
-    st.hunger = Math.max(10, st.hunger - 8);
+    st.hunger = Math.max(0, st.hunger - 8);
     prState.pet.action = "jump";
     prState.pet.actionTimer = 40;
     spawnPrParticles(prState.pet.x, prState.pet.y - 24, "💖", 6);
@@ -2608,6 +2608,36 @@ function petCareAction(type) {
     prGainExp(st, 15);
   }
   d[type]++;
+  prCheckTasks(st);
+  save();
+  renderPetRoomUI();
+}
+
+/* 食物：購買後立即餵給目前的寵物 */
+const PR_FOODS = [
+  { id: "free", icon: "🌾", name: "每日免費飼料", cost: 0, hunger: 30, happy: 0, exp: 0, daily: true },
+  { id: "cracker", icon: "🍪", name: "小餅乾", cost: 1, hunger: 15, happy: 5, exp: 10 },
+  { id: "rice", icon: "🍙", name: "飯糰", cost: 2, hunger: 30, happy: 10, exp: 25 },
+  { id: "fish", icon: "🐟", name: "烤魚", cost: 3, hunger: 50, happy: 15, exp: 35 },
+  { id: "feast", icon: "🍱", name: "孔府大餐", cost: 5, hunger: 100, happy: 25, exp: 60 }
+];
+
+function feedPet(id) {
+  ensurePetRoomData();
+  const f = PR_FOODS.find(x => x.id === id);
+  if (!f) return;
+  const pr = progress.petRoom, st = pr.stats[progress.activePet], d = prToday();
+  if (f.daily && d.freeFood && !isDev()) { toast("今天的免費飼料領過了，明天再來！"); return; }
+  if (st.hunger >= 100) { toast("寵物已經吃飽了！"); return; }
+  if (getAvailableStars() < f.cost) { toast(`${f.name}需要 ${f.cost} 顆可用星星喔！`); return; }
+  pr.spentStars += f.cost;
+  st.hunger = Math.min(100, st.hunger + f.hunger);
+  st.happy = Math.min(100, st.happy + f.happy);
+  spawnPrParticles(prState.pet.x, prState.pet.y - 20, f.icon, 5);
+  toast(f.daily ? `吃了${f.name}！飽食度 +${f.hunger}` : `吃了${f.name}！-${f.cost} ★、飽食度 +${f.hunger}、EXP +${f.exp}`);
+  prGainExp(st, f.exp);
+  if (f.daily) d.freeFood = true;
+  d.feed++;
   prCheckTasks(st);
   save();
   renderPetRoomUI();
@@ -2634,7 +2664,7 @@ function answerPetStudy(k, choice) {
   d.study++;
   const st = progress.petRoom.stats[progress.activePet];
   if (choice === WORDS[k].en) {
-    st.hunger = Math.max(10, st.hunger - 10);
+    st.hunger = Math.max(0, st.hunger - 10);
     st.clean = Math.max(10, st.clean - 5);
     spawnPrParticles(prState.pet.x, prState.pet.y - 24, "⭐", 6);
     toast("答對了！EXP +40");
@@ -2657,6 +2687,32 @@ const MON_BEATS = { fire: "grass", grass: "water", water: "fire" };
 const MON_TYPE_OF = { cat: "fire", fox: "fire", dragon: "fire", chick: "fire", dog: "water", panda: "grass", rabbit: "grass", frog: "water", owl: "grass", hamster: "grass", hefeng704: "water" };
 const MON_SKILL = { fire: "火花衝擊", water: "水波衝擊", grass: "葉刃衝擊" };
 const BATTLE_LIMIT = 5;
+const DAILY_BALLS = 5;   // 每日免費邀請球（所有對戰場次共用，隔天重置、不累積）
+const BALL_PRICE = 3;    // 加購一顆邀請球所需星星
+const CATCH_BASE = 0;    // 邀請基本成功率
+
+const freeBalls = () => Math.max(0, DAILY_BALLS - (prToday().balls || 0));
+const ballCount = () => isDev() ? Infinity : freeBalls() + (progress.petRoom.extraBalls || 0);
+const ballText = () => isDev() ? "∞" : ballCount();
+
+/* 先扣當日免費球，用完才扣加購球 */
+function useBall() {
+  if (isDev()) return;
+  const d = prToday();
+  if (freeBalls() > 0) d.balls = (d.balls || 0) + 1;
+  else progress.petRoom.extraBalls--;
+}
+
+function buyBall() {
+  ensurePetRoomData();
+  if (getAvailableStars() < BALL_PRICE) { toast("可用星星不足，先去闖關賺星星吧！"); return; }
+  const pr = progress.petRoom;
+  pr.spentStars += BALL_PRICE;
+  pr.extraBalls = (pr.extraBalls || 0) + 1;
+  save();
+  renderPetRoomUI();
+  toast(`購買邀請球 ×1！-${BALL_PRICE} ★`);
+}
 let battle = null;
 const monType = id => MON_TYPE_OF[id] || Object.keys(MON_TYPES)[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % 3];
 const monStage = lv => lv >= 6 ? 3 : lv >= 3 ? 2 : 1;
@@ -2678,7 +2734,7 @@ const fighter = id => { const st = statOf(id); return { id, st, hp: monMaxHp(st)
 /* 隊伍：出戰夥伴＋最多兩位後援，優先挑不同屬性 */
 function buildTeam() {
   const lead = progress.activePet;
-  const others = progress.pets.filter(id => id !== lead).sort((a, b) => statOf(b).lv - statOf(a).lv);
+  const others = progress.pets.filter(id => id !== lead && statOf(id).hunger > 0).sort((a, b) => statOf(b).lv - statOf(a).lv);
   const team = [lead];
   others.forEach(id => { if (team.length < 3 && !team.some(x => monType(x) === monType(id))) team.push(id); });
   others.forEach(id => { if (team.length < 3 && !team.includes(id)) team.push(id); });
@@ -2688,6 +2744,8 @@ function buildTeam() {
 function startPetBattle() {
   ensurePetRoomData();
   const d = prToday();
+  prDecay();
+  if (statOf(progress.activePet).hunger <= 0) { save(); renderPetRoomUI(); toast("寵物餓到沒力氣了！先餵食才能出戰"); return; }
   if (!isDev() && (d.battle || 0) >= BATTLE_LIMIT) { toast("今天的對戰次數用完了，明天再來！"); return; }
   // 真人頭像角色（featured）不會當野生對手
   const all = PET_CATALOG.filter(p => !p.featured && p.id !== progress.activePet);
@@ -2699,7 +2757,7 @@ function startPetBattle() {
   save();
   const team = buildTeam();
   team[0].used = true;
-  battle = { team, cur: 0, foe, lv, foeHp: monHp(lv), balls: 3, over: false, burn: 0, weak: 0, intent: "atk",
+  battle = { team, cur: 0, foe, lv, foeHp: monHp(lv), over: false, burn: 0, weak: 0, intent: "atk",
     energy: team[0].st.path === "swift" ? 2 : 1,
     log: `野生的 ${foe.name} 出現了！看準對手意圖再出招，答對才會成功。` };
   renderBattle();
@@ -2712,11 +2770,11 @@ function renderBattle() {
   const btn = (act, label, off) => `<button type="button" class="secondary" data-act="${act}" ${off ? "disabled" : ""}>${label}</button>`;
   const intent = { atk: "👊 準備普通攻擊", type: `${MON_TYPES[ft]} 準備屬性攻擊`, charge: "💤 蓄力中（本回合不攻擊）", burst: "💥 即將重擊！建議防禦" }[b.intent];
   const mult = monMult(t, ft);
-  const canCatch = !progress.pets.includes(b.foe.id) && b.foeHp <= monHp(b.lv) * 0.4 && b.balls > 0;
+  const canCatch = !progress.pets.includes(b.foe.id) && b.foeHp <= monHp(b.lv) * 0.4 && ballCount() > 0;
   const moves = btn("hit", "撞擊（能量+1）") + btn("guard", "🛡️ 防禦（能量+1）")
     + btn("skill", `${MON_SKILL[t]}（耗1）${mult > 1 ? " ▲剋制" : mult < 1 ? " ▼被剋" : ""}`, b.energy < 1)
     + btn("ultra", me.st.lv >= 5 ? "🌟 必殺技（耗3）" : "🔒 必殺技 Lv.5", me.st.lv < 5 || b.energy < 3)
-    + btn("catch", `🔮 邀請球 ×${b.balls}`, !canCatch);
+    + btn("catch", `🔮 邀請球 ×${ballText()}`, !canCatch);
   const bench = b.team.map((m, i) => i === b.cur ? "" : btn("swap" + i, `換 ${monInfo(m.id).name} ${MON_TYPES[monType(m.id)]}｜HP ${m.hp}`, m.hp <= 0)).join("");
   $("otherView").innerHTML = `<h2>⚔️ 冒險對戰</h2><p class="muted">火剋草、草剋水、水剋火。剋制時屬性技追加「${MON_EFFECT[t]}」</p>
     <div class="mon-row">${card(monInfo(me.id), me.st.lv, t, me.hp, me.max, me.st.path ? "｜" + MON_PATHS[me.st.path][0] : "")}${card(b.foe, b.lv, ft, b.foeHp, monHp(b.lv), (b.burn ? "｜🔥灼傷" : "") + (b.weak ? "｜💧弱化" : ""))}</div>
@@ -2807,17 +2865,18 @@ function foeTurn(guard) {
 
 function throwBall() {
   const b = battle;
-  if (!b || b.over || b.balls < 1) return;
-  b.balls--;
+  if (!b || b.over || ballCount() < 1) return;
+  useBall();
   const me = b.team[b.cur];
   const bonus = (me.st.path === "swift" ? 0.1 * pathPower(me.st) : 0) + (b.burn || b.weak ? 0.1 : 0);
-  if (Math.random() < 0.4 + 0.5 * (1 - b.foeHp / monHp(b.lv)) + bonus) {
+  if (Math.random() < CATCH_BASE + 0.5 * (1 - b.foeHp / monHp(b.lv)) + bonus) {
     progress.pets.push(b.foe.id);
     ensurePetRoomData();
     statOf(b.foe.id).lv = b.lv;
     endBattle(30, `🎉 ${b.foe.name} 成為你的夥伴了！`);
   } else {
     b.log = "差一點！牠掙脫了邀請球。";
+    save(); // 立即記錄用掉的球
     foeTurn(0);
   }
 }
@@ -2856,6 +2915,11 @@ function openPetDex() {
 
 function renderPetRoomExtras() {
   const me = progress.petRoom.stats[progress.activePet];
+  $("prBallInfo").textContent = isDev() ? "持有 ∞ 顆" : `今日免費 ${freeBalls()}／加購 ${progress.petRoom.extraBalls || 0}`;
+  $("prFoodGrid").innerHTML = PR_FOODS.map(f => `<button type="button" class="pr-deco-item" onclick="feedPet('${f.id}')">
+    <div class="d-top"><span>${f.icon} ${f.name}</span><span>${f.cost ? f.cost + " ★" : (prToday().freeFood && !isDev() ? "已領取" : "免費")}</span></div>
+    <div class="d-cost">飽食 +${f.hunger}${f.daily ? "" : `｜心情 +${f.happy}｜EXP +${f.exp}`}</div></button>`).join("");
+  $("prBuyBall").textContent = `🔮 購買邀請球 ×1 (-${BALL_PRICE}★)`;
   $("prBattleInfo").textContent = isDev() ? "今日剩 ∞ 次" : `今日剩 ${Math.max(0, BATTLE_LIMIT - (prToday().battle || 0))} 次`;
   const evo = me.path ? `<span>進化路線 ${MON_PATHS[me.path][0]}：${MON_PATHS[me.path][1]}${monStage(me.lv) === 3 ? "（完全體強化）" : ""}</span>`
     : monStage(me.lv) < 2 ? '<span class="muted">Lv.3 進化時可選擇路線；Lv.6 路線強化；Lv.5 學會必殺技</span>'
