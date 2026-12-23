@@ -767,6 +767,17 @@ button:focus-visible,.node:focus-visible{outline:3px solid #e8b64d;outline-offse
   font-weight: 700;
 }
 
+.pr-quiz{margin-top:10px;padding:10px;border:2px solid #e8b64d;border-radius:12px;background:#fff8e6;text-align:center}
+.pr-quiz b{display:block;font-size:20px;margin-bottom:8px;color:#26344a}
+.pr-quiz .pr-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pr-tasks{display:grid;gap:4px;font-size:13px;font-weight:700;color:#334155}
+.mon-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mon{border:2px solid #d4b886;border-radius:14px;padding:10px;text-align:center;background:#fffdf8;color:#26344a}
+.mon .face{font-size:52px;line-height:1.3}.mon img{width:64px;height:64px;object-fit:contain}
+.mon .pr-bar-fill{background:#48a868}
+.mon-log{min-height:48px;margin:10px 0;font-weight:800;text-align:center}
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.dex .unknown .face{filter:brightness(0);opacity:.3}
 /* ===== 撈魚大作戰 ===== */
 .gamearea.arc-area{padding:0;background:none;border:0;min-height:0;box-shadow:none}
 .arc-stage{position:relative;max-width:480px;margin:8px auto;height:min(660px,82vh);min-height:500px;border-radius:18px;overflow:hidden;background:#333 center bottom/cover no-repeat;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -916,8 +927,22 @@ button:focus-visible,.node:focus-visible{outline:3px solid #e8b64d;outline-offse
           <button onclick="petCareAction('feed')">🍖 餵食 (-2★)</button>
           <button class="pink" onclick="petCareAction('play')">🎾 玩耍 (免費)</button>
           <button class="secondary" onclick="petCareAction('bath')">🛁 洗澡 (免費)</button>
-          <button class="gold" onclick="petCareAction('study')">📖 讀書 (+EXP)</button>
+          <button class="gold" onclick="petCareAction('study')">📖 讀書 (答對+EXP)</button>
         </div>
+        <div id="prQuiz" class="pr-quiz hidden"></div>
+      </div>
+      <div class="pr-card">
+        <h3><span>⚔️ 冒險對戰</span><span class="muted" id="prBattleInfo"></span></h3>
+        <div id="prMonInfo" class="pr-tasks"></div>
+        <div class="pr-care-actions"><button class="pink" onclick="startPetBattle()">🌿 尋找野生夥伴</button><button class="secondary" onclick="openPetDex()">📕 夥伴圖鑑</button></div>
+      </div>
+      <div class="pr-card">
+        <h3><span>📋 今日任務</span><span class="muted" id="prTaskCount">0/4</span></h3>
+        <div id="prTasks" class="pr-tasks"></div>
+      </div>
+      <div class="pr-card">
+        <h3><span>🎀 寵物配飾</span></h3>
+        <div class="pr-pet-select" id="prAccSelect"></div>
       </div>
       <div class="pr-card">
         <h3><span>🏠 房間裝飾</span></h3>
@@ -1116,7 +1141,7 @@ const store=(()=>{const mem={};let persist=true;const mk=k=>{try{const t=window[
 function loadPlayers(){try{const a=JSON.parse(store.l.getItem("cq_players")||"[]");return Array.isArray(a)?a.filter(x=>x&&typeof x==="object"):[]}catch(e){return[]}}
 function savePlayers(a){try{store.l.setItem("cq_players",JSON.stringify(a))}catch(e){}}
 function loadRecent(){try{const a=JSON.parse(store.s.getItem("cq_recent")||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
-function show(id){["loginView","homeView","playView","bonusView","otherView","petRoomView"].forEach(x=>{const el=$(x);if(el)el.classList.toggle("hidden",x!==id)})}
+function show(id){if(id!=="otherView")clearTimeout(typeof zTimer==="undefined"?0:zTimer);if(id!=="petRoomView"&&typeof prState!=="undefined"&&prState&&prState.raf){cancelAnimationFrame(prState.raf);prState.raf=null}["loginView","homeView","playView","bonusView","otherView","petRoomView"].forEach(x=>{const el=$(x);if(el)el.classList.toggle("hidden",x!==id)})}
 function toast(s){$("toast").textContent=s;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),2200)}
 function speak(s){if(!("speechSynthesis"in window)){toast("此瀏覽器不支援語音播放");return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(s);u.lang="en-US";u.rate=.88;speechSynthesis.speak(u)}
 function fresh(){return {main:0,bonus:0,stars:0,bestCombo:0,unlocked:1,cleared:{},wrong:{},everWrong:{},lastSync:"",bonusCleared:{},pets:[],accessories:[],activePet:null,activeAcc:null}}
@@ -1998,36 +2023,43 @@ function zombiePending(){
   let ever=Object.keys(progress.everWrong||{});
   return ever.filter(k=>WORDS[+k]).map(k=>({k:+k,need:1,src:"history"}));
 }
+var zq=null, zTimer=null;
 function openZombie(){
-  zombieQuiz();
+ if(!progress){toast("請先登入冒險島！");return}
+ clearTimeout(zTimer);
+ const pending=zombiePending().filter(p=>WORDS[p.k]);
+ zq={history:!!pending.length&&pending[0].src==="history",queue:shuffle(pending.map(p=>p.k))};
+ zombieQuiz();
 }
 function zombieQuiz(){
- let pending=zombiePending();
- if(!pending.length){
-  $("otherView").innerHTML=`<div class="zombie-card"><h2>🎉 殭屍谷清空！</h2><p>目前沒有待複習錯題。</p><div class="actions" style="justify-content:center"><button class="secondary" onclick="backHome()">返回地圖</button></div></div>`;
+ if(!zq.queue.length){
+  const again=zombiePending().length>0;
+  $("otherView").innerHTML=`<div class="zombie-card"><h2>${zq.history?"🎉 本輪複習完成！":"🎉 殭屍谷清空！"}</h2><p>${again?"想再練習曾經答錯的單字嗎？":"目前沒有待複習錯題。"}</p><div class="actions" style="justify-content:center">${again?'<button class="gold" id="zAgain">再練一輪</button>':""}<button class="secondary" onclick="backHome()">返回地圖</button></div></div>`;
+  if(again) $("zAgain").onclick=openZombie;
   show("otherView");return;
  }
- let item=pending[0],k=item.k,w=WORDS[k],need=item.need;
- let left=pending.length;
- let opts=shuffle([w.en,...pickEnglishOther(w.en,3)]);
+ const k=zq.queue.shift(), w=WORDS[k], need=(progress.wrong[k]&&progress.wrong[k].need)||1;
+ const opts=shuffle([w.en,...pickEnglishOther(w.en,3)]);
  $("otherView").innerHTML=`<div class="zombie-card">
-  <span class="z-need">還需答對 ${need} 次 · 剩餘 ${left} 字</span>
+  <span class="z-need">還需答對 ${need} 次 · 之後還有 ${zq.queue.length} 字</span>
   <h2>🧟 ${w.zh}</h2>
-  <p class="z-progress">${item.src==="history"?"（曾錯過的單字複習）":"選出正確英文"}</p>
-  <div class="options">${opts.map(x=>`<button class="option" onclick="zombieAnswer(${k},${JSON.stringify(x)})">${x}</button>`).join("")}</div>
+  <p class="z-progress">${zq.history?"（曾錯過的單字複習）":"選出正確英文"}</p>
+  <div class="options">${opts.map(()=>`<button type="button" class="option"></button>`).join("")}</div>
   <div class="z-feedback" id="zfeedback"></div>
   <div class="actions" style="justify-content:center;margin-top:14px"><button class="secondary" onclick="backHome()">返回地圖</button></div>
  </div>`;
+ $("otherView").querySelectorAll("button.option").forEach((b,i)=>{b.textContent=opts[i];b.onclick=()=>zombieAnswer(k,opts[i])});
  show("otherView");
 }
 function zombieAnswer(k,x){
- let w=WORDS[k],ok=x===w.en;
+ const w=WORDS[k], ok=x===w.en;
+ $("otherView").querySelectorAll("button.option").forEach(b=>b.disabled=true);
  if(!progress.wrong[k]) progress.wrong[k]={need:1};
  if(ok){
   progress.wrong[k].need=Math.max(0,(progress.wrong[k].need||1)-1);
   if(progress.wrong[k].need<=0) delete progress.wrong[k];
   $("zfeedback").innerHTML=`<span style="color:#7dcea0;font-size:18px">✓ 答對！${w.en}</span>`;
-  if(typeof playBonusFX==="function") playBonusFX(10,false);
+  playBonusFX(10,false);
  }else{
   progress.wrong[k].need=2;
   if(!progress.everWrong)progress.everWrong={};
@@ -2035,9 +2067,9 @@ function zombieAnswer(k,x){
   $("zfeedback").innerHTML=`<span style="color:#ff8a8a">✗ 再加油！正確是 ${w.en}</span>`;
   speak(w.en);
  }
- [...$("otherView").querySelectorAll("button.option")].forEach(b=>b.disabled=true);
+ if(progress.wrong[k]) zq.queue.push(k); // 還沒消滅，排到最後再考
  save();
- setTimeout(zombieQuiz, ok?900:1300);
+ zTimer=setTimeout(zombieQuiz, ok?900:1300);
 }
 function showMyRecord(){
  let c=progress.cleared||{};
@@ -2151,8 +2183,12 @@ function getAvailableStars() {
 function openPetRoom() {
   if (!progress) { toast("請先登入冒險島！"); return; }
   ensurePetRoomData();
+  prDecay();
+  prState.studyKey = null;
+  $("prQuiz").classList.add("hidden");
   show("petRoomView");
   renderPetRoomUI();
+  save();
   initPetRoomCanvas();
 }
 
@@ -2205,6 +2241,7 @@ function renderPetRoomUI() {
 }).join("");
 
   renderDecoGrid();
+  renderPetRoomExtras();
 }
 
 function switchRoomPet(id) {
@@ -2280,51 +2317,279 @@ function toggleOrBuyFurn(id) {
   renderPetRoomUI();
 }
 
-function petCareAction(type) {
-  ensurePetRoomData();
+/* 每日次數與任務（跟著玩家，不跟寵物，換寵物也不能刷） */
+const PR_LIMIT = { play: 3, bath: 2, study: 5 };
+function prToday() {
+  const d = new Date(), day = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
   const pr = progress.petRoom;
-  const st = pr.stats[progress.activePet];
-  let gainedExp = 0;
+  if (!pr.daily || pr.daily.d !== day) pr.daily = { d: day, feed: 0, play: 0, bath: 0, study: 0, pat: 0, done: false };
+  return pr.daily;
+}
 
-  if (type === "feed") {
-    if (getAvailableStars() < 2) { toast("餵食需要 2 顆可用星星喔！"); return; }
-    pr.spentStars += 2;
-    st.hunger = Math.min(100, st.hunger + 30);
-    st.happy = Math.min(100, st.happy + 10);
-    gainedExp = 25;
-    spawnPrParticles(prState.pet.x, prState.pet.y - 20, "🍖", 5);
-    toast("吃得好滿足！飽食度 +30、EXP +25");
-  } else if (type === "play") {
-    st.happy = Math.min(100, st.happy + 25);
-    st.hunger = Math.max(10, st.hunger - 8);
-    gainedExp = 20;
-    prState.pet.action = "jump";
-    prState.pet.actionTimer = 40;
-    spawnPrParticles(prState.pet.x, prState.pet.y - 24, "💖", 6);
-    toast("玩得好開心！心情值 +25、EXP +20");
-  } else if (type === "bath") {
-    st.clean = Math.min(100, st.clean + 35);
-    st.happy = Math.min(100, st.happy + 5);
-    gainedExp = 15;
-    spawnPrParticles(prState.pet.x, prState.pet.y - 18, "🫧", 7);
-    toast("洗得香噴噴！清潔度 +35、EXP +15");
-  } else if (type === "study") {
-    st.hunger = Math.max(10, st.hunger - 10);
-    st.clean = Math.max(10, st.clean - 5);
-    gainedExp = 40;
-    spawnPrParticles(prState.pet.x, prState.pet.y - 24, "⭐", 6);
-    toast("一起溫習單字！EXP +40");
-  }
+/* 依離開時間讓狀態慢慢下降（最低 20，不會生病或消失） */
+function prDecay() {
+  const now = Date.now();
+  Object.values(progress.petRoom.stats).forEach(st => {
+    if (!st.ts) { st.ts = now; return; }
+    const h = Math.floor((now - st.ts) / 3600000);
+    if (h < 1) return;
+    const drop = (v, rate) => Math.min(v, Math.max(20, v - h * rate));
+    st.hunger = drop(st.hunger, 2);
+    st.happy = drop(st.happy, 1);
+    st.clean = drop(st.clean, 1);
+    st.ts += h * 3600000;
+  });
+}
 
-  st.exp += gainedExp;
+function prGainExp(st, exp) {
+  st.exp += exp;
   while (st.exp >= st.lv * 100) {
     st.exp -= st.lv * 100;
     st.lv += 1;
     spawnPrParticles(prState.pet.x, prState.pet.y - 30, "🎉", 10);
     toast(`🎉 恭喜！寵物升級到 Lv.${st.lv}！`);
   }
+}
+
+function prCheckTasks(st) {
+  const d = prToday();
+  if (d.done || !(d.feed && d.play && d.bath && d.study)) return;
+  d.done = true;
+  showDrop("🏅 今日任務全部完成！EXP +50");
+  prGainExp(st, 50);
+}
+
+function petCareAction(type) {
+  ensurePetRoomData();
+  const pr = progress.petRoom;
+  const st = pr.stats[progress.activePet];
+  const d = prToday();
+  if (PR_LIMIT[type] && d[type] >= PR_LIMIT[type]) { toast("今天的次數用完了，明天再來吧！"); return; }
+
+  if (type === "study") { openPetStudy(); return; }
+  if (type === "feed") {
+    if (st.hunger >= 100) { toast("寵物已經吃飽了！"); return; }
+    if (getAvailableStars() < 2) { toast("餵食需要 2 顆可用星星喔！"); return; }
+    pr.spentStars += 2;
+    st.hunger = Math.min(100, st.hunger + 30);
+    st.happy = Math.min(100, st.happy + 10);
+    spawnPrParticles(prState.pet.x, prState.pet.y - 20, "🍖", 5);
+    toast("吃得好滿足！飽食度 +30、EXP +25");
+    prGainExp(st, 25);
+  } else if (type === "play") {
+    st.happy = Math.min(100, st.happy + 25);
+    st.hunger = Math.max(10, st.hunger - 8);
+    prState.pet.action = "jump";
+    prState.pet.actionTimer = 40;
+    spawnPrParticles(prState.pet.x, prState.pet.y - 24, "💖", 6);
+    toast("玩得好開心！心情值 +25、EXP +20");
+    prGainExp(st, 20);
+  } else if (type === "bath") {
+    if (st.clean >= 100) { toast("寵物現在很乾淨喔！"); return; }
+    st.clean = Math.min(100, st.clean + 35);
+    st.happy = Math.min(100, st.happy + 5);
+    spawnPrParticles(prState.pet.x, prState.pet.y - 18, "🫧", 7);
+    toast("洗得香噴噴！清潔度 +35、EXP +15");
+    prGainExp(st, 15);
+  }
+  d[type]++;
+  prCheckTasks(st);
   save();
   renderPetRoomUI();
+}
+
+/* 讀書：答一題單字，答對才有 EXP；答錯會進殭屍谷 */
+function openPetStudy() {
+  const box = $("prQuiz");
+  if (!box.classList.contains("hidden")) return; // 題目未答完不能換題
+  const k = prState.studyKey ?? Math.floor(Math.random() * WORDS.length);
+  prState.studyKey = k;
+  const w = WORDS[k], opts = shuffle([w.en, ...pickEnglishOther(w.en, 3)]);
+  box.innerHTML = `<b>📖 ${w.zh}</b><div class="pr-opts">${opts.map(() => '<button type="button" class="secondary"></button>').join("")}</div>`;
+  box.querySelectorAll("button").forEach((b, i) => { b.textContent = opts[i]; b.onclick = () => answerPetStudy(k, opts[i]); });
+  box.classList.remove("hidden");
+}
+
+function answerPetStudy(k, choice) {
+  const d = prToday();
+  const box = $("prQuiz");
+  box.classList.add("hidden");
+  prState.studyKey = null;
+  if (d.study >= PR_LIMIT.study) return;
+  d.study++;
+  const st = progress.petRoom.stats[progress.activePet];
+  if (choice === WORDS[k].en) {
+    st.hunger = Math.max(10, st.hunger - 10);
+    st.clean = Math.max(10, st.clean - 5);
+    spawnPrParticles(prState.pet.x, prState.pet.y - 24, "⭐", 6);
+    toast("答對了！EXP +40");
+    prGainExp(st, 40);
+  } else {
+    progress.wrong[k] = { need: 2 };
+    if (!progress.everWrong) progress.everWrong = {};
+    progress.everWrong[k] = true;
+    speak(WORDS[k].en);
+    toast(`正確是 ${WORDS[k].en}，已加入錯題殭屍谷`);
+  }
+  prCheckTasks(st);
+  save();
+  renderPetRoomUI();
+}
+
+/* ===== 屬性、進化、招式、對戰、圖鑑 ===== */
+const MON_TYPES = { fire: "🔥火", water: "💧水", grass: "🌿草" };
+const MON_BEATS = { fire: "grass", grass: "water", water: "fire" };
+const MON_TYPE_OF = { cat: "fire", fox: "fire", dragon: "fire", chick: "fire", dog: "water", panda: "grass", rabbit: "grass", frog: "water", owl: "grass", hamster: "grass", hefeng704: "water" };
+const MON_SKILL = { fire: "火花衝擊", water: "水波衝擊", grass: "葉刃衝擊" };
+const BATTLE_LIMIT = 5;
+let battle = null;
+const monType = id => MON_TYPE_OF[id] || Object.keys(MON_TYPES)[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % 3];
+const monStage = lv => lv >= 6 ? 3 : lv >= 3 ? 2 : 1;
+const monStageName = lv => ["幼年期", "成長期", "完全體"][monStage(lv) - 1];
+const monHp = lv => 60 + lv * 10 + monStage(lv) * 10;
+const monInfo = id => PET_CATALOG.find(p => p.id === id) || { id, name: id, emoji: "🐾" };
+const monFace = p => p.id === "hefeng704" ? `<img src="${HEFENG_PET_DATA}" alt="">` : p.src ? `<img src="${p.src}" alt="">` : p.emoji;
+
+function startPetBattle() {
+  ensurePetRoomData();
+  const d = prToday();
+  if ((d.battle || 0) >= BATTLE_LIMIT) { toast("今天的對戰次數用完了，明天再來！"); return; }
+  // 真人頭像角色（featured）不會當野生對手
+  const all = PET_CATALOG.filter(p => !p.featured && p.id !== progress.activePet);
+  const fresh = all.filter(p => !progress.pets.includes(p.id));
+  const pool = fresh.length ? fresh : all;
+  const foe = pool[Math.floor(Math.random() * pool.length)];
+  const st = progress.petRoom.stats[progress.activePet];
+  const lv = Math.max(1, st.lv + Math.floor(Math.random() * 3) - 1);
+  d.battle = (d.battle || 0) + 1; // 出發就算一次，中途離開也不退
+  save();
+  battle = { id: progress.activePet, st, foe, lv, hp: monHp(st.lv), foeHp: monHp(lv), balls: 3, ultra: false, over: false,
+    log: `野生的 ${foe.name} 出現了！選招式，答對單字才會命中。` };
+  renderBattle();
+}
+
+function renderBattle() {
+  const b = battle, me = monInfo(b.id), t = monType(b.id), ft = monType(b.foe.id);
+  const card = (p, lv, type, hp) => `<div class="mon"><div class="face">${monFace(p)}</div><b>${p.name}</b><div>Lv.${lv}｜${MON_TYPES[type]}</div>
+    <div class="pr-bar-track"><div class="pr-bar-fill" style="width:${Math.round(hp / monHp(lv) * 100)}%"></div></div><small>HP ${hp}/${monHp(lv)}</small></div>`;
+  const canCatch = !progress.pets.includes(b.foe.id) && b.foeHp <= monHp(b.lv) * 0.4 && b.balls > 0;
+  const btn = (act, label, off) => `<button type="button" class="secondary" data-act="${act}" ${off ? "disabled" : ""}>${label}</button>`;
+  $("otherView").innerHTML = `<h2>⚔️ 冒險對戰</h2><p class="muted">相剋：火剋草、草剋水、水剋火</p>
+    <div class="mon-row">${card(me, b.st.lv, t, b.hp)}${card(b.foe, b.lv, ft, b.foeHp)}</div>
+    <div class="mon-log">${b.log}</div>
+    <div id="monMoves" class="pr-care-actions">${b.over ? "" : btn("hit", "💥 撞擊") + btn("skill", `${MON_TYPES[t]}・${MON_SKILL[t]}`)
+      + btn("ultra", b.st.lv >= 5 ? "🌟 必殺技（限 1 次）" : "🔒 必殺技 Lv.5", b.st.lv < 5 || b.ultra)
+      + btn("catch", `🔮 邀請球 ×${b.balls}`, !canCatch)}</div>
+    <div class="actions" style="justify-content:center;margin-top:12px"><button class="secondary" onclick="openPetRoom()">${b.over ? "回寵物房間" : "逃跑"}</button></div>`;
+  $("otherView").querySelectorAll("[data-act]").forEach(el => el.onclick = () => el.dataset.act === "catch" ? throwBall() : askMove(el.dataset.act));
+  show("otherView");
+}
+
+function askMove(act) {
+  const wrong = Object.keys(progress.wrong || {}).filter(k => WORDS[k]);
+  const k = wrong.length && Math.random() < 0.5 ? +wrong[Math.floor(Math.random() * wrong.length)] : Math.floor(Math.random() * WORDS.length);
+  const w = WORDS[k], opts = shuffle([w.en, ...pickEnglishOther(w.en, 3)]);
+  const box = $("monMoves");
+  box.innerHTML = opts.map(() => '<button type="button" class="gold"></button>').join("");
+  $("otherView").querySelector(".mon-log").textContent = `「${w.zh}」的英文是？`;
+  box.querySelectorAll("button").forEach((el, i) => { el.textContent = opts[i]; el.onclick = () => doMove(act, k, opts[i] === w.en); });
+}
+
+function doMove(act, k, ok) {
+  const b = battle;
+  if (!b || b.over) return;
+  const t = monType(b.id), ft = monType(b.foe.id);
+  if (act === "ultra") b.ultra = true;
+  if (ok) {
+    const mult = act === "hit" ? 1 : MON_BEATS[t] === ft ? 1.5 : MON_BEATS[ft] === t ? 0.75 : 1;
+    const bond = (b.st.happy >= 80 ? 1.1 : 1) * (b.st.hunger < 35 ? 0.8 : 1); // 照顧得好，打得更好
+    const dmg = Math.round(({ hit: 14, skill: 20, ultra: 34 }[act] + b.st.lv * 2) * mult * bond);
+    b.foeHp = Math.max(0, b.foeHp - dmg);
+    b.log = `命中！造成 ${dmg} 點傷害${mult > 1 ? "，效果絕佳！" : mult < 1 ? "，效果不太好…" : ""}`;
+  } else {
+    progress.wrong[k] = { need: 2 };
+    (progress.everWrong = progress.everWrong || {})[k] = true;
+    speak(WORDS[k].en);
+    b.log = `沒打中！正確是 ${WORDS[k].en}`;
+    save();
+  }
+  if (b.foeHp <= 0) endBattle(35 + b.lv * 5, `🏆 打贏了 ${b.foe.name}！`);
+  else foeTurn();
+}
+
+function foeTurn() {
+  const b = battle, t = monType(b.id), ft = monType(b.foe.id);
+  const dmg = Math.round((10 + b.lv * 2) * (MON_BEATS[ft] === t ? 1.5 : MON_BEATS[t] === ft ? 0.75 : 1));
+  b.hp = Math.max(0, b.hp - dmg);
+  b.log += `<br>${b.foe.name} 反擊，造成 ${dmg} 點傷害。`;
+  if (b.hp <= 0) endBattle(10, "💫 夥伴累倒了，下次再挑戰！");
+  else renderBattle();
+}
+
+function throwBall() {
+  const b = battle;
+  if (!b || b.over || b.balls < 1) return;
+  b.balls--;
+  if (Math.random() < 0.4 + 0.5 * (1 - b.foeHp / monHp(b.lv))) {
+    progress.pets.push(b.foe.id);
+    ensurePetRoomData();
+    progress.petRoom.stats[b.foe.id].lv = b.lv;
+    endBattle(30, `🎉 ${b.foe.name} 成為你的夥伴了！`);
+  } else {
+    b.log = "差一點！牠掙脫了邀請球。";
+    foeTurn();
+  }
+}
+
+function endBattle(exp, msg) {
+  const b = battle, before = monStage(b.st.lv);
+  b.over = true;
+  prGainExp(b.st, exp);
+  b.log = `${msg}<br>EXP +${exp}` + (monStage(b.st.lv) > before ? `<br>✨ 進化成${monStageName(b.st.lv)}！` : "");
+  save();
+  renderBattle();
+}
+
+function openPetDex() {
+  ensurePetRoomData();
+  $("otherView").innerHTML = `<h2>📕 夥伴圖鑑 ${progress.pets.length}/${PET_CATALOG.length}</h2><div class="dex">${PET_CATALOG.map(p => {
+    const own = progress.pets.includes(p.id), st = progress.petRoom.stats[p.id];
+    return `<div class="mon ${own ? "" : "unknown"}"><div class="face">${monFace(p)}</div><b>${own ? p.name : "？？？"}</b><div>${MON_TYPES[monType(p.id)]}</div><small>${own && st ? `Lv.${st.lv} ${monStageName(st.lv)}` : "尚未相遇"}</small></div>`;
+  }).join("")}</div><div class="actions" style="justify-content:center;margin-top:12px"><button class="secondary" onclick="openPetRoom()">回寵物房間</button></div>`;
+  show("otherView");
+}
+
+function renderPetRoomExtras() {
+  const me = progress.petRoom.stats[progress.activePet];
+  $("prBattleInfo").textContent = `今日剩 ${Math.max(0, BATTLE_LIMIT - (prToday().battle || 0))} 次`;
+  $("prMonInfo").innerHTML = `<span>屬性 ${MON_TYPES[monType(progress.activePet)]}｜${monStageName(me.lv)}｜HP ${monHp(me.lv)}</span><span class="muted">Lv.3、Lv.6 進化；Lv.5 學會必殺技</span>`;
+  const d = prToday();
+  const tasks = [["🍖 餵食 1 次", d.feed], ["🎾 玩耍 1 次", d.play], ["🛁 洗澡 1 次", d.bath], ["📖 讀書 1 題", d.study]];
+  $("prTaskCount").textContent = `${tasks.filter(t => t[1]).length}/4`;
+  $("prTasks").innerHTML = tasks.map(t => `<span>${t[1] ? "✅" : "⬜"} ${t[0]}</span>`).join("")
+    + `<span class="muted">全部完成 EXP +50｜剩餘：玩耍 ${Math.max(0, PR_LIMIT.play - d.play)}、洗澡 ${Math.max(0, PR_LIMIT.bath - d.bath)}、讀書 ${Math.max(0, PR_LIMIT.study - d.study)}</span>`;
+  const owned = ACC_CATALOG.filter(a => (progress.accessories || []).includes(a.id));
+  $("prAccSelect").innerHTML = owned.length
+    ? owned.map(a => `<button type="button" class="pr-pet-chip ${progress.activeAcc === a.id ? "active" : ""}" data-acc="${a.id}">${a.emoji} ${a.name}</button>`).join("")
+    : '<span class="muted">還沒有配飾，闖關和加碼遊戲有機會掉落。</span>';
+  $("prAccSelect").querySelectorAll("button").forEach(b => b.onclick = () => { selectAcc(b.dataset.acc); renderPetRoomUI(); });
+}
+
+/* 在房間寵物身上畫配飾；top 是頭頂高度 */
+function drawRoomAcc(ctx, id, top) {
+  const R = (x, y, w, h, c) => drawPixelRect(ctx, x, y, w, h, c);
+  if (id === "cat_ears") { [-15, 7].forEach(x => { R(x, top, 8, 6, "#343344"); R(x + 2, top - 4, 4, 4, "#343344"); R(x + 2, top + 1, 4, 4, "#f2a8ad"); }); return; }
+  if (id === "angel_halo") { R(-10, top - 8, 20, 3, "#f6c84d"); R(-13, top - 5, 3, 3, "#f6c84d"); R(10, top - 5, 3, 3, "#f6c84d"); R(-10, top - 2, 20, 3, "#f6c84d"); return; }
+  if (id === "devil_horns") { [-14, 9].forEach(x => { R(x, top, 5, 6, "#d94b4b"); R(x + 1, top - 5, 3, 5, "#d94b4b"); }); return; }
+  if (id === "maid_headband") { R(-15, top + 2, 30, 3, "#3e3440"); for (let x = -13; x < 12; x += 7) R(x, top - 3, 5, 5, "#fff"); return; }
+  const spot = { hat: [0, top, 18], crown: [0, top, 17], bow: [13, top + 8, 13], flower: [13, top + 6, 13], glasses: [0, top + 17, 20], scarf: [0, 6, 17], book: [15, 6, 14], star: [19, top, 13] }[id];
+  const a = ACC_CATALOG.find(x => x.id === id);
+  if (!spot || !a) return;
+  ctx.fillStyle = "#000";
+  ctx.font = spot[2] + "px serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(a.emoji, spot[0], spot[1]);
 }
 
 function spawnPrParticles(x, y, char, count) {
@@ -2356,7 +2621,8 @@ function initPetRoomCanvas() {
       prState.pet.action = "jump";
       prState.pet.actionTimer = 30;
       const st = progress.petRoom.stats[progress.activePet];
-      st.happy = Math.min(100, st.happy + 5);
+      const d = prToday();
+      if (d.pat < 5) { d.pat++; st.happy = Math.min(100, st.happy + 5); }
       spawnPrParticles(prState.pet.x, prState.pet.y - 26, "💖", 4);
       save();
       renderPetRoomUI();
@@ -2411,7 +2677,9 @@ function drawPixelRect(ctx, x, y, w, h, color) {
 
 function drawRoomPet(ctx, petInfo, x, y, dir, action, tick) {
   const img = getPrPetImage(petInfo);
-  const bob = action === "walk"
+  const walking = Math.hypot(prState.pet.tx - x, prState.pet.ty - y) > 2;
+  const jump = action === "jump" ? Math.abs(Math.sin(tick * 0.35)) * 16 : 0;
+  const bob = jump ? jump : walking
     ? Math.abs(Math.sin(tick * 0.25)) * 5
     : Math.sin(tick * 0.08) * 1.5;
 
@@ -2426,6 +2694,9 @@ function drawRoomPet(ctx, petInfo, x, y, dir, action, tick) {
   ctx.imageSmoothingEnabled = false;
   ctx.translate(x, y - bob);
   if (dir < 0) ctx.scale(-1, 1);
+  const stage = monStage(progress.petRoom.stats[progress.activePet]?.lv || 1);
+  ctx.scale(1 + (stage - 1) * 0.18, 1 + (stage - 1) * 0.18); // 進化後體型變大
+  if (stage === 3) { ctx.fillStyle = "#e8b64d"; [-24, 22].forEach(sx => ctx.fillRect(sx, -26 + Math.sin(tick * 0.1) * 4, 3, 3)); }
 
   if (img) {
     const size = 48; // 像素房間內的寵物顯示大小，可依需求調整
@@ -2438,6 +2709,7 @@ function drawRoomPet(ctx, petInfo, x, y, dir, action, tick) {
     ctx.textBaseline = "bottom";
     ctx.fillText(petInfo?.emoji || "🐱", 0, 8);
   }
+  if (progress.activeAcc) drawRoomAcc(ctx, progress.activeAcc, img ? -36 : -28);
   ctx.restore();
 }
 
