@@ -782,7 +782,7 @@ button:focus-visible,.node:focus-visible{outline:3px solid #e8b64d;outline-offse
 .mon .face{font-size:52px;line-height:1.3}.mon img{width:64px;height:64px;object-fit:contain}
 .mon .pr-bar-fill{background:#48a868}
 .mon-log{min-height:48px;margin:10px 0;font-weight:800;text-align:center}
-.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
 .dex .unknown .face{filter:brightness(0);opacity:.3}
 /* ===== 撈魚大作戰 ===== */
 .gamearea.arc-area{padding:0;background:none;border:0;min-height:0;box-shadow:none}
@@ -1744,7 +1744,7 @@ function answer(ok,chosen){
  }catch(e){}
 
  if(ok){
-  combo++;if(!current.isRetry)levelCorrect++;
+  combo++;petTrain();if(!current.isRetry)levelCorrect++;
   let pts=10+Math.max(0,combo-4)*2;progress.main+=pts;
   current.need=Math.max(0,current.need-1);
   if(current.need>0){
@@ -2569,6 +2569,7 @@ function prGainExp(st, exp) {
   while (st.exp >= st.lv * 100) {
     st.exp -= st.lv * 100;
     st.lv += 1;
+    petGrow(petIdOf(st), st);
     spawnPrParticles(prState.pet.x, prState.pet.y - 30, "🎉", 10);
     toast(`🎉 恭喜！寵物升級到 Lv.${st.lv}！`);
   }
@@ -2664,6 +2665,7 @@ function answerPetStudy(k, choice) {
   d.study++;
   const st = progress.petRoom.stats[progress.activePet];
   if (choice === WORDS[k].en) {
+    petTrain();
     st.hunger = Math.max(0, st.hunger - 10);
     st.clean = Math.max(10, st.clean - 5);
     spawnPrParticles(prState.pet.x, prState.pet.y - 24, "⭐", 6);
@@ -2721,13 +2723,89 @@ const monHp = lv => 60 + lv * 10 + monStage(lv) * 10;
 const monInfo = id => PET_CATALOG.find(p => p.id === id) || { id, name: id, emoji: "🐾" };
 const monFace = p => p.id === "hefeng704" ? `<img src="${HEFENG_PET_DATA}" alt="">` : p.src ? `<img src="${p.src}" alt="">` : p.emoji;
 
+/* ===== 寵物能力值：初始值＋成長值（由 pet_stats.xlsx 更新） ===== */
+const PET_SUBJECTS = [ // [科目 id, 科目名, 能力名]
+  ["english","英文","攻擊"],["social","社會","防禦"],["chinese","國文","HP"],["math","數學","暴擊"],["science","自然","邀請"]];
+const STAT_MAX = 60;
+let PET_STATS = {}; // id → { base:{}, growth:{} }，Excel 覆蓋內建值
+const STAT_DEFAULT = { fire:[[12,4,6,10,6],[3,1,2,3,2]], water:[[6,12,8,6,6],[1,3,3,2,2]], grass:[[6,8,12,4,10],[2,2,3,1,3]] };
+function petBase(id){
+  const d=STAT_DEFAULT[monType(id)], x=PET_STATS[id]||{}, base={}, growth={};
+  PET_SUBJECTS.forEach(([k],i)=>{ base[k]=x.base?.[k]??d[0][i]; growth[k]=x.growth?.[k]??d[1][i]; });
+  return {base,growth};
+}
+const petIdOf = st => Object.keys(progress.petRoom.stats).find(id=>progress.petRoom.stats[id]===st);
+function petStat(id,k){
+  const v=petBase(id).base[k]+(progress.petRoom.stats[id]?.grow?.[k]||0);
+  return Math.max(0,Math.min(STAT_MAX,v));
+}
+/* 記錄出戰寵物陪你答對的科目，影響下次升級的成長方向 */
+function petTrain(){
+  const st=progress?.petRoom?.stats?.[progress.activePet];
+  if(!st)return;
+  st.train=st.train||{};
+  st.train[SUBJECT.id]=(st.train[SUBJECT.id]||0)+1;
+}
+/* 升一級：隨機成長＋培養方向加成；偏科或疏於照顧可能下降 */
+function petGrow(id,st){
+  const {base,growth}=petBase(id), train=st.train||{};
+  const total=PET_SUBJECTS.reduce((n,[k])=>n+(train[k]||0),0);
+  const neglected=st.hunger<35||st.happy<50||st.clean<30;
+  st.grow=st.grow||{}; st.lastGrow={};
+  PET_SUBJECTS.forEach(([k])=>{
+    const share=total?(train[k]||0)/total:0;
+    let d=Math.floor(Math.random()*(growth[k]+1));
+    if(total&&!share&&Math.random()<0.35)d=-1;
+    else d+=Math.round(share*3);
+    if(neglected)d-=Math.random()<0.5?1:2;
+    const old=st.grow[k]||0, now=Math.max(-base[k],Math.min(STAT_MAX-base[k],old+d));
+    st.grow[k]=now; st.lastGrow[k]=now-old;
+  });
+  st.train={};
+}
+/* pet_stats.xlsx 沒填到的能力（新寵物、改名寵物、空白格）用預設值 */
+const PET_DEF_COLOR = "#8e5bd0";
+const isDefaultStat = (id,k) => PET_STATS[id]?.base?.[k]==null || PET_STATS[id]?.growth?.[k]==null;
+/* 雷達圖：虛線＝初始值，色塊＝目前值；紫色＝預設值 */
+function petRadar(id){
+  const base=petBase(id).base, max=Math.max(30,...PET_SUBJECTS.map(([k])=>Math.max(base[k],petStat(id,k))));
+  const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/PET_SUBJECTS.length;return `${(100+Math.cos(a)*r).toFixed(1)},${(90+Math.sin(a)*r).toFixed(1)}`};
+  const poly=(f,attr)=>`<polygon points="${PET_SUBJECTS.map(([k],i)=>pt(i,f(k)*58)).join(" ")}" ${attr}/>`;
+  const last=progress.petRoom.stats[id]?.lastGrow||{};
+  const defs=PET_SUBJECTS.filter(([k])=>isDefaultStat(id,k)).length, all=defs===PET_SUBJECTS.length;
+  const mark=k=>isDefaultStat(id,k)?PET_DEF_COLOR:"currentColor";
+  return `<svg viewBox="0 0 200 172" role="img" aria-label="能力值雷達圖" style="width:100%;max-width:220px">
+    ${[1/3,2/3,1].map(r=>poly(()=>r,'fill="none" stroke="currentColor" opacity=".2"')).join("")}
+    ${poly(k=>petStat(id,k)/max,'fill="${all?PET_DEF_COLOR:"#e8b64d"}" fill-opacity=".45" stroke="${all?PET_DEF_COLOR:"#b9821f"}" stroke-width="2"')}
+    ${poly(k=>base[k]/max,'fill="none" stroke="${all?PET_DEF_COLOR:"#2d5b88"}" stroke-width="1.5" stroke-dasharray="4 3"')}
+    ${PET_SUBJECTS.map(([k,n],i)=>{const [x,y]=pt(i,73).split(",");return `<text x="${x}" y="${y}" text-anchor="middle" font-size="11" fill="${mark(k)}">${n}${petStat(id,k)}</text>`}).join("")}
+  </svg>${defs?`<small style="display:block;color:${PET_DEF_COLOR};font-weight:700">● ${all?"預設能力值":"紫字為預設值"}</small>`:""}<small style="display:block">${PET_SUBJECTS.map(([k,n,a])=>`<span style="color:${mark(k)}">${n}${a} +${petStat(id,k)}%${last[k]?`（${last[k]>0?"▲":"▼"}${Math.abs(last[k])}）`:""}</span>`).join("<br>")}</small>`;
+}
+async function loadPetStats(){
+  try{
+    const res=await fetch("pet_stats.xlsx",{cache:"no-store"});
+    if(!res.ok)return;
+    const buf=await res.arrayBuffer();
+    if(!window.XLSX)await new Promise((ok,no)=>{const t=document.createElement("script");t.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";t.onload=ok;t.onerror=no;document.head.append(t)});
+    const wb=XLSX.read(buf,{type:"array"});
+    const out={};
+    XLSX.utils.sheet_to_json(wb.Sheets["寵物能力"]||wb.Sheets[wb.SheetNames[0]]).forEach(row=>{
+      const id=String(row.id||"").trim(); if(!id)return;
+      const read=(prefix,max)=>Object.fromEntries(PET_SUBJECTS.map(([k,n])=>{const raw=row[prefix+n], v=Number(raw);return [k,raw===""||raw==null||!Number.isFinite(v)?undefined:Math.max(0,Math.min(max,Math.round(v)))]}));
+      out[id]={base:read("初始_",STAT_MAX),growth:read("成長_",10)};
+    });
+    PET_STATS=out;
+  }catch(e){console.warn("pet_stats.xlsx 讀取失敗，使用內建能力值：",e)}
+}
+loadPetStats();
+
 /* 進化路線：[名稱, 說明] */
 const MON_PATHS = { power: ["⚔️猛攻", "傷害提高"], guard: ["🛡️守護", "HP 提高、防禦更穩"], swift: ["💨靈巧", "開場能量 +1、更易邀請夥伴"] };
 const MON_EFFECT = { fire: "灼傷：持續扣血", water: "弱化：對手攻擊降低", grass: "吸取：回復 HP" };
 const MOVE = { hit: { cost: 0, pow: 14 }, skill: { cost: 1, pow: 22 }, guard: { cost: 0, pow: 0 }, ultra: { cost: 3, pow: 42 } };
 const monMult = (a, d) => MON_BEATS[a] === d ? 1.5 : MON_BEATS[d] === a ? 0.67 : 1;
 const pathPower = st => monStage(st.lv) === 3 ? 2 : 1; // 完全體：路線加成更強
-const monMaxHp = st => Math.round(monHp(st.lv) * (st.path === "guard" ? 1 + 0.2 * pathPower(st) : 1));
+const monMaxHp = st => Math.round(monHp(st.lv) * (st.path === "guard" ? 1 + 0.2 * pathPower(st) : 1) * (1 + petStat(petIdOf(st), "chinese") / 100));
 const statOf = id => progress.petRoom.stats[id] || (progress.petRoom.stats[id] = { lv: 1, exp: 0, hunger: 80, happy: 85, clean: 90 });
 const fighter = id => { const st = statOf(id); return { id, st, hp: monMaxHp(st), max: monMaxHp(st), used: false }; };
 
@@ -2812,6 +2890,7 @@ function doMove(act, k, ok) {
     b.log = `失敗了！正確答案是 ${WORDS[k].en}`;
     save();
   } else {
+    petTrain();
     if (act === "hit" || act === "guard") b.energy = Math.min(3, b.energy + 1);
     if (act === "guard") {
       guard = me.st.path === "guard" ? 0.9 : 0.7;
@@ -2819,9 +2898,10 @@ function doMove(act, k, ok) {
     } else {
       const bond = (me.st.happy >= 80 ? 1.1 : 1) * (me.st.hunger < 35 ? 0.8 : 1); // 照顧得好，打得更好
       const path = me.st.path === "power" ? 1 + 0.15 * pathPower(me.st) : 1;
-      const dmg = Math.round((MOVE[act].pow + me.st.lv * 2) * (act === "hit" ? 1 : mult) * bond * path);
+      const crit = Math.random() < petStat(me.id, "math") / 100 ? 1.5 : 1;
+      const dmg = Math.round((MOVE[act].pow + me.st.lv * 2) * (act === "hit" ? 1 : mult) * bond * path * (1 + petStat(me.id, "english") / 100) * crit);
       b.foeHp = Math.max(0, b.foeHp - dmg);
-      b.log = `命中！造成 ${dmg} 點傷害${act !== "hit" && mult > 1 ? "，效果絕佳！" : act !== "hit" && mult < 1 ? "，效果不太好…" : ""}`;
+      b.log = `${crit > 1 ? "💥暴擊！" : ""}命中！造成 ${dmg} 點傷害${act !== "hit" && mult > 1 ? "，效果絕佳！" : act !== "hit" && mult < 1 ? "，效果不太好…" : ""}`;
       if (act === "skill" && mult > 1) {
         if (t === "fire") b.burn = 3;
         if (t === "water") b.weak = 2;
@@ -2848,7 +2928,7 @@ function foeTurn(guard) {
   if (b.intent === "charge") { b.intent = "burst"; b.log += `<br>${b.foe.name} 正在蓄力…`; return renderBattle(); }
   const base = { atk: 10 + b.lv * 2, type: 14 + b.lv * 2, burst: 28 + b.lv * 3 }[b.intent];
   const mult = b.intent === "atk" ? 1 : monMult(monType(b.foe.id), monType(me.id));
-  const dmg = Math.round(base * mult * (b.weak > 0 ? 0.7 : 1) * (1 - guard));
+  const dmg = Math.round(base * mult * (b.weak > 0 ? 0.7 : 1) * (1 - guard) * (1 - Math.min(50, petStat(me.id, "social")) / 100));
   if (b.weak > 0) b.weak--;
   me.hp = Math.max(0, me.hp - dmg);
   b.log += `<br>${b.foe.name} 攻擊，造成 ${dmg} 點傷害。`;
@@ -2868,7 +2948,7 @@ function throwBall() {
   if (!b || b.over || ballCount() < 1) return;
   useBall();
   const me = b.team[b.cur];
-  const bonus = (me.st.path === "swift" ? 0.1 * pathPower(me.st) : 0) + (b.burn || b.weak ? 0.1 : 0);
+  const bonus = (me.st.path === "swift" ? 0.1 * pathPower(me.st) : 0) + (b.burn || b.weak ? 0.1 : 0) + petStat(me.id, "science") / 200;
   if (Math.random() < CATCH_BASE + 0.5 * (1 - b.foeHp / monHp(b.lv)) + bonus) {
     progress.pets.push(b.foe.id);
     ensurePetRoomData();
@@ -2906,9 +2986,9 @@ function choosePath(path) {
 
 function openPetDex() {
   ensurePetRoomData();
-  $("otherView").innerHTML = `<h2>📕 夥伴圖鑑 ${progress.pets.length}/${PET_CATALOG.length}</h2><div class="dex">${PET_CATALOG.map(p => {
+  $("otherView").innerHTML = `<h2>📕 夥伴圖鑑 ${progress.pets.length}/${PET_CATALOG.length}</h2><p class="muted">虛線：初始能力｜色塊：目前能力；紫色：尚未在 Excel 設定的預設值。多練哪一科，升級時就更容易往那科成長；太餓、心情差或太髒會退步。</p><div class="dex">${PET_CATALOG.map(p => {
     const own = progress.pets.includes(p.id), st = progress.petRoom.stats[p.id];
-    return `<div class="mon ${own ? "" : "unknown"}"><div class="face">${monFace(p)}</div><b>${own ? p.name : "？？？"}</b><div>${MON_TYPES[monType(p.id)]}</div><small>${own && st ? `Lv.${st.lv} ${monStageName(st.lv)}` : "尚未相遇"}</small></div>`;
+    return `<div class="mon ${own ? "" : "unknown"}"><div class="face">${monFace(p)}</div><b>${own ? p.name : "？？？"}</b><div>${MON_TYPES[monType(p.id)]}</div><small>${own && st ? `Lv.${st.lv} ${monStageName(st.lv)}` : own ? "Lv.1 幼年期" : "尚未相遇"}</small>${own ? petRadar(p.id) : ""}</div>`;
   }).join("")}</div><div class="actions" style="justify-content:center;margin-top:12px"><button class="secondary" onclick="openPetRoom()">回寵物房間</button></div>`;
   show("otherView");
 }
