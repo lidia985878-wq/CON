@@ -841,6 +841,14 @@ button:focus-visible,.node:focus-visible{outline:3px solid #e8b64d;outline-offse
 @keyframes fPec{from{transform:rotate(-16deg)}to{transform:rotate(14deg)}}
 @keyframes fBub{0%{opacity:0;transform:translate(0,0)}15%{opacity:.9}100%{opacity:0;transform:translate(10px,-30px)}}
 @keyframes fSpk{from{opacity:.2;transform:scale(.8)}to{opacity:1;transform:scale(1.15)}}
+.temple-stage.custom-map .map-brand,.custom-map .point-no,.custom-map .point-caption,.custom-map .point-stars{display:none}
+.temple-stage.custom-map .map-point{width:max(24px,4.4%);height:auto;aspect-ratio:1;min-height:0;padding:0;border-width:2px}
+.temple-stage.custom-map .map-point.lit{background:#ffd45a33}
+.temple-stage.custom-map .map-point.done{background:#3e9b70cc;color:#fff}
+.temple-stage.custom-map .map-point.dim{background:#3c465299;filter:none}
+.temple-stage.custom-map .map-point .point-icon{font-size:clamp(11px,1.6vw,18px)}
+.temple-stage.custom-map .map-point.dim .point-icon{display:none}
+.temple-stage.custom-map .map-point.dim::after{content:"🔒";font-size:clamp(10px,1.6vw,18px)}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand">✦ CONFUCIUS QUEST<small>孔子文化英文冒險島</small></div><div class="pill" id="userBadge">尚未登入</div></header>
@@ -1211,7 +1219,7 @@ async function loadBank(subject=SUBJECT){
  const note=$("bankState"),key=subject.id==="english"?"cq_bank":"cq_bank_"+subject.id;
  SUBJECT=subject;
  const restore=d=>{WORDS.splice(0,WORDS.length,...d.words);SENTENCE_BANKS[0]=d.s4;SENTENCE_BANKS[1]=d.s5};
- LEVELS.splice(0,5,...(english?BASE.levels:["基礎挑戰","進階挑戰","熟練挑戰","精熟挑戰","總複習"]));
+ LEVELS.splice(0,99,...(english?BASE.levels:mapCfg()?MEDIEVAL.places.map(p=>p[0]):["基礎挑戰","進階挑戰","熟練挑戰","精熟挑戰","總複習"]));
  BONUS_TITLES.splice(0,5,...(english?BASE.bonus:["🩴 拖鞋打蟑螂","🐹 庭院打老鼠","🥁 鼓樓打蟲","📚 藏書閣打書蟲","🫧 大成殿戳泡泡寵"]));
  if(subject.id==="english")restore(BASE);
  let ok=subject.id==="english",text="";
@@ -1234,7 +1242,7 @@ async function loadBank(subject=SUBJECT){
    note.textContent=ok?`${subject.name}題庫更新失敗，使用備份題庫（${WORDS.length} 題）`:`${subject.name}題庫讀取失敗`;
   }
  }
- if(!ok){SUBJECT=prev;restore(prevData);LEVELS.splice(0,5,...prevData.levels);BONUS_TITLES.splice(0,5,...prevData.bonus)}
+ if(!ok){SUBJECT=prev;restore(prevData);LEVELS.splice(0,99,...prevData.levels);BONUS_TITLES.splice(0,5,...prevData.bonus)}
  return ok;
 }
 
@@ -1267,7 +1275,7 @@ async function setSubject(id){
   progress.bonusCleared=progress.bonusCleared||{};progress.unlocked=progress.unlocked||1;
   progress.subject=SUBJECT.id;
  }
- if(isDev())progress.unlocked=6;
+ if(isDev())progress.unlocked=levelCount()+1;
  syncBank();selectedPoint=null;renderSubjects();save();backHome();
 }
 
@@ -1457,7 +1465,25 @@ function tryPetDrop(force){
  showDrop(`🎀 獲得配飾 ${a.emoji} ${a.name}！`);
  return a;
 }
+/* ===== 社會科：中世紀冒險地圖（10 關），座標為圖片上的百分比 ===== */
+const MEDIEVAL={img:"medieval-map.jpg",title:"社會科中世紀冒險地圖",intro:"探索中世紀城堡與歷史奇航，完成十個挑戰。",places:[
+ ["起點：封建莊園",18.3,84],["騎士訓練營",17.4,57.5],["領主護城河",35.4,62.7],["城牆防禦塔",22.3,32.4],["領主大廳（封建制度）",51,42.5],
+ ["修道院與文化",62.9,87.6],["工匠行會與市集",82.3,84],["城堡大教堂",66.4,47.6],["歷史知識密室",83.9,54.6],["終點：城堡王座",79.2,28.4]]};
+const mapCfg=()=>SUBJECT.map==="medieval"||SUBJECT.id==="social"||SUBJECT.name==="社會"?MEDIEVAL:null;
+const levelCount=()=>mapCfg()?MEDIEVAL.places.length:5;
+let BASE_MAP=null;
+function applyMapTheme(){
+ const art=document.querySelector(".temple-art"),m=mapCfg();
+ const h=[document.querySelector(".map-kicker"),document.querySelector(".map-intro h2"),document.querySelector(".map-intro p"),document.querySelector(".map-heading h2")];
+ BASE_MAP=BASE_MAP||{src:art.getAttribute("src"),alt:art.alt,text:h.map(e=>e.textContent)};
+ const src=m?m.img:BASE_MAP.src;
+ $("templeStage").classList.toggle("custom-map",!!m);
+ (m?["SOCIAL STUDIES · ADVENTURE MAP",m.title,m.intro,"🏰 探索中世紀地圖"]:BASE_MAP.text).forEach((t,i)=>h[i].textContent=t);
+ if(art.getAttribute("src")!==src){document.querySelector(".art-fallback")?.remove();$("templeStage").style.background="";art.src=src;art.alt=m?m.title:BASE_MAP.alt}
+}
+
 function renderMap(){
+ applyMapTheme();
  const host=$("mapHotspots");host.innerHTML="";
  const points=[
   {x:17,y:72,icon:"🚪",place:"山門入口",desc:"第一關｜英翻中"},
@@ -1466,6 +1492,9 @@ function renderMap(){
   {x:87,y:62,icon:"📚",place:"藏書閣",desc:"第四關｜中文提示填空"},
   {x:53,y:35,icon:"🏯",place:"大成殿",desc:"第五關｜英文句子填空"}
  ];
+ const m=mapCfg();
+ if(m)points.splice(0,5,...m.places.map(([place,x,y],i)=>({x,y,place,icon:"",desc:`第 ${i+1} 關｜選擇題`})));
+ if(selectedPoint>=points.length)selectedPoint=null;
  points.forEach((p,i)=>{
   let no=i+1,done=!!progress.cleared[no],open=no<=progress.unlocked;
   let b=document.createElement("button");b.type="button";
@@ -1499,7 +1528,7 @@ function renderLevelScene(i){
   {cls:"scene-library",place:"藏書閣",icon:"📖",desc:"古籍正在翻頁，從句子線索找出正確答案。"},
   {cls:"scene-hall",place:"大成殿",icon:"🏯",desc:"抵達孔廟核心殿堂，完成最後的英文挑戰。"}
  ];
- const x=scenes[i],el=$("exploreScene");
+ const m=mapCfg(),x=m?{cls:"scene-hall",place:m.places[i][0],icon:"🏰",desc:"抵達新地點，完成挑戰繼續前進。"}:scenes[i],el=$("exploreScene");
  el.style.setProperty("--temple-bg",'url("'+document.querySelector(".temple-art").src+'")');
  el.className="explore-scene "+x.cls;
  $("sceneNo").textContent=String(i+1).padStart(2,"0");
@@ -1755,16 +1784,15 @@ function finishLevel(){
  progress.cleared[no]=Math.max(progress.cleared[no]||0,stars);
  bonusTickets()[no]=1; // 每次通關給 1 次加碼，用掉才需重新通關
  progress.unlocked=Math.max(progress.unlocked,no+1);
- if(no===5)progress.unlocked=6;
  if(!progress.bonusCleared)progress.bonusCleared={};
  save();
 
- let enc=ENCOURAGE[levelIndex];
+ let enc=ENCOURAGE[levelIndex%5];
  let ov=$("clearOverlay");
  ov.classList.remove("hidden");
  ov.innerHTML=`
   <div class="clear-card">
-   <div class="clear-anim">${clearAnimHTML(levelIndex)}</div>
+   <div class="clear-anim">${clearAnimHTML(levelIndex%5)}</div>
    <div class="clear-stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div>
    <h2>第 ${no} 關完成！</h2>
    <p>通關獎勵：${lucky?"🌟 幸運星加倍！":""} +${reward} 分 · 本關有效答對 ${levelCorrect} 次</p>
@@ -1774,7 +1802,7 @@ function finishLevel(){
     <div class="inspire-note">※ 孔子思想啟發的原創鼓勵語（非古籍原文）</div>
    </div>
    <div class="actions" style="justify-content:center;margin-top:8px">
-    <button class="gold" id="goBonusBtn">開始 20 秒加碼：${BONUS_TITLES[levelIndex].replace(/^.. /,"")}或撈魚大作戰</button>
+    <button class="gold" id="goBonusBtn">開始 20 秒加碼：${BONUS_TITLES[levelIndex%5].replace(/^.. /,"")}或撈魚大作戰</button>
     <button class="secondary" id="skipBonusBtn">返回地圖</button>
    </div>
   </div>`;
@@ -1925,7 +1953,7 @@ function arcadeRound(){
   arc.field.appendChild(el);
   const o={el,body:el.firstChild,ok,gold,dead:false};
   o.w=Math.min(190,W*.46);o.h=o.w*.55;
-  o.dir=i%2?1:-1;o.vx=(55+Math.random()*45)*o.dir*(1+.12*bonusLevel);
+  o.dir=i%2?1:-1;o.vx=(55+Math.random()*45)*o.dir*(1+.12*(bonusLevel%5));
   o.x=W*((i*.29+Math.random()*.2)%1);o.y=floorTop+(H-floorTop-20)*(i+.5)/4;o.phase=Math.random()*6;
   el.style.width=o.w+"px";el.style.height=o.h+"px";
   arcadeDraw(o);
@@ -1981,7 +2009,7 @@ function arcadeChooser(lv){
  arcadeStop();clearInterval(bonusTimer);bonusActive=false;
  $("otherView").innerHTML=`<h2>🎮 第 ${lv+1} 關加碼：選一個挑戰</h2><p class="muted">兩種遊戲都是 20 秒，選定後就會用掉這次加碼。</p>
   <div class="options">
-   <button class="option" id="pickLevel">${BONUS_TITLES[lv]}<br><small>本關專屬玩法</small></button>
+   <button class="option" id="pickLevel">${BONUS_TITLES[lv%5]}<br><small>本關專屬玩法</small></button>
    <button class="option" id="pickFish">🎣 撈魚大作戰<br><small>聽發音，撈起游過的正確那條魚</small></button>
   </div><button class="secondary" onclick="backHome()">返回地圖</button>`;
  show("otherView");
@@ -1992,7 +2020,7 @@ function arcadeChooser(lv){
 /* ===== Per-level 20s bonus games ===== */
 /* 加碼次數：每關通關後 1 次（舊存檔：已通關但沒玩過加碼的關卡補發） */
 function bonusTickets(){
- if(isDev()) progress.bonusTicket={1:1,2:1,3:1,4:1,5:1}; // 測試帳號：加碼無限
+ if(isDev()) progress.bonusTicket=Object.fromEntries(Array.from({length:levelCount()},(_,i)=>[i+1,1])); // 測試帳號：加碼無限
  if(!progress.bonusTicket){
   progress.bonusTicket={};
   for(const k in (progress.cleared||{})) if(!(progress.bonusCleared||{})[k]) progress.bonusTicket[k]=1;
@@ -2007,10 +2035,10 @@ function startLevelBonus(lv,style){
  bonusActive=true;bonusLocked=false;
  bonusLevel=lv;bonusRemaining=20;bonusPoints=0;bonusHits=0;bonusMode="level";
  show("bonusView");
- $("bonusTitle").textContent=style==="fish"?"🎣 撈魚大作戰":BONUS_TITLES[lv];
+ $("bonusTitle").textContent=style==="fish"?"🎣 撈魚大作戰":BONUS_TITLES[lv%5];
  $("bonusMeta").textContent=`BONUS · 第 ${lv+1} 關加碼 · 20 SECONDS`;
  $("bonusLive").textContent=0;$("hits").textContent=0;$("timer").textContent=20;
- $("bonusHint").textContent=["🩴 看中文，用拖鞋拍對的蟑螂！⭐金蟑雙倍＋機會掉寵物","🐹 看中文，拍對的老鼠！","🔊 聽音後拍對的蟲子","📚 看句子，拍對的書蟲","🫧 戳正確英文泡泡，有機會掉配飾"][lv];
+ $("bonusHint").textContent=["🩴 看中文，用拖鞋拍對的蟑螂！⭐金蟑雙倍＋機會掉寵物","🐹 看中文，拍對的老鼠！","🔊 聽音後拍對的蟲子","📚 看句子，拍對的書蟲","🫧 戳正確英文泡泡，有機會掉配飾"][lv%5];
  $("bonusArea").className="gamearea";
  clearInterval(bonusTimer);
  bonusTimer=setInterval(()=>{
@@ -2020,13 +2048,13 @@ function startLevelBonus(lv,style){
  newBonusRound();
 }
 function pickBonusReplay(){
- let unlocked=Math.min(5,progress.unlocked-1);
+ let unlocked=Math.min(levelCount(),progress.unlocked-1);
  if(unlocked<1){toast("請先完成至少一關");return}
  let html=`<h2>選擇加碼關卡</h2><p class="muted">每關通關後可玩 1 次 20 秒加碼；用掉後，重新通關該關才能再玩。</p><div class="options">`;
  const T=bonusTickets();
  for(let i=0;i<unlocked;i++){
-  html+=T[i+1]?`<button class="option" onclick="startLevelBonus(${i})">${BONUS_TITLES[i]}</button>`
-   :`<button class="option" disabled style="opacity:.5">${BONUS_TITLES[i]}<br><small>✅ 加碼已使用（重新通關可再玩）</small></button>`;
+  html+=T[i+1]?`<button class="option" onclick="startLevelBonus(${i})">${BONUS_TITLES[i%5]}</button>`
+   :`<button class="option" disabled style="opacity:.5">${BONUS_TITLES[i%5]}<br><small>✅ 加碼已使用（重新通關可再玩）</small></button>`;
  }
  html+=`</div><button class="secondary" onclick="backHome()">返回</button>`;
  $("otherView").innerHTML=html;show("otherView");
@@ -2076,15 +2104,15 @@ function newBonusRound(){
  }
 
  const themes=["kitchen","garden","drum-bg","library-bg","hall-bg"];
- const stageCls=themes[bonusLevel]||"kitchen";
+ const stageCls=themes[bonusLevel%5]||"kitchen";
  let area=$("bonusArea");
  area.className="gamearea bonus-stage "+stageCls;
 
  let promptText="", subText="";
- if(bonusLevel===0){ promptText=w.zh; subText="🩴 拖鞋拍對的蟑螂（英文）"; }
- else if(bonusLevel===1){ promptText=w.zh; subText="🐹 拍對的老鼠（英文）"; }
- else if(bonusLevel===2){ promptText="🔊 聽音打蟲"; subText="聽完拍正確英文"; }
- else if(bonusLevel===3){
+ if((bonusLevel%5)===0){ promptText=w.zh; subText="🩴 拖鞋拍對的蟑螂（英文）"; }
+ else if((bonusLevel%5)===1){ promptText=w.zh; subText="🐹 拍對的老鼠（英文）"; }
+ else if((bonusLevel%5)===2){ promptText="🔊 聽音打蟲"; subText="聽完拍正確英文"; }
+ else if((bonusLevel%5)===3){
   const idx=WORDS.indexOf(w);
   const bank=(SENTENCE_BANKS[0][idx]||SENTENCE_BANKS[0][0]);
   const sentence=bank[Math.floor(Math.random()*bank.length)];
@@ -2097,9 +2125,9 @@ function newBonusRound(){
 
  promptHost.innerHTML=`<span class="slipper-hint">🩴 點一下＝拖鞋拍下去</span><div class="bonus-prompt-big">${promptText}<span class="sub">${subText}</span></div>`;
 
- const kind = bonusLevel===4 ? "bubble-btn" : "bug-btn";
+ const kind = (bonusLevel%5)===4 ? "bubble-btn" : "bug-btn";
 
- if(bonusLevel===2){
+ if((bonusLevel%5)===2){
   speak(w.en);
   let play=document.createElement("button");
   play.className="gold";play.textContent="🔊 再播放";play.style.margin="6px 0";
@@ -2116,7 +2144,7 @@ function newBonusRound(){
   return;
  }
 
- if(bonusLevel>=3){
+ if((bonusLevel%5)>=3){
   let choices=shuffle([w.en,...pickEnglishOther(w.en,3)]);
   choices.forEach(en=>{
    let b=document.createElement("button");b.type="button";
@@ -3047,7 +3075,7 @@ function drawPixelPet(ctx, x, y, dir, petId, tick, action) {
 
 window.addEventListener("DOMContentLoaded",()=>{
  const art=document.querySelector(".temple-art");
- if(art){art.addEventListener("error",()=>{const stage=$("templeStage");stage.style.background="linear-gradient(135deg,#8db6c9,#f4d69a 55%,#b56f43)";stage.insertAdjacentHTML("beforeend",'<div style="position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:900;text-shadow:0 2px 8px #345">孔廟冒險地圖</div>')})}
+ if(art){art.addEventListener("error",()=>{const stage=$("templeStage");stage.style.background="linear-gradient(135deg,#8db6c9,#f4d69a 55%,#b56f43)";stage.insertAdjacentHTML("beforeend",'<div class="art-fallback" style="position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:900;text-shadow:0 2px 8px #345">孔廟冒險地圖</div>')})}
 });
 
 </script>
