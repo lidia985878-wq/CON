@@ -1,4 +1,4 @@
 [
   {"id":"english","name":"英文","icon":"🔤","type":"english"},
-  {"id":"social","name":"社會","icon":"ㄕ","type":"quiz","file":"social.csv"}
+  {"id":"social","name":"社會","icon":"🌏","type":"quiz","file":"social.csv"}
 ]

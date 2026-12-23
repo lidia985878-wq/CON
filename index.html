@@ -1147,11 +1147,12 @@ const BUILTIN_EN=WORDS.map(w=>w.en.toLowerCase());
 function parseCSV(text){
  const rows=[];let row=[],cell="",q=false;
  text=text.replace(/^\uFEFF/,"");
+ const sep=text.split("\n")[0].includes("\t")?"\t":","; // Excel 的 Tab 分隔檔也可讀
  for(let i=0;i<text.length;i++){
   const c=text[i];
   if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
   else if(c==='"'&&cell==="")q=true;
-  else if(c===","){row.push(cell);cell=""}
+  else if(c===sep){row.push(cell);cell=""}
   else if(c==="\n"){row.push(cell);rows.push(row);row=[];cell=""}
   else if(c!=="\r")cell+=c;
  }
@@ -1160,7 +1161,7 @@ function parseCSV(text){
 }
 
 /* ===== 科目架構：清單在 subjects.json，每科一個 CSV ===== */
-let SUBJECTS=[{id:"english",name:"英文",icon:"🔤",type:"english"}],SUBJECT=SUBJECTS[0],switching=false;
+let loadError="",SUBJECTS=[{id:"english",name:"英文",icon:"🔤",type:"english"}],SUBJECT=SUBJECTS[0],switching=false;
 const isQuiz=()=>SUBJECT.type==="quiz";
 const SUBJECT_KEYS=["cleared","unlocked","wrong","everWrong","bank","bonusCleared","bonusTicket"]; // 各科分開記錄
 const snap=()=>({words:[...WORDS],s4:SENTENCE_BANKS[0],s5:SENTENCE_BANKS[1],levels:[...LEVELS],bonus:[...BONUS_TITLES]});
@@ -1205,6 +1206,7 @@ function applyBank(text){
 async function loadBank(subject=SUBJECT){
  BASE=BASE||snap();
  const prev=SUBJECT,prevData=snap(),english=subject.type==="english";
+ loadError="";
  const url=subject.file||(subject.id==="english"?window.QUESTIONS_URL:"");
  const note=$("bankState"),key=subject.id==="english"?"cq_bank":"cq_bank_"+subject.id;
  SUBJECT=subject;
@@ -1221,11 +1223,13 @@ async function loadBank(subject=SUBJECT){
    const res=await fetch(url,{cache:"no-store",signal:ctl.signal});
    if(!res.ok)throw new Error("HTTP "+res.status);
    const buf=await res.arrayBuffer();
-   try{text=new TextDecoder("utf-8",{fatal:true}).decode(buf)}catch(e){text=new TextDecoder("big5").decode(buf)}
+   const u16=new Uint8Array(buf,0,Math.min(2,buf.byteLength));
+   if(u16[0]===255&&u16[1]===254)text=new TextDecoder("utf-16le").decode(buf); // Excel「Unicode 文字」
+   else try{text=new TextDecoder("utf-8",{fatal:true}).decode(buf)}catch(e){text=new TextDecoder("big5").decode(buf)}
    note.textContent=msg(applyBank(text));ok=true;
    try{store.l.setItem(key,text)}catch(e){}
   }catch(e){
-   console.warn("題庫載入失敗：",e);
+   console.warn("題庫載入失敗：",e);loadError=e.message;
    try{const t=store.l.getItem(key);if(t){applyBank(t);ok=true}}catch(x){}
    note.textContent=ok?`${subject.name}題庫更新失敗，使用備份題庫（${WORDS.length} 題）`:`${subject.name}題庫讀取失敗`;
   }
@@ -1252,7 +1256,7 @@ async function setSubject(id){
  const ok=await loadBank(target);
  switching=false;$("homeView").style.pointerEvents="";
  if(!progress)return;
- if(!ok){toast("這個科目暫時讀不到題庫");if((progress.subject||"english")!==SUBJECT.id)return}
+ if(!ok){toast("這個科目暫時讀不到題庫"+(loadError?"："+loadError:""));if((progress.subject||"english")!==SUBJECT.id)return}
  const cur=progress.subject||"english";
  if(cur!==SUBJECT.id){
   progress.subjects=progress.subjects||{};
