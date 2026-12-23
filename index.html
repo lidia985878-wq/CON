@@ -854,11 +854,13 @@ button:focus-visible,.node:focus-visible{outline:3px solid #e8b64d;outline-offse
 <div class="field"><label>暱稱</label><input id="nickname" placeholder="輸入遊戲暱稱" maxlength="16"></div>
 <div class="field"><label>4 位數密碼</label><input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="4 位數密碼"></div>
 </div>
-<div class="actions"><button onclick="login()">進入冒險島</button></div>
+<div class="actions"><button id="loginBtn" onclick="login()">進入冒險島</button></div>
+<p class="muted" id="bankState"></p>
 <p class="muted">登入識別：班級代碼、座號、暱稱任兩項相符時，視為同一位玩家；仍須輸入正確的 4 位數密碼。請勿使用生日或常用密碼。</p>
 <p class="muted" id="syncState">成績目前儲存在本機瀏覽器。老師部署 Google Apps Script 後，可同步至 Google Sheets。</p>
 </section>
 <section id="homeView" class="hidden">
+<div id="subjectBar" class="actions hidden"></div>
 <div class="map-intro"><div><div class="map-kicker">CONFUCIUS QUEST · ADVENTURE MAP</div><h2>孔子文化冒險島</h2><p>點擊地圖上的光點，探索孔廟、完成五大英文挑戰。</p></div><div class="map-welcome">歡迎回來，<b id="welcomeName"></b>！</div></div>
 <div class="panel statrow"><div class="stat">主線總分<b id="mainScore">0</b></div><div class="stat">加碼分數<b id="bonusScore">0</b></div><div class="stat">可用星星<b id="starCount">0 ★</b></div><div class="stat">最高連擊<b id="bestCombo">0</b></div></div>
 <div class="temple-map-panel">
@@ -1139,6 +1141,148 @@ const SENTENCE_BANKS=[
  ]
 ];
 
+/* ===== 外部題庫：讀取 CSV，失敗時用上次成功版本或內建題庫 ===== */
+const BUILTIN_EN=WORDS.map(w=>w.en.toLowerCase());
+
+function parseCSV(text){
+ const rows=[];let row=[],cell="",q=false;
+ text=text.replace(/^\uFEFF/,"");
+ for(let i=0;i<text.length;i++){
+  const c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
+  else if(c==='"'&&cell==="")q=true;
+  else if(c===","){row.push(cell);cell=""}
+  else if(c==="\n"){row.push(cell);rows.push(row);row=[];cell=""}
+  else if(c!=="\r")cell+=c;
+ }
+ if(cell!==""||row.length){row.push(cell);rows.push(row)}
+ return rows;
+}
+
+/* ===== 科目架構：清單在 subjects.json，每科一個 CSV ===== */
+let SUBJECTS=[{id:"english",name:"英文",icon:"🔤",type:"english"}],SUBJECT=SUBJECTS[0],switching=false;
+const isQuiz=()=>SUBJECT.type==="quiz";
+const SUBJECT_KEYS=["cleared","unlocked","wrong","everWrong","bank","bonusCleared","bonusTicket"]; // 各科分開記錄
+const snap=()=>({words:[...WORDS],s4:SENTENCE_BANKS[0],s5:SENTENCE_BANKS[1],levels:[...LEVELS],bonus:[...BONUS_TITLES]});
+let BASE=null;
+const bankKeys=()=>WORDS.map(w=>(isQuiz()?w.zh:w.en).toLowerCase());
+
+/* 題型轉換器：新增題型時，在這裡加一種即可 */
+const SUBJECT_TYPES={
+ english:{need:["en","zh","ex"],row(get){
+  const en=get("en"),zh=get("zh"),ex=get("ex");
+  const re=new RegExp("\\b"+en.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i");
+  const auto=re.test(ex)?ex.replace(re,"{word}"):"";
+  const pick=(a,b)=>{const v=[get(a),get(b)].filter(x=>x.includes("{word}"));if(!v.length&&auto)v.push(auto);return v.length?[v[0],v[1]||v[0]]:null};
+  const a=pick("s1","s2"),b=pick("s3","s4");
+  return en&&zh&&ex&&a&&b?{key:en,word:{en,zh,type:get("type"),ex},a,b}:null;
+ }},
+ quiz:{need:["question","answer"],row(get){
+  const q=get("question"),ans=get("answer");
+  const opts=[get("wrong1"),get("wrong2"),get("wrong3")].filter(x=>x&&x!==ans);
+  return q&&ans?{key:q,word:{en:ans,zh:q,type:"",ex:get("hint")||q,opts},a:[q,q],b:[q,q]}:null;
+ }}
+};
+
+function applyBank(text){
+ const type=SUBJECT_TYPES[SUBJECT.type];
+ const rows=parseCSV(text), head=(rows.shift()||[]).map(h=>h.trim().toLowerCase());
+ if(!type.need.every(h=>head.includes(h)))throw new Error("第一列需有 "+type.need.join("、")+" 欄位");
+ const words=[],s4=[],s5=[],seen=new Set(),bad=[];
+ rows.forEach((r,i)=>{
+  if(r.every(c=>!c.trim()))return;
+  const x=type.row(k=>(r[head.indexOf(k)]||"").replace(/[<>]/g,"").trim());
+  if(!x||seen.has(x.key.toLowerCase())){bad.push(i+2);return}
+  seen.add(x.key.toLowerCase());words.push(x.word);s4.push(x.a);s5.push(x.b);
+ });
+ if(words.length<4||(new Set(words.map(w=>w.en)).size<4&&!words.every(w=>w.opts?.length===3)))throw new Error("題目或不同答案不足 4 個");
+ WORDS.splice(0,WORDS.length,...words);
+ SENTENCE_BANKS[0]=s4;SENTENCE_BANKS[1]=s5;
+ return bad;
+}
+
+/* 切換目前題庫；讀不到且沒有備份時回傳 false，維持原科目 */
+async function loadBank(subject=SUBJECT){
+ BASE=BASE||snap();
+ const prev=SUBJECT,prevData=snap(),english=subject.type==="english";
+ const url=subject.file||(subject.id==="english"?window.QUESTIONS_URL:"");
+ const note=$("bankState"),key=subject.id==="english"?"cq_bank":"cq_bank_"+subject.id;
+ SUBJECT=subject;
+ const restore=d=>{WORDS.splice(0,WORDS.length,...d.words);SENTENCE_BANKS[0]=d.s4;SENTENCE_BANKS[1]=d.s5};
+ LEVELS.splice(0,5,...(english?BASE.levels:["基礎挑戰","進階挑戰","熟練挑戰","精熟挑戰","總複習"]));
+ BONUS_TITLES.splice(0,5,...(english?BASE.bonus:["🩴 拖鞋打蟑螂","🐹 庭院打老鼠","🥁 鼓樓打蟲","📚 藏書閣打書蟲","🫧 大成殿戳泡泡寵"]));
+ if(subject.id==="english")restore(BASE);
+ let ok=subject.id==="english",text="";
+ const msg=bad=>`${subject.name}：已載入 ${WORDS.length} 題`+(bad.length?`（第 ${bad.join("、")} 列資料不完整或重複，已略過）`:"");
+ if(url){
+  note.textContent="題庫載入中…";
+  try{
+   const ctl=new AbortController();setTimeout(()=>ctl.abort(),8000);
+   const res=await fetch(url,{cache:"no-store",signal:ctl.signal});
+   if(!res.ok)throw new Error("HTTP "+res.status);
+   const buf=await res.arrayBuffer();
+   try{text=new TextDecoder("utf-8",{fatal:true}).decode(buf)}catch(e){text=new TextDecoder("big5").decode(buf)}
+   note.textContent=msg(applyBank(text));ok=true;
+   try{store.l.setItem(key,text)}catch(e){}
+  }catch(e){
+   console.warn("題庫載入失敗：",e);
+   try{const t=store.l.getItem(key);if(t){applyBank(t);ok=true}}catch(x){}
+   note.textContent=ok?`${subject.name}題庫更新失敗，使用備份題庫（${WORDS.length} 題）`:`${subject.name}題庫讀取失敗`;
+  }
+ }
+ if(!ok){SUBJECT=prev;restore(prevData);LEVELS.splice(0,5,...prevData.levels);BONUS_TITLES.splice(0,5,...prevData.bonus)}
+ return ok;
+}
+
+async function initSubjects(){
+ const btn=$("loginBtn");btn.disabled=true;
+ try{
+  const res=await fetch("subjects.json",{cache:"no-store"});
+  if(res.ok){const list=(await res.json()).filter(x=>x&&/^[\w-]+$/.test(x.id)&&x.name&&SUBJECT_TYPES[x.type]);if(list.length)SUBJECTS=list}
+ }catch(e){console.warn("subjects.json 讀取失敗：",e)}
+ await loadBank(SUBJECTS[0]);
+ btn.disabled=false;
+}
+
+/* 切換科目：收起目前科目的紀錄，取出新科目的紀錄；星星、分數、寵物共用 */
+async function setSubject(id){
+ if(switching||!progress)return;
+ const target=SUBJECTS.find(x=>x.id===id)||SUBJECTS[0];
+ switching=true;$("homeView").style.pointerEvents="none";
+ const ok=await loadBank(target);
+ switching=false;$("homeView").style.pointerEvents="";
+ if(!progress)return;
+ if(!ok){toast("這個科目暫時讀不到題庫");if((progress.subject||"english")!==SUBJECT.id)return}
+ const cur=progress.subject||"english";
+ if(cur!==SUBJECT.id){
+  progress.subjects=progress.subjects||{};
+  progress.subjects[cur]=Object.fromEntries(SUBJECT_KEYS.map(k=>[k,progress[k]]));
+  const d=progress.subjects[SUBJECT.id]||{};
+  SUBJECT_KEYS.forEach(k=>progress[k]=d[k]);
+  progress.cleared=progress.cleared||{};progress.wrong=progress.wrong||{};progress.everWrong=progress.everWrong||{};
+  progress.bonusCleared=progress.bonusCleared||{};progress.unlocked=progress.unlocked||1;
+  progress.subject=SUBJECT.id;
+ }
+ if(isDev())progress.unlocked=6;
+ syncBank();selectedPoint=null;renderSubjects();save();backHome();
+}
+
+function renderSubjects(){
+ const bar=$("subjectBar");bar.classList.toggle("hidden",SUBJECTS.length<2);bar.innerHTML="";
+ SUBJECTS.forEach(x=>{const b=document.createElement("button");b.type="button";b.className=x.id===SUBJECT.id?"gold":"secondary";b.textContent=(x.icon||"📘")+" "+x.name;b.onclick=()=>setSubject(x.id);bar.append(b)});
+}
+
+/* 錯題紀錄以題號儲存；題庫順序改變時，依內容對回正確題目 */
+function syncBank(){
+ const now=bankKeys(), old=progress.bank||(SUBJECT.id==="english"?BUILTIN_EN:now);
+ ["wrong","everWrong"].forEach(f=>{
+  const out={};
+  for(const k in (progress[f]||{})){const j=now.indexOf(old[k]);if(j>=0)out[j]=progress[f][k]}
+  progress[f]=out;
+ });
+ progress.bank=now;
+}
+
 let player=null,progress=null,selectedPoint=0,queue=[],current=null,combo=0,levelIndex=0,levelCorrect=0,levelAnswered=0;
 let bonusTimer=null,bonusRemaining=20,bonusPoints=0,bonusHits=0,bonusTarget=null,bonusLevel=0,bonusMode="",bonusActive=false,bonusLocked=false;
 let recentWords=[], sessionSeed=0;
@@ -1150,10 +1294,14 @@ function savePlayers(a){try{store.l.setItem("cq_players",JSON.stringify(a))}catc
 function loadRecent(){try{const a=JSON.parse(store.s.getItem("cq_recent")||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
 function show(id){if(id!=="otherView")clearTimeout(typeof zTimer==="undefined"?0:zTimer);if(id!=="petRoomView"&&typeof prState!=="undefined"&&prState&&prState.raf){cancelAnimationFrame(prState.raf);prState.raf=null}["loginView","homeView","playView","bonusView","otherView","petRoomView"].forEach(x=>{const el=$(x);if(el)el.classList.toggle("hidden",x!==id)})}
 function toast(s){$("toast").textContent=s;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),2200)}
-function speak(s){if(!("speechSynthesis"in window)){toast("此瀏覽器不支援語音播放");return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(s);u.lang="en-US";u.rate=.88;speechSynthesis.speak(u)}
+function speak(s){if(isQuiz())return;if(!("speechSynthesis"in window)){toast("此瀏覽器不支援語音播放");return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(s);u.lang="en-US";u.rate=.88;speechSynthesis.speak(u)}
 function fresh(){return {main:0,bonus:0,stars:0,bestCombo:0,unlocked:1,cleared:{},wrong:{},everWrong:{},lastSync:"",bonusCleared:{},pets:[],accessories:[],activePet:null,activeAcc:null}}
 function shuffle(a){return a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])}
-function pickEnglishOther(correct,n){return shuffle(WORDS.map(x=>x.en).filter(x=>x!==correct)).slice(0,n)}
+function pickEnglishOther(correct,n,row){
+ row=row||WORDS.find(x=>x.en===correct);
+ const own=shuffle(row?.opts||[]), rest=shuffle([...new Set(WORDS.map(x=>x.en))].filter(x=>x!==correct&&!own.includes(x)));
+ return own.concat(rest).slice(0,n);
+}
 function pickChineseOther(correct,n){return shuffle(WORDS.map(x=>x.zh).filter(x=>x!==correct)).slice(0,n)}
 function randomLetters(n){return Array.from({length:n},()=>String.fromCharCode(97+Math.floor(Math.random()*26)))}
 
@@ -1168,7 +1316,7 @@ function devAction(a){
  if(a==="clear"){progress.pets=[];progress.accessories=[];progress.activePet=null;progress.activeAcc=null}
  if(a==="lv"){ensurePetRoomData();progress.petRoom.stats[progress.activePet].lv++}
  if(a==="reset")devData();
- save();backHome();toast("測試設定已套用");
+ save();backHome();if(a==="reset")setSubject(SUBJECTS[0].id);toast("測試設定已套用");
 }
 
 function login(){try{loginCore()}catch(e){console.error(e);toast("登入失敗："+(e&&e.message||e))}}
@@ -1183,7 +1331,7 @@ function loginCore(){
  if(!found){found={c,s,n,pin:p,data:fresh()};if(dev){found.dev=true;player=found;found.data=devData()}all.push(found)}else{found.c=c;found.s=s;found.n=n}
  if(!found.data||typeof found.data!=="object")found.data=fresh();
  if(!found.data.bonusCleared)found.data.bonusCleared={};
- savePlayers(all);player=found;progress=player.data||fresh();if(!progress.everWrong)progress.everWrong={};if(!progress.bonusCleared)progress.bonusCleared={};if(!progress.pets)progress.pets=[];if(!progress.accessories)progress.accessories=[];if(progress.activePet===undefined)progress.activePet=null;if(progress.activeAcc===undefined)progress.activeAcc=null;player.data=progress;save();enterHome();if(!store.persist)toast("此瀏覽器禁止儲存資料，進度只會保留到關閉頁面");
+ savePlayers(all);player=found;progress=player.data||fresh();if(!progress.everWrong)progress.everWrong={};if(!progress.bonusCleared)progress.bonusCleared={};if(!progress.pets)progress.pets=[];if(!progress.accessories)progress.accessories=[];if(progress.activePet===undefined)progress.activePet=null;if(progress.activeAcc===undefined)progress.activeAcc=null;player.data=progress;save();enterHome();setSubject(progress.subject);if(!store.persist)toast("此瀏覽器禁止儲存資料，進度只會保留到關閉頁面");
 }
 function save(){if(!player)return;player.data=progress;let a=loadPlayers();let i=a.findIndex(x=>x.c===player.c&&x.s===player.s&&x.n===player.n);if(i<0)a.push(player);else a[i]=player;savePlayers(a);renderStats();syncScore()}
 function enterHome(){$("devPanel").classList.toggle("hidden",!isDev());show("homeView");renderStats();renderMap();renderPetBadge()}
@@ -1371,10 +1519,10 @@ function buildQueue(levelIdx){
   if(ea!==eb) return eb-ea;
   let ra=recentWords.indexOf(a),rb=recentWords.indexOf(b);
   if(ra<0)ra=999;if(rb<0)rb=999;
-  return ra-rb;
+  return rb-ra;
  });
  // Take all 12 but start from less-recent end; still full coverage for learning
- let order=idxs.slice();
+ let order=idxs.slice(0,12);
  // Assign subtype variety for levels 0-2
  let queue=[];
  order.forEach((wordIdx,pos)=>{
@@ -1426,13 +1574,13 @@ function renderLetterBuilder(content, word){
  letters.setAttribute("aria-label","可選英文字母");
  const pool=shuffle(word.toLowerCase().split("").concat(randomLetters(4)));
  pool.forEach(ch=>{
-  const tile=document.createElement("button");tile.type="button";tile.className="letter";tile.textContent=ch;
+  const tile=document.createElement("button");tile.type="button";tile.className="letter";tile.textContent=ch===" "?"␣":ch;
   tile.setAttribute("aria-label",`選擇字母 ${ch}`);
   tile.onclick=()=>{
    if(tile.disabled)return;
    tile.disabled=true;
    const picked=document.createElement("button");picked.type="button";picked.className="bubble";
-   picked.textContent=ch;picked.dataset.ch=ch;picked.setAttribute("aria-label",`移除字母 ${ch}`);
+   picked.textContent=ch===" "?"␣":ch;picked.dataset.ch=ch;picked.setAttribute("aria-label",`移除字母 ${ch}`);
    picked.onclick=()=>{picked.remove();tile.disabled=false;tile.focus()};
    line.append(picked);
   };
@@ -1451,7 +1599,10 @@ function nextQuestion(){
  let title=document.createElement("div");title.className="question";
  let opts=[];
 
- if(levelIndex===0){
+ if(isQuiz()){
+  title.textContent=w.zh;
+  opts=shuffle([w.en,...pickEnglishOther(w.en,3,w)]).map(x=>({label:x,ok:x===w.en}));
+ }else if(levelIndex===0){
   // 第1關三種題型
   if(current.subtype==="listen_mc"){
    title.textContent="🔊 聽音選出中文意思";
@@ -1755,8 +1906,8 @@ function arcadeRound(){
  const w=WORDS[Math.floor(Math.random()*WORDS.length)];bonusTarget=w;
  const star=Math.random()<.22;
  arc.lock=false;arc.round++;arc.field.innerHTML="";
- const canSpeak="speechSynthesis"in window;
- arc.sign.innerHTML=`<button type="button" class="arc-replay">🔊 再聽一次</button><small>${canSpeak?"聽發音，撈起正確的魚"+(star?"　⭐金魚雙倍":""):"此瀏覽器無法發音，請撈："+w.zh}</small>`;
+ const canSpeak=!isQuiz()&&"speechSynthesis"in window;
+ arc.sign.innerHTML=`<button type="button" class="arc-replay">🔊 再聽一次</button><small>${canSpeak?"聽發音，撈起正確的魚"+(star?"　⭐金魚雙倍":""):(isQuiz()?"請撈正確答案：":"此瀏覽器無法發音，請撈：")+w.zh}</small>`;
  arc.sign.querySelector("button").onclick=()=>speak(w.en);
  if(canSpeak) speak(w.en);
  const list=shuffle([w,...shuffle(WORDS.filter(x=>x!==w&&x.en!==w.en)).slice(0,3)]);
@@ -1938,6 +2089,8 @@ function newBonusRound(){
  }
  else { promptText=w.type+" · 戳泡泡"; subText=w.ex.split(" ").slice(0,7).join(" ")+"…"; }
 
+ if(isQuiz()){promptText=w.zh;subText="點選正確答案"}
+
  promptHost.innerHTML=`<span class="slipper-hint">🩴 點一下＝拖鞋拍下去</span><div class="bonus-prompt-big">${promptText}<span class="sub">${subText}</span></div>`;
 
  const kind = bonusLevel===4 ? "bubble-btn" : "bug-btn";
@@ -2067,7 +2220,7 @@ function zombieQuiz(){
  $("otherView").innerHTML=`<div class="zombie-card">
   <span class="z-need">還需答對 ${need} 次 · 之後還有 ${zq.queue.length} 字</span>
   <h2>🧟 ${w.zh}</h2>
-  <p class="z-progress">${zq.history?"（曾錯過的單字複習）":"選出正確英文"}</p>
+  <p class="z-progress">${zq.history?"（曾錯過的單字複習）":(isQuiz()?"選出正確答案":"選出正確英文")}</p>
   <div class="options">${opts.map(()=>`<button type="button" class="option"></button>`).join("")}</div>
   <div class="z-feedback" id="zfeedback"></div>
   <div class="actions" style="justify-content:center;margin-top:14px"><button class="secondary" onclick="backHome()">返回地圖</button></div>
@@ -2127,7 +2280,7 @@ function showLeaderboard(){
 }
 function syncScore(){
  if(!window.GSHEET_URL||isDev())return;
- fetch(window.GSHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"save",classCode:player.c,seat:player.s,nickname:player.n,pin:player.pin,main:progress.main,bonus:progress.bonus,stars:progress.stars,bestCombo:progress.bestCombo,cleared:progress.cleared,wrong:progress.wrong})}).then(()=>$("syncState").textContent="已送出成績同步請求。").catch(()=>$("syncState").textContent="同步失敗，成績仍保存在本機。");
+ fetch(window.GSHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"save",subject:SUBJECT.id,classCode:player.c,seat:player.s,nickname:player.n,pin:player.pin,main:progress.main,bonus:progress.bonus,stars:progress.stars,bestCombo:progress.bestCombo,cleared:progress.cleared,wrong:progress.wrong})}).then(()=>$("syncState").textContent="已送出成績同步請求。").catch(()=>$("syncState").textContent="同步失敗，成績仍保存在本機。");
 }
 
 
@@ -2896,4 +3049,7 @@ window.addEventListener("DOMContentLoaded",()=>{
 </script>
 <!-- 老師部署 Apps Script 後，將網址填入下一行： -->
 <script>window.GSHEET_URL = "";</script>
+<!-- 題庫位置：同資料夾的 questions.csv，或 Google 試算表「發布到網路」的 CSV 網址 -->
+<script>window.QUESTIONS_URL = "questions.csv";
+window.addEventListener("DOMContentLoaded", initSubjects);</script>
 </body></html>
