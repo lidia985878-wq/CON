@@ -1333,7 +1333,7 @@ function devAction(a){
  if(!isDev())return;
  if(a==="unlock")devUnlock();
  if(a==="clear"){progress.pets=[];progress.accessories=[];progress.activePet=null;progress.activeAcc=null}
- if(a==="lv"){ensurePetRoomData();progress.petRoom.stats[progress.activePet].lv++}
+ if(a==="lv"){ensurePetRoomData();const st=progress.petRoom.stats[progress.activePet];st.lv++;petGrow(progress.activePet,st)}
  if(a==="reset")devData();
  save();backHome();if(a==="reset")setSubject(SUBJECTS[0].id);toast("測試設定已套用");
 }
@@ -2689,6 +2689,7 @@ const MON_BEATS = { fire: "grass", grass: "water", water: "fire" };
 const MON_TYPE_OF = { cat: "fire", fox: "fire", dragon: "fire", chick: "fire", dog: "water", panda: "grass", rabbit: "grass", frog: "water", owl: "grass", hamster: "grass", hefeng704: "water" };
 const MON_SKILL = { fire: "火花衝擊", water: "水波衝擊", grass: "葉刃衝擊" };
 const BATTLE_LIMIT = 5;
+const WILD_LV_RANGE = [-2, 2]; // 野生寵物等級：出戰寵物等級 -2 ～ +2（最低 Lv.1）
 const DAILY_BALLS = 5;   // 每日免費邀請球（所有對戰場次共用，隔天重置、不累積）
 const BALL_PRICE = 3;    // 加購一顆邀請球所需星星
 const CATCH_BASE = 0;    // 邀請基本成功率
@@ -2830,16 +2831,26 @@ function startPetBattle() {
   const fresh = all.filter(p => !progress.pets.includes(p.id));
   const pool = fresh.length ? fresh : all;
   const foe = pool[Math.floor(Math.random() * pool.length)];
-  const lv = Math.max(1, statOf(progress.activePet).lv + Math.floor(Math.random() * 3) - 1);
+  const myLv = statOf(progress.activePet).lv;
+  const lo = Math.max(1, myLv + WILD_LV_RANGE[0]), hi = Math.max(lo, myLv + WILD_LV_RANGE[1]);
+  const lv = lo + Math.floor(Math.random() * (hi - lo + 1));
+  // 野生寵物也依等級隨機成長；邀請成功後保留這組能力值
+  const wild = { hunger: 80, happy: 80, clean: 80 };
+  for (let i = 1; i < lv; i++) petGrow(foe.id, wild);
+  const base = petBase(foe.id).base;
+  const foeStats = Object.fromEntries(PET_SUBJECTS.map(([k]) => [k, Math.max(0, Math.min(STAT_MAX, base[k] + (wild.grow?.[k] || 0)))]));
+  const foeMax = Math.round(monHp(lv) * (1 + foeStats.chinese / 100));
   d.battle = (d.battle || 0) + 1; // 出發就算一次，中途離開也不退
   save();
   const team = buildTeam();
   team[0].used = true;
-  battle = { team, cur: 0, foe, lv, foeHp: monHp(lv), over: false, burn: 0, weak: 0, intent: "atk",
+  battle = { team, cur: 0, foe, lv, foeStats, foeGrow: wild.grow || {}, foeMax, foeHp: foeMax, over: false, burn: 0, weak: 0, intent: "atk",
     energy: team[0].st.path === "swift" ? 2 : 1,
     log: `野生的 ${foe.name} 出現了！看準對手意圖再出招，答對才會成功。` };
   renderBattle();
 }
+
+const statLine = get => `<br>攻+${get("english")}%｜防${Math.min(50, get("social"))}%｜暴${get("math")}%`;
 
 function renderBattle() {
   const b = battle, me = b.team[b.cur], t = monType(me.id), ft = monType(b.foe.id);
@@ -2848,14 +2859,14 @@ function renderBattle() {
   const btn = (act, label, off) => `<button type="button" class="secondary" data-act="${act}" ${off ? "disabled" : ""}>${label}</button>`;
   const intent = { atk: "👊 準備普通攻擊", type: `${MON_TYPES[ft]} 準備屬性攻擊`, charge: "💤 蓄力中（本回合不攻擊）", burst: "💥 即將重擊！建議防禦" }[b.intent];
   const mult = monMult(t, ft);
-  const canCatch = !progress.pets.includes(b.foe.id) && b.foeHp <= monHp(b.lv) * 0.4 && ballCount() > 0;
+  const canCatch = !progress.pets.includes(b.foe.id) && b.foeHp <= b.foeMax * 0.4 && ballCount() > 0;
   const moves = btn("hit", "撞擊（能量+1）") + btn("guard", "🛡️ 防禦（能量+1）")
     + btn("skill", `${MON_SKILL[t]}（耗1）${mult > 1 ? " ▲剋制" : mult < 1 ? " ▼被剋" : ""}`, b.energy < 1)
     + btn("ultra", me.st.lv >= 5 ? "🌟 必殺技（耗3）" : "🔒 必殺技 Lv.5", me.st.lv < 5 || b.energy < 3)
     + btn("catch", `🔮 邀請球 ×${ballText()}`, !canCatch);
   const bench = b.team.map((m, i) => i === b.cur ? "" : btn("swap" + i, `換 ${monInfo(m.id).name} ${MON_TYPES[monType(m.id)]}｜HP ${m.hp}`, m.hp <= 0)).join("");
   $("otherView").innerHTML = `<h2>⚔️ 冒險對戰</h2><p class="muted">火剋草、草剋水、水剋火。剋制時屬性技追加「${MON_EFFECT[t]}」</p>
-    <div class="mon-row">${card(monInfo(me.id), me.st.lv, t, me.hp, me.max, me.st.path ? "｜" + MON_PATHS[me.st.path][0] : "")}${card(b.foe, b.lv, ft, b.foeHp, monHp(b.lv), (b.burn ? "｜🔥灼傷" : "") + (b.weak ? "｜💧弱化" : ""))}</div>
+    <div class="mon-row">${card(monInfo(me.id), me.st.lv, t, me.hp, me.max, (me.st.path ? "｜" + MON_PATHS[me.st.path][0] : "") + statLine(k => petStat(me.id, k)))}${card(b.foe, b.lv, ft, b.foeHp, b.foeMax, (b.burn ? "｜🔥灼傷" : "") + (b.weak ? "｜💧弱化" : "") + statLine(k => b.foeStats[k]))}</div>
     <p style="text-align:center"><b>能量 ${"⚡".repeat(b.energy) || "0"}</b>　對手意圖：${intent}</p>
     <div class="mon-log">${b.log}</div>
     <div id="monMoves" class="pr-care-actions">${b.over ? "" : moves + bench}</div>
@@ -2899,7 +2910,7 @@ function doMove(act, k, ok) {
       const bond = (me.st.happy >= 80 ? 1.1 : 1) * (me.st.hunger < 35 ? 0.8 : 1); // 照顧得好，打得更好
       const path = me.st.path === "power" ? 1 + 0.15 * pathPower(me.st) : 1;
       const crit = Math.random() < petStat(me.id, "math") / 100 ? 1.5 : 1;
-      const dmg = Math.round((MOVE[act].pow + me.st.lv * 2) * (act === "hit" ? 1 : mult) * bond * path * (1 + petStat(me.id, "english") / 100) * crit);
+      const dmg = Math.round((MOVE[act].pow + me.st.lv * 2) * (act === "hit" ? 1 : mult) * bond * path * (1 + petStat(me.id, "english") / 100) * crit * (1 - Math.min(50, b.foeStats.social) / 100));
       b.foeHp = Math.max(0, b.foeHp - dmg);
       b.log = `${crit > 1 ? "💥暴擊！" : ""}命中！造成 ${dmg} 點傷害${act !== "hit" && mult > 1 ? "，效果絕佳！" : act !== "hit" && mult < 1 ? "，效果不太好…" : ""}`;
       if (act === "skill" && mult > 1) {
@@ -2928,10 +2939,11 @@ function foeTurn(guard) {
   if (b.intent === "charge") { b.intent = "burst"; b.log += `<br>${b.foe.name} 正在蓄力…`; return renderBattle(); }
   const base = { atk: 10 + b.lv * 2, type: 14 + b.lv * 2, burst: 28 + b.lv * 3 }[b.intent];
   const mult = b.intent === "atk" ? 1 : monMult(monType(b.foe.id), monType(me.id));
-  const dmg = Math.round(base * mult * (b.weak > 0 ? 0.7 : 1) * (1 - guard) * (1 - Math.min(50, petStat(me.id, "social")) / 100));
+  const foeCrit = Math.random() < b.foeStats.math / 100 ? 1.5 : 1;
+  const dmg = Math.round(base * foeCrit * (1 + b.foeStats.english / 100) * mult * (b.weak > 0 ? 0.7 : 1) * (1 - guard) * (1 - Math.min(50, petStat(me.id, "social")) / 100));
   if (b.weak > 0) b.weak--;
   me.hp = Math.max(0, me.hp - dmg);
-  b.log += `<br>${b.foe.name} 攻擊，造成 ${dmg} 點傷害。`;
+  b.log += `<br>${foeCrit > 1 ? "💥暴擊！" : ""}${b.foe.name} 攻擊，造成 ${dmg} 點傷害。`;
   const r = Math.random();
   b.intent = r < 0.45 ? "atk" : r < 0.75 ? "type" : "charge";
   if (me.hp <= 0) {
@@ -2949,10 +2961,10 @@ function throwBall() {
   useBall();
   const me = b.team[b.cur];
   const bonus = (me.st.path === "swift" ? 0.1 * pathPower(me.st) : 0) + (b.burn || b.weak ? 0.1 : 0) + petStat(me.id, "science") / 200;
-  if (Math.random() < CATCH_BASE + 0.5 * (1 - b.foeHp / monHp(b.lv)) + bonus) {
+  if (Math.random() < CATCH_BASE + 0.5 * (1 - b.foeHp / b.foeMax) + bonus) {
     progress.pets.push(b.foe.id);
     ensurePetRoomData();
-    statOf(b.foe.id).lv = b.lv;
+    Object.assign(statOf(b.foe.id), { lv: b.lv, grow: b.foeGrow });
     endBattle(30, `🎉 ${b.foe.name} 成為你的夥伴了！`);
   } else {
     b.log = "差一點！牠掙脫了邀請球。";
@@ -2986,6 +2998,10 @@ function choosePath(path) {
 
 function openPetDex() {
   ensurePetRoomData();
+  progress.pets.forEach(id => {
+    const st = statOf(id);
+    if (st.lv > 1 && !st.grow) { for (let i = 1; i < st.lv; i++) petGrow(id, st); save(); }
+  });
   $("otherView").innerHTML = `<h2>📕 夥伴圖鑑 ${progress.pets.length}/${PET_CATALOG.length}</h2><p class="muted">虛線：初始能力｜色塊：目前能力；紫色：尚未在 Excel 設定的預設值。多練哪一科，升級時就更容易往那科成長；太餓、心情差或太髒會退步。</p><div class="dex">${PET_CATALOG.map(p => {
     const own = progress.pets.includes(p.id), st = progress.petRoom.stats[p.id];
     return `<div class="mon ${own ? "" : "unknown"}"><div class="face">${monFace(p)}</div><b>${own ? p.name : "？？？"}</b><div>${MON_TYPES[monType(p.id)]}</div><small>${own && st ? `Lv.${st.lv} ${monStageName(st.lv)}` : own ? "Lv.1 幼年期" : "尚未相遇"}</small>${own ? petRadar(p.id) : ""}</div>`;
