@@ -875,9 +875,24 @@ button:focus-visible,.node:focus-visible{outline:3px solid #e8b64d;outline-offse
 .temple-stage.custom-map .map-point .point-icon{font-size:clamp(11px,1.6vw,18px)}
 .temple-stage.custom-map .map-point.dim .point-icon{display:none}
 .temple-stage.custom-map .map-point.dim::after{content:"🔒";font-size:clamp(10px,1.6vw,18px)}
+button.brand{background:none;border:0;box-shadow:none;padding:0;text-align:left;cursor:pointer;color:inherit;width:auto}
+.crumb{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.nav-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+button.nav-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 12px;background:#fffdf7;color:#1a2744;border:2px solid #d9b774}
+.nav-card span{font-size:42px}.nav-card b{font-size:18px}.nav-card small{font-weight:400}
+button.nav-card:disabled{opacity:.5}
+#xmasHost iframe{width:100%;height:calc(100vh - 150px);min-height:720px;border:0;border-radius:18px}
+.xm-tree-spot{position:absolute;transform:translate(-50%,-50%)!important;z-index:4;font-size:clamp(11px,1.5vw,15px);padding:5px 10px;white-space:nowrap;pointer-events:auto}
+.xm-match{display:grid;grid-template-columns:1fr 1fr;gap:10px}.xm-match button{width:100%;margin:4px 0}
+.xm-sel{outline:4px solid #e8b64d}.xm-ok{background:#d8f0df!important}
+.xm-sky{position:relative;height:340px;overflow:hidden;background:linear-gradient(#10244a,#4a6fa0);border-radius:18px}
+.xm-gift{position:absolute;top:0;transform:translateX(-50%);animation:xmfall 6s linear forwards;white-space:nowrap}
+@keyframes xmfall{from{top:-10px}to{top:300px}}
+.xm-spell{display:flex;gap:8px;justify-content:center}.xm-spell input{max-width:260px;font-size:20px}
+.xm-drop div{display:inline-block;width:90px;vertical-align:top}.xm-drop svg{width:70px;height:70px}.xm-drop small{display:block}
 </style></head>
 <body><main class="wrap">
-<header class="top"><div class="brand">✦ CONFUCIUS QUEST<small>孔子文化英文冒險島</small></div><div class="pill" id="userBadge">尚未登入</div></header>
+<header class="top"><button type="button" class="brand" onclick="goHub()" title="回首頁">✦ CONFUCIUS QUEST<small>🏠 回首頁</small></button><div class="pill" id="userBadge">尚未登入</div></header>
 <div id="devPanel" class="panel hidden"><b>🛠️ 開發測試模式</b><div class="actions"><button class="secondary" onclick="devAction('unlock')">解鎖全部寵物／配飾</button><button class="secondary" onclick="devAction('clear')">清空寵物（測掉落／捕捉）</button><button class="secondary" onclick="devAction('lv')">目前寵物 Lv+1</button><button class="secondary" onclick="devAction('reset')">重置測試紀錄</button></div></div>
 <section id="loginView" class="panel">
 <div class="hero"><h1>Learn · Play · Level Up</h1><p>穿越孔廟，挑戰五大英文關卡！</p></div>
@@ -893,8 +908,18 @@ button:focus-visible,.node:focus-visible{outline:3px solid #e8b64d;outline-offse
 <p class="muted">登入識別：班級代碼、座號、暱稱任兩項相符時，視為同一位玩家；仍須輸入正確的 4 位數密碼。請勿使用生日或常用密碼。</p>
 <p class="muted" id="syncState">成績目前儲存在本機瀏覽器。老師部署 Google Apps Script 後，可同步至 Google Sheets。</p>
 </section>
+<section id="hubView" class="hidden">
+<div class="panel"><h2>歡迎回來，<span id="welcomeHub"></span>！選擇科目</h2><div class="nav-cards" id="subjectCards"></div></div>
+<div class="panel statrow map-shortcuts"><button class="gold" onclick="openPetRoom()">🏠 寵物房間</button><button class="gold" onclick="showLeaderboard()">🏆 排行榜</button></div>
+<div class="actions"><button class="secondary" onclick="logout()">登出</button></div>
+</section>
+<section id="dungeonView" class="hidden">
+<div class="crumb"><button class="secondary" onclick="goHub()">← 首頁</button></div>
+<div class="panel"><h2 id="dungeonTitle"></h2><div class="nav-cards" id="dungeonCards"></div></div>
+</section>
+<section id="xmasTreeView" class="hidden"><div class="crumb"><button class="secondary" onclick="backHomeToMap()">← 回村莊地圖</button></div><div id="xmasHost"></div></section>
 <section id="homeView" class="hidden">
-<div id="subjectBar" class="actions hidden"></div>
+<div class="crumb"><button class="secondary" onclick="goHub()">首頁</button>›<button class="secondary" id="crumbSubject" onclick="goDungeons()"></button>›<b id="crumbDungeon"></b></div>
 <div class="map-intro"><div><div class="map-kicker">CONFUCIUS QUEST · ADVENTURE MAP</div><h2>孔子文化冒險島</h2><p>點擊地圖上的光點，探索孔廟、完成五大英文挑戰。</p></div><div class="map-welcome">歡迎回來，<b id="welcomeName"></b>！</div></div>
 <div class="panel statrow"><div class="stat">主線總分<b id="mainScore">0</b></div><div class="stat">加碼分數<b id="bonusScore">0</b></div><div class="stat">可用星星<b id="starCount">0 ★</b></div><div class="stat">最高連擊<b id="bestCombo">0</b></div></div>
 <div class="temple-map-panel">
@@ -911,7 +936,7 @@ button:focus-visible,.node:focus-visible{outline:3px solid #e8b64d;outline-offse
 <div class="grid">
 <div class="panel bonus-card"><h3>🩴 加碼遊戲 · 打蟲養成</h3><p class="muted">每關通關後可玩 1 次 20 秒加碼：用拖鞋打蟑螂／老鼠，或玩撈魚大作戰！答對可能掉落寵物與配飾。</p><button id="bonusBtn" onclick="pickBonusReplay()" disabled>選擇加碼關卡 🔒</button></div>
 <div class="panel"><h3>🧟 錯題殭屍谷</h3><p class="muted">集中複習答錯的單字，連續答對兩次即可消滅殭屍。</p><p class="muted" id="wrongCount">目前 0 個待複習單字</p><button class="pink" onclick="openZombie()">進入殭屍谷</button></div>
-</div><div class="actions"><button class="secondary" onclick="logout()">登出</button></div>
+</div><div class="actions"><button class="secondary" onclick="goDungeons()">← 返回副本列表</button></div>
 </section>
 <section id="playView" class="hidden panel">
 <div id="exploreScene" class="explore-scene scene-gate">
@@ -1207,7 +1232,7 @@ const isQuiz=()=>SUBJECT.type==="quiz";
 const SUBJECT_KEYS=["cleared","unlocked","wrong","everWrong","bank","bonusCleared","bonusTicket"]; // 各科分開記錄
 const snap=()=>({words:[...WORDS],s4:SENTENCE_BANKS[0],s5:SENTENCE_BANKS[1],levels:[...LEVELS],bonus:[...BONUS_TITLES]});
 let BASE=null;
-const bankKeys=()=>WORDS.map(w=>(isQuiz()?w.zh:w.en).toLowerCase());
+const bankKeys=()=>WORDS.map(w=>(isQuiz()?w.zh:SUBJECT.type==="vocab"?w.lv+"|"+w.en:w.en).toLowerCase());
 
 /* 題型轉換器：新增題型時，在這裡加一種即可 */
 const SUBJECT_TYPES={
@@ -1218,6 +1243,11 @@ const SUBJECT_TYPES={
   const pick=(a,b)=>{const v=[get(a),get(b)].filter(x=>x.includes("{word}"));if(!v.length&&auto)v.push(auto);return v.length?[v[0],v[1]||v[0]]:null};
   const a=pick("s1","s2"),b=pick("s3","s4");
   return en&&zh&&ex&&a&&b?{key:en,word:{en,zh,type:get("type"),ex},a,b}:null;
+ }},
+ vocab:{need:["en","zh","level"],row(get){
+  const en=get("en"),zh=get("zh"),lv=parseInt(get("level"),10);
+  const alt=get("alt").split("|").map(x=>x.trim()).filter(Boolean);
+  return en&&zh&&lv>0?{key:lv+"|"+en,word:{en,zh,type:"",ex:en,lv,alt},a:[en,en],b:[en,en]}:null;
  }},
  quiz:{need:["question","answer"],row(get){
   const q=get("question"),ans=get("answer");
@@ -1252,7 +1282,7 @@ async function loadBank(subject=SUBJECT){
  const note=$("bankState"),key=subject.id==="english"?"cq_bank":"cq_bank_"+subject.id;
  SUBJECT=subject;
  const restore=d=>{WORDS.splice(0,WORDS.length,...d.words);SENTENCE_BANKS[0]=d.s4;SENTENCE_BANKS[1]=d.s5};
- LEVELS.splice(0,99,...(english?BASE.levels:mapCfg()?MEDIEVAL.places.map(p=>p[0]):["基礎挑戰","進階挑戰","熟練挑戰","精熟挑戰","總複習"]));
+ LEVELS.splice(0,99,...(english?BASE.levels:mapCfg()?mapCfg().places.map(p=>p[0]):["基礎挑戰","進階挑戰","熟練挑戰","精熟挑戰","總複習"]));
  BONUS_TITLES.splice(0,5,...(english?BASE.bonus:["🩴 拖鞋打蟑螂","🐹 庭院打老鼠","🥁 鼓樓打蟲","📚 藏書閣地鼠拼字","🫧 大成殿戳泡泡寵"]));
  if(subject.id==="english")restore(BASE);
  let ok=subject.id==="english",text="";
@@ -1285,12 +1315,14 @@ async function initSubjects(){
   const res=await fetch("subjects.json",{cache:"no-store"});
   if(res.ok){const list=(await res.json()).filter(x=>x&&/^[\w-]+$/.test(x.id)&&x.name&&SUBJECT_TYPES[x.type]);if(list.length)SUBJECTS=list}
  }catch(e){console.warn("subjects.json 讀取失敗：",e)}
+ buildCourses(SUBJECTS);
  await loadBank(SUBJECTS[0]);
  btn.disabled=false;
+ restoreSession();
 }
 
 /* 切換科目：收起目前科目的紀錄，取出新科目的紀錄；星星、分數、寵物共用 */
-async function setSubject(id){
+async function setSubject(id,stay){
  if(switching||!progress)return;
  const target=SUBJECTS.find(x=>x.id===id)||SUBJECTS[0];
  switching=true;$("homeView").style.pointerEvents="none";
@@ -1309,7 +1341,7 @@ async function setSubject(id){
   progress.subject=SUBJECT.id;
  }
  if(isDev())progress.unlocked=levelCount()+1;
- syncBank();selectedPoint=null;renderSubjects();save();backHome();
+ syncBank();selectedPoint=null;save();if(!stay)backHomeToMap();
 }
 
 function renderSubjects(){
@@ -1337,7 +1369,8 @@ const store=(()=>{const mem={};let persist=true;const mk=k=>{try{const t=window[
 function loadPlayers(){try{const a=JSON.parse(store.l.getItem("cq_players")||"[]");return Array.isArray(a)?a.filter(x=>x&&typeof x==="object"):[]}catch(e){return[]}}
 function savePlayers(a){try{store.l.setItem("cq_players",JSON.stringify(a))}catch(e){}}
 function loadRecent(){try{const a=JSON.parse(store.s.getItem("cq_recent")||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
-function show(id){if(id!=="otherView")clearTimeout(typeof zTimer==="undefined"?0:zTimer);if(id!=="petRoomView"&&typeof prState!=="undefined"&&prState&&prState.raf){cancelAnimationFrame(prState.raf);prState.raf=null}["loginView","homeView","playView","bonusView","otherView","petRoomView"].forEach(x=>{const el=$(x);if(el)el.classList.toggle("hidden",x!==id)})}
+function show(id){const lv={hubView:"hub",dungeonView:"dungeon",homeView:"map"}[id];if(lv)NAV=lv;
+ if(progress&&id!=="loginView"&&!history.state?.g)history.pushState({g:1},"");if(id!=="otherView")clearTimeout(typeof zTimer==="undefined"?0:zTimer);if(id!=="petRoomView"&&typeof prState!=="undefined"&&prState&&prState.raf){cancelAnimationFrame(prState.raf);prState.raf=null}["loginView","xmasTreeView","hubView","dungeonView","homeView","playView","bonusView","otherView","petRoomView"].forEach(x=>{const el=$(x);if(el)el.classList.toggle("hidden",x!==id)})}
 function toast(s){$("toast").textContent=s;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),2200)}
 function speak(s){if(isQuiz())return;if(!("speechSynthesis"in window)){toast("此瀏覽器不支援語音播放");return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(s);u.lang="en-US";u.rate=.88;speechSynthesis.speak(u)}
 function fresh(){return {main:0,bonus:0,stars:0,bestCombo:0,unlocked:1,cleared:{},wrong:{},everWrong:{},lastSync:"",bonusCleared:{},pets:[],accessories:[],activePet:null,activeAcc:null}}
@@ -1365,6 +1398,189 @@ function devAction(a){
 }
 
 function login(){try{loginCore()}catch(e){console.error(e);toast("登入失敗："+(e&&e.message||e))}}
+/* ===== 聖誕副本：配對、接禮物、飾品掉落、聖誕樹 ===== */
+function xmasState(){
+ if(!progress.xmas){
+  progress.xmas={inv:{},tree:[],done:{}};
+  try{ // 同一網站上的舊版聖誕村莊紀錄（班級＋座號）
+   const old=JSON.parse(localStorage.getItem("xv3_"+player.c+"_"+String(player.s).padStart(2,"0"))||"null");
+   if(old)Object.assign(progress.xmas,{inv:old.inv||{},tree:old.tree||[]});
+  }catch(e){}
+ }
+ return progress.xmas;
+}
+let xmFrame=null,xmReady=null,xmToken=0;
+function xmasFrame(){
+ if(xmFrame&&xmFrame.owner===progress)return xmReady;
+ $("xmasHost").innerHTML="";
+ const f=document.createElement("iframe");f.title="裝飾聖誕樹";f.owner=progress;xmFrame=f;
+ xmReady=new Promise(done=>{f.onload=()=>done(f.contentWindow?.TREE?f.contentWindow:null)});
+ f.src="xmas-tree.html";$("xmasHost").append(f);
+ return xmReady;
+}
+async function openXmasTree(){
+ show("xmasTreeView");
+ const w=await xmasFrame();
+ if(!w){toast("聖誕樹載入失敗：請確認 xmas-tree.html 已上傳");xmFrame=null;return}
+ w.dispatchEvent(new w.Event("resize"));w.refreshTree();
+}
+function xmAlive(t){return t===xmToken&&!!progress&&!$("playView").classList.contains("hidden")}
+function xmWords(lv){return shuffle(WORDS.filter(w=>w.lv===lv+1))}
+function xmScreen(title){
+ const c=$("quizContent");c.innerHTML="";$("feedback").classList.add("hidden");
+ const h=document.createElement("div");h.className="question";h.textContent=title;c.append(h);return c;
+}
+function xmButton(text,click){const b=document.createElement("button");b.type="button";b.className="option";b.textContent=text;b.onclick=click;return b}
+
+function xmasMatch(lv){
+ const token=++xmToken,set=[];
+ xmWords(lv).forEach(w=>{if(set.length<6&&!set.some(x=>x.en===w.en||x.zh===w.zh))set.push(w)});
+ const c=xmScreen("中英配對：先點一張，再點它的另一半"),grid=document.createElement("div");grid.className="xm-match";c.append(grid);
+ let picked=null,n=0;
+ ["en","zh"].forEach(key=>{
+  const col=document.createElement("div");grid.append(col);
+  shuffle([...set]).forEach(w=>{
+   const b=xmButton(w[key],()=>{
+    if(!picked||picked.key===key){picked?.b.classList.remove("xm-sel");picked={key,w,b};b.classList.add("xm-sel");return}
+    picked.b.classList.remove("xm-sel");
+    if(picked.w===w){
+     [b,picked.b].forEach(x=>{x.disabled=true;x.classList.add("xm-ok")});progress.main+=5;save();
+     if(++n===set.length)setTimeout(()=>{if(xmAlive(token))xmasGiftIntro(lv)},700);
+    }else toast("不是這一對，再試試！");
+    picked=null;
+   });
+   col.append(b);
+  });
+ });
+}
+function xmasGiftIntro(lv){
+ const c=xmScreen("🎅 加分遊戲：接住聖誕禮物"),p=document.createElement("p");
+ p.textContent="30 秒內，點中寫著正確英文的禮物";c.append(p,xmButton("開始",()=>xmasGift(lv)));
+}
+function xmasGift(lv){
+ const token=++xmToken,words=xmWords(lv),c=xmScreen(""),head=c.firstChild;
+ const info=document.createElement("p"),sky=document.createElement("div");sky.className="xm-sky";c.append(info,sky);
+ let t=30,hit=0;
+ const wave=()=>{
+  if(!xmAlive(token))return;
+  const target=words[Math.floor(Math.random()*words.length)];head.textContent="🎁 "+target.zh;
+  const others=shuffle(words.filter(x=>x.en!==target.en&&x.zh!==target.zh)).slice(0,2);
+  const list=shuffle([target,...others]);sky.innerHTML="";
+  list.forEach((w,j)=>{
+   const b=document.createElement("button");b.type="button";b.className="xm-gift";b.textContent="🎁 "+w.en;b.style.left=(j+.5)*100/list.length+"%";
+   b.onclick=()=>{if(!xmAlive(token))return;if(w===target){hit++;progress.bonus+=5;save();wave()}else{t=Math.max(1,t-3);b.disabled=true}};
+   if(w===target)b.onanimationend=wave;
+   sky.append(b);
+  });
+ };
+ const tick=()=>{
+  if(!xmAlive(token))return;
+  info.textContent=`剩 ${t} 秒｜接到 ${hit} 個`;
+  if(t--<=0){xmToken++;xmasClear(lv,hit);return}
+  setTimeout(tick,1000);
+ };
+ wave();tick();
+}
+/* 過關後掉飾品：重玩次數越多，第二件與稀有機率越高 */
+async function xmasClear(lv,hit){
+ coreFinishLevel();
+ const owner=progress,X=xmasState(),times=X.done[lv+1]||0;X.done[lv+1]=times+1;
+ const w=await xmasFrame();
+ if(progress!==owner)return;
+ if(!w){toast("飾品載入失敗：請確認 xmas-tree.html 已上傳");return}
+ const count=1+(Math.random()<Math.min(times*.3,.9)?1:0),rare=Math.min(.15+times*.05,.35);
+ const got=Array.from({length:count},()=>{
+  const r=Math.random()<rare,pool=w.TREE.filter(o=>(o.category==="rare")===r),o=pool[Math.floor(Math.random()*pool.length)];
+  X.inv[o.id]=(X.inv[o.id]||0)+1;return o;
+ });
+ save();
+ const card=$("clearOverlay").querySelector(".clear-card");if(!card)return;
+ const box=document.createElement("div");box.className="xm-drop";
+ box.innerHTML=`<p>🎁 接到 ${hit} 個禮物，獲得飾品：</p>`+got.map(o=>`<div>${o.svg}<small></small></div>`).join("");
+ box.querySelectorAll("small").forEach((el,i)=>el.textContent=(got[i].category==="rare"?"🌈 稀有！":"")+got[i].name);
+ card.prepend(box);
+}
+const coreFinishLevel=finishLevel;
+finishLevel=function(){if(SUBJECT.type!=="vocab")return coreFinishLevel();xmasMatch(levelIndex)};
+
+/* ===== 頁面層次：首頁（選科目）→ 副本列表 → 地圖 → 關卡 ===== */
+let GROUPS=[],curGroup=null,NAV="hub";
+const DEFAULT_DUNGEON={english:{name:"孔廟冒險島",icon:"🏯",desc:"探索孔廟，完成英文挑戰"},social:{name:"中世紀城堡",icon:"🏰",desc:"十個地點的歷史冒險",map:"medieval"}};
+
+/* 把「科目＋副本」攤平成 SUBJECTS；第一個副本沿用科目 id，舊紀錄才接得上 */
+function buildCourses(list){
+ GROUPS=list.map(s=>{
+  const raw=Array.isArray(s.dungeons)&&s.dungeons.length?s.dungeons:[{}];
+  const courses=raw.map((d,i)=>{
+   const def=i?{}:DEFAULT_DUNGEON[s.id]||{};
+   const x={...def,...d},id=i?`${s.id}.${/^[\w-]+$/.test(d.id||"")?d.id:"d"+(i+1)}`:s.id;
+   return {id,group:s.id,type:x.type||s.type,name:x.name||s.name+"副本 "+(i+1),icon:x.icon||"🗺️",desc:x.desc||"",map:x.map,
+    file:x.file||s.file||(s.id==="english"?window.QUESTIONS_URL:"")};
+  }).filter(c=>SUBJECT_TYPES[c.type]);
+  return {id:s.id,name:s.name,icon:s.icon||"📘",courses};
+ }).filter(g=>g.courses.length);
+ SUBJECTS=GROUPS.flatMap(g=>g.courses);
+}
+
+function goHub(){
+ if(!progress||switching)return;
+ arcadeStop();bonusActive=false;clearInterval(bonusTimer);
+ $("welcomeHub").textContent=player.n;
+ fillCards($("subjectCards"),GROUPS.map(g=>({icon:g.icon,title:g.name,sub:`${g.courses.length} 個副本`,go:()=>goDungeons(g.id)})));
+ show("hubView");
+}
+function goDungeons(groupId){
+ if(!progress||switching)return;
+ const g=GROUPS.find(x=>x.id===(groupId||curGroup))||GROUPS[0];curGroup=g.id;
+ $("dungeonTitle").textContent=`${g.icon} ${g.name}・選擇副本`;
+ fillCards($("dungeonCards"),g.courses.map(c=>{
+  const cur=(progress.subject||"english")===c.id,d=cur?progress:(progress.subjects||{})[c.id]||{};
+  return {icon:c.icon,title:c.name,sub:`${c.desc?c.desc+"｜":""}已通過 ${Object.keys(d.cleared||{}).length} 關`,go:()=>enterDungeon(c.id)};
+ }).concat({icon:"🔒",title:"更多副本",sub:"敬請期待",off:true}));
+ show("dungeonView");
+}
+function fillCards(host,items){
+ host.innerHTML="";
+ items.forEach(x=>{
+  const b=document.createElement("button");b.type="button";b.className="nav-card";b.disabled=!!x.off;
+  [["span",x.icon],["b",x.title],["small",x.sub]].forEach(([t,v])=>{const e=document.createElement(t);e.textContent=v;b.append(e)});
+  b.onclick=x.go||null;host.append(b);
+ });
+}
+async function enterDungeon(id){
+ await setSubject(id,true);
+ if(!progress||SUBJECT.id!==id)return;
+ const g=GROUPS.find(x=>x.id===SUBJECT.group);curGroup=g.id;
+ backHomeToMap();
+}
+function renderCrumb(){
+ const g=GROUPS.find(x=>x.id===SUBJECT.group);if(!g)return;
+ curGroup=g.id;
+ $("crumbSubject").textContent=g.name;$("crumbDungeon").textContent=SUBJECT.name;
+}
+
+/* 瀏覽器返回鍵＝回上一層，不離開遊戲 */
+function goUp(){
+ if(!progress||switching)return;
+ $("clearOverlay")?.classList.add("hidden");
+ const on=id=>!$(id).classList.contains("hidden");
+ if(on("dungeonView"))goHub();
+ else if(on("homeView"))goDungeons();
+ else if(on("otherView")&&$("otherView").querySelector('[onclick="openPetRoom()"]'))openPetRoom();
+ else if(!on("hubView"))backHome();
+}
+window.addEventListener("popstate",goUp);
+
+/* 同一分頁重新整理後自動回到首頁，不必重新登入 */
+function restoreSession(){
+ try{
+  const k=JSON.parse(sessionStorage.getItem("cq_session")||"null");if(!k)return;
+  const p=loadPlayers().find(x=>x.c===k.c&&x.s===k.s&&x.n===k.n);if(!p)return;
+  $("classCode").value=p.c;$("seat").value=p.s;$("nickname").value=p.n;$("pin").value=p.pin;
+  login();$("pin").value="";
+ }catch(e){console.warn(e)}
+}
+
 function loginCore(){
  let c=$("classCode").value.trim().toUpperCase(),s=$("seat").value.trim(),n=$("nickname").value.trim(),p=$("pin").value.trim();
  if(!c||!s||!n||!/^\d{4}$/.test(p)){toast("請填妥班級、座號、暱稱及 4 位數密碼");return}
@@ -1376,11 +1592,11 @@ function loginCore(){
  if(!found){found={c,s,n,pin:p,data:fresh()};if(dev){found.dev=true;player=found;found.data=devData()}all.push(found)}else{found.c=c;found.s=s;found.n=n}
  if(!found.data||typeof found.data!=="object")found.data=fresh();
  if(!found.data.bonusCleared)found.data.bonusCleared={};
- savePlayers(all);player=found;progress=player.data||fresh();if(!progress.everWrong)progress.everWrong={};if(!progress.bonusCleared)progress.bonusCleared={};if(!progress.pets)progress.pets=[];if(!progress.accessories)progress.accessories=[];if(progress.activePet===undefined)progress.activePet=null;if(progress.activeAcc===undefined)progress.activeAcc=null;player.data=progress;save();enterHome();setSubject(progress.subject);if(!store.persist)toast("此瀏覽器禁止儲存資料，進度只會保留到關閉頁面");
+ savePlayers(all);player=found;progress=player.data||fresh();if(!progress.everWrong)progress.everWrong={};if(!progress.bonusCleared)progress.bonusCleared={};if(!progress.pets)progress.pets=[];if(!progress.accessories)progress.accessories=[];if(progress.activePet===undefined)progress.activePet=null;if(progress.activeAcc===undefined)progress.activeAcc=null;player.data=progress;save();try{sessionStorage.setItem("cq_session",JSON.stringify({c:player.c,s:player.s,n:player.n}))}catch(e){}enterHome();setSubject(progress.subject,true);if(!store.persist)toast("此瀏覽器禁止儲存資料，進度只會保留到關閉頁面");
 }
 function save(){if(!player)return;player.data=progress;let a=loadPlayers();let i=a.findIndex(x=>x.c===player.c&&x.s===player.s&&x.n===player.n);if(i<0)a.push(player);else a[i]=player;savePlayers(a);renderStats();syncScore()}
-function enterHome(){$("devPanel").classList.toggle("hidden",!isDev());show("homeView");renderStats();renderMap();renderPetBadge()}
-function logout(){$("devPanel").classList.add("hidden");player=null;progress=null;$("userBadge").textContent="尚未登入";show("loginView")}
+function enterHome(){$("devPanel").classList.toggle("hidden",!isDev());renderStats();renderPetBadge();goHub()}
+function logout(){xmToken++;xmFrame=null;$("xmasHost").innerHTML="";try{sessionStorage.removeItem("cq_session")}catch(e){}$("pin").value="";$("devPanel").classList.add("hidden");player=null;progress=null;$("userBadge").textContent="尚未登入";show("loginView")}
 function avatarAccessoryHTML(id){
  const drawings={
   cat_ears:`<span class="avatar-accessory cat" aria-hidden="true"><svg viewBox="0 0 100 50"><path d="M8 44 14 8Q15 3 20 8L43 38M57 38 80 8Q85 3 86 8L92 44" fill="#343344" stroke="#202333" stroke-width="5" stroke-linejoin="round"/><path d="m19 34 3-17 13 20m43-3-13-17-8 20" fill="#e9a2b2" stroke="#c9788a" stroke-width="2" stroke-linejoin="round"/></svg></span>`,
@@ -1540,8 +1756,11 @@ function tryPetDrop(force){
 const MEDIEVAL={img:"medieval-map.jpg",title:"社會科中世紀冒險地圖",intro:"探索中世紀城堡與歷史奇航，完成十個挑戰。",places:[
  ["起點：封建莊園",18.3,84],["騎士訓練營",17.4,57.5],["領主護城河",35.4,62.7],["城牆防禦塔",22.3,32.4],["領主大廳（封建制度）",51,42.5],
  ["修道院與文化",62.9,87.6],["工匠行會與市集",82.3,84],["城堡大教堂",66.4,47.6],["歷史知識密室",83.9,54.6],["終點：城堡王座",79.2,28.4]]};
-const mapCfg=()=>SUBJECT.map==="medieval"||SUBJECT.id==="social"||SUBJECT.name==="社會"?MEDIEVAL:null;
-const levelCount=()=>mapCfg()?MEDIEVAL.places.length:5;
+/* 副本地圖："medieval"、"temple"，或 {img,title,intro,places:[[名稱,x%,y%],…]} */
+const mapCfg=()=>{const m=SUBJECT.map;
+ if(m&&typeof m==="object"&&m.img&&m.places?.length)return {title:SUBJECT.name,intro:SUBJECT.desc||"",...m};
+ return m==="medieval"?MEDIEVAL:null};
+const levelCount=()=>mapCfg()?mapCfg().places.length:5;
 let BASE_MAP=null;
 function applyMapTheme(){
  const art=document.querySelector(".temple-art"),m=mapCfg();
@@ -1549,12 +1768,14 @@ function applyMapTheme(){
  BASE_MAP=BASE_MAP||{src:art.getAttribute("src"),alt:art.alt,text:h.map(e=>e.textContent)};
  const src=m?m.img:BASE_MAP.src;
  $("templeStage").classList.toggle("custom-map",!!m);
- (m?["SOCIAL STUDIES · ADVENTURE MAP",m.title,m.intro,"🏰 探索中世紀地圖"]:BASE_MAP.text).forEach((t,i)=>h[i].textContent=t);
+ (m?[m.kicker||"ADVENTURE MAP",m.title,m.intro,m.heading||"🗺️ 探索地圖"]:BASE_MAP.text).forEach((t,i)=>h[i].textContent=t);
  if(art.getAttribute("src")!==src){document.querySelector(".art-fallback")?.remove();$("templeStage").style.background="";art.src=src;art.alt=m?m.title:BASE_MAP.alt}
 }
 
 function renderMap(){
  applyMapTheme();
+ queueMicrotask(()=>{const t=mapCfg()?.tree;if(!t||$("mapHotspots").querySelector(".xm-tree-spot"))return;
+  const b=document.createElement("button");b.type="button";b.className="xm-tree-spot";b.textContent="🎄 裝飾聖誕樹";b.style.left=t[0]+"%";b.style.top=t[1]+"%";b.onclick=openXmasTree;$("mapHotspots").append(b)});
  const host=$("mapHotspots");host.innerHTML="";
  const points=[
   {x:17,y:72,icon:"🚪",place:"山門入口",desc:"第一關｜英翻中"},
@@ -1590,7 +1811,9 @@ function selectMapPoint(i,p,open,done,rerender=true){
  btn.textContent=open?(done?"再次挑戰":"開啟挑戰"):("尚未解鎖 🔒");
  btn.onclick=()=>{if(open)startLevel(i);else toast(`請先完成第 ${no-1} 關！`)};
 }
-function backHome(){arcadeStop();bonusActive=false;clearInterval(bonusTimer);show("homeView");renderStats();renderMap()}
+function backHomeToMap(){arcadeStop();bonusActive=false;clearInterval(bonusTimer);show("homeView");renderCrumb();renderStats();renderMap()}
+/* 「返回」回到進入前的那一層 */
+function backHome(){if(NAV==="hub")goHub();else if(NAV==="dungeon")goDungeons();else backHomeToMap()}
 function renderLevelScene(i){
  const scenes=[
   {cls:"scene-gate",place:"山門入口",icon:"⛩️",desc:"推開古老山門，踏上孔廟探索之旅。"},
@@ -1610,7 +1833,7 @@ function renderLevelScene(i){
 function buildQueue(levelIdx){
  sessionSeed=Date.now();
  // Always shuffle word order so replays differ
- let idxs=shuffle(WORDS.map((_,j)=>j));
+ let idxs=shuffle(WORDS.map((_,j)=>j).filter(j=>SUBJECT.type!=="vocab"||WORDS[j].lv===levelIdx+1));
  // Prefer words not recently used in this browser session
  try{
   recentWords=loadRecent();
@@ -1627,6 +1850,7 @@ function buildQueue(levelIdx){
  });
  // Take all 12 but start from less-recent end; still full coverage for learning
  let order=idxs.slice(0,12);
+ if(SUBJECT.type==="vocab")for(let i=0;order.length&&order.length<12;i++)order.push(order[i]);
  // Assign subtype variety for levels 0-2
  let queue=[];
  order.forEach((wordIdx,pos)=>{
@@ -1650,7 +1874,7 @@ function buildQueue(levelIdx){
   }else{
    subtype="sentence";
   }
-  queue.push({word:wordIdx,need,delay:0,isRetry,subtype});
+  queue.push({word:wordIdx,need,delay:0,isRetry,subtype,vt:queue.length%4});
  });
  return queue;
 }
@@ -1706,6 +1930,26 @@ function nextQuestion(){
  if(isQuiz()){
   title.textContent=w.zh;
   opts=shuffle([w.en,...pickEnglishOther(w.en,3,w)]).map(x=>({label:x,ok:x===w.en}));
+ }else if(SUBJECT.type==="vocab"){
+  const vt=current.vt,voice="speechSynthesis" in window,key=vt===2?"zh":"en";
+  const near=shuffle(WORDS.filter(x=>x.lv===w.lv)).concat(shuffle(WORDS));
+  const picks=[...new Set(near.map(x=>x[key]).filter(x=>x!==w[key]))].slice(0,3);
+  title.textContent=vt===2?w.en:vt===3?w.zh:voice?(vt===0?"🔊 聽聲音，選單字":"🔊 聽聲音，拼單字"):w.zh;
+  if(vt<2){
+   const b=document.createElement("button");b.className="gold";b.textContent="🔊 播放單字";b.onclick=()=>speak(w.en);
+   content.append(b);speak(w.en);
+  }
+  if(vt===1){
+   content.append(title);
+   const tag=document.createElement("p");tag.className="muted";tag.textContent="中文提示："+w.zh;content.append(tag);
+   const box=document.createElement("div");box.className="xm-spell";
+   const input=document.createElement("input");input.autocomplete="off";input.autocapitalize="off";input.spellcheck=false;input.setAttribute("aria-label","拼出單字");
+   const norm=x=>x.toLowerCase().replace(/[^a-z]/g,"");
+   const go=()=>{const v=input.value.trim();if(!norm(v))return;input.disabled=send.disabled=true;answer([w.en,...(w.alt||[])].some(a=>norm(a)===norm(v)),v)};
+   const send=xmButton("送出",go);input.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)go()};
+   box.append(input,send);content.append(box);return;
+  }
+  opts=shuffle([w[key],...picks]).map(x=>({label:x,ok:x===w[key]}));
  }else if(levelIndex===0){
   // 第1關三種題型
   if(current.subtype==="listen_mc"){
@@ -1776,7 +2020,7 @@ function nextQuestion(){
    speak(w.en);return;
   }
  }else{
-  const bank=SENTENCE_BANKS[levelIndex-3][current.idx];
+  const bank=SENTENCE_BANKS[(levelIndex-3)%2][current.idx];
   // Randomly pick one of the two sentence variants for variety
   const sentence=bank[Math.random()<.5?0:1];
   title.textContent=sentence.replace("{word}","________");
