@@ -9,6 +9,8 @@
 
 const bonusSeconds=()=>isQuiz()?40:20;
 
+想用自己畫的進化圖，在 assets/pets/ 放 cat_stage2.png、cat_stage3.png 這類檔案即可取代。
+
 # 題庫維護說明（全部可在 GitHub 網頁完成）
 
 ## 社會科檔案
