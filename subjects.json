@@ -57,6 +57,7 @@
     "icon": "🏝️",
     "desc": "七上｜探索早期臺灣的山海地景與開墾足跡",
     "file": "social_7a.csv",
+    "bonus": "bonus_7a.csv",
     "map": {
      "img": "social-map-7a.jpg",
      "title": "福爾摩沙山海島",
@@ -82,6 +83,7 @@
     "icon": "🚄",
     "desc": "七下｜搭環島列車穿梭現代臺灣城鄉",
     "file": "social_7b.csv",
+    "bonus": "bonus_7b.csv",
     "map": {
      "img": "social-map-7b.jpg",
      "title": "寶島現代漫遊城",
@@ -107,6 +109,7 @@
     "icon": "⛰️",
     "desc": "八上｜跨越東亞古都、大漠絲路與議政廣場",
     "file": "social_8a.csv",
+    "bonus": "bonus_8a.csv",
     "map": {
      "img": "social-map-8a.jpg",
      "title": "東亞絲路山河城",
@@ -132,6 +135,7 @@
     "icon": "🐪",
     "desc": "八下｜乘著季風走訪東亞港城與熱帶沙海",
     "file": "social_8b.csv",
+    "bonus": "bonus_8b.csv",
     "map": {
      "img": "social-map-8b.jpg",
      "title": "季風沙海法治港",
@@ -157,6 +161,7 @@
     "icon": "🚂",
     "desc": "九上｜從古文明走向工業革命與跨洋商港",
     "file": "social_9a.csv",
+    "bonus": "bonus_9a.csv",
     "map": {
      "img": "social-map-9a.jpg",
      "title": "歐美近代商貿港",
@@ -182,6 +187,7 @@
     "icon": "🌍",
     "desc": "九下｜穿梭當代國際舞台與自然奇景",
     "file": "social_9b.csv",
+    "bonus": "bonus_9b.csv",
     "map": {
      "img": "social-map-9b.jpg",
      "title": "當代地球村總部",

@@ -934,7 +934,7 @@ button.nav-card:disabled{opacity:.5}
 <div class="panel statrow map-shortcuts"><button class="pink" onclick="openZombie()">🧟 錯題殭屍谷</button><button class="gold" onclick="showLeaderboard()">🏆 排行榜</button><button class="gold" onclick="openPetRoom()">🏠 寵物房間</button><button class="secondary" onclick="showMyRecord()">📖 我的紀錄</button></div>
 <div id="petHomeBox"></div>
 <div class="grid">
-<div class="panel bonus-card"><h3>🩴 加碼遊戲 · 打蟲養成</h3><p class="muted">每關通關後可玩 1 次 20 秒加碼：用拖鞋打蟑螂／老鼠，或玩撈魚大作戰！答對可能掉落寵物與配飾。</p><button id="bonusBtn" onclick="pickBonusReplay()" disabled>選擇加碼關卡 🔒</button></div>
+<div class="panel bonus-card"><h3>🩴 加碼遊戲 · 打蟲養成</h3><p class="muted">每關通關後可玩 1 次 <span id="bonusSec">20</span> 秒加碼：用拖鞋打蟑螂／老鼠，或玩撈魚大作戰！答對可能掉落寵物與配飾。</p><button id="bonusBtn" onclick="pickBonusReplay()" disabled>選擇加碼關卡 🔒</button></div>
 <div class="panel"><h3>🧟 錯題殭屍谷</h3><p class="muted">集中複習答錯的單字，連續答對兩次即可消滅殭屍。</p><p class="muted" id="wrongCount">目前 0 個待複習單字</p><button class="pink" onclick="openZombie()">進入殭屍谷</button></div>
 </div><div class="actions"><button class="secondary" onclick="goDungeons()">← 返回副本列表</button></div>
 </section>
@@ -1231,7 +1231,7 @@ let loadError="",SUBJECTS=[{id:"english",name:"英文",icon:"🔤",type:"english
 const isQuiz=()=>SUBJECT.type==="quiz";
 /* 選擇題：有填 level 的題庫只出該關題目；沒填則全部混用 */
 const levelWords=i=>{const p=isQuiz()?WORDS.filter(w=>w.lv===i+1):[];return p.length>=4?p:WORDS};
-const SUBJECT_KEYS=["cleared","unlocked","wrong","everWrong","bank","bonusCleared","bonusTicket"]; // 各科分開記錄
+const SUBJECT_KEYS=["cleared","unlocked","wrong","everWrong","bank","bonusCleared","bonusTicket","seen","bonusDeck"]; // 各科分開記錄
 const snap=()=>({words:[...WORDS],s4:SENTENCE_BANKS[0],s5:SENTENCE_BANKS[1],levels:[...LEVELS],bonus:[...BONUS_TITLES]});
 let BASE=null;
 const bankKeys=()=>WORDS.map(w=>(isQuiz()?w.zh:SUBJECT.type==="vocab"?w.lv+"|"+w.en:w.en).toLowerCase());
@@ -1275,6 +1275,39 @@ function applyBank(text){
  return bad;
 }
 
+/* 加碼遊戲專用題庫：副本在 subjects.json 填 bonus 檔名即可；沒填或讀不到時，改用該關題目 */
+let BONUS_WORDS=[];
+function parseBonus(text){
+ const rows=parseCSV(text),head=(rows.shift()||[]).map(h=>h.trim().toLowerCase()),seen=new Set();
+ return rows.map(r=>SUBJECT_TYPES.quiz.row(k=>(r[head.indexOf(k)]||"").replace(/[<>]/g,"").trim()))
+  .filter(x=>x&&x.word.opts.length===3&&!seen.has(x.key)&&seen.add(x.key)).map(x=>x.word);
+}
+async function loadBonus(subject){
+ BONUS_WORDS=[];
+ if(!subject.bonus||subject.type!=="quiz")return;
+ const key="cq_bonus_"+subject.id;
+ try{
+  const ctl=new AbortController();setTimeout(()=>ctl.abort(),8000);
+  const res=await fetch(subject.bonus,{cache:"no-store",signal:ctl.signal});
+  if(!res.ok)throw new Error("HTTP "+res.status);
+  const buf=await res.arrayBuffer();let text;
+  try{text=new TextDecoder("utf-8",{fatal:true}).decode(buf)}catch(e){text=new TextDecoder("big5").decode(buf)}
+  BONUS_WORDS=parseBonus(text);
+  try{store.l.setItem(key,text)}catch(e){}
+ }catch(e){
+  console.warn("加碼題庫載入失敗：",e);
+  try{const t=store.l.getItem(key);if(t)BONUS_WORDS=parseBonus(t)}catch(x){}
+ }
+}
+/* 加碼出題：有專用題庫時像發牌一樣，全部出完才重新洗牌 */
+function nextBonusWord(){
+ if(!BONUS_WORDS.length){const pool=levelWords(bonusLevel);return pool[Math.floor(Math.random()*pool.length)]}
+ let deck=(progress.bonusDeck||[]).filter(i=>BONUS_WORDS[i]);
+ if(!deck.length)deck=shuffle(BONUS_WORDS.map((_,i)=>i));
+ const w=BONUS_WORDS[deck.pop()];progress.bonusDeck=deck;
+ return w;
+}
+
 /* 切換目前題庫；讀不到且沒有備份時回傳 false，維持原科目 */
 async function loadBank(subject=SUBJECT){
  BASE=BASE||snap();
@@ -1308,6 +1341,7 @@ async function loadBank(subject=SUBJECT){
   }
  }
  if(!ok){SUBJECT=prev;restore(prevData);LEVELS.splice(0,99,...prevData.levels);BONUS_TITLES.splice(0,5,...prevData.bonus)}
+ else await loadBonus(subject);
  return ok;
 }
 
@@ -1354,7 +1388,7 @@ function renderSubjects(){
 /* 錯題紀錄以題號儲存；題庫順序改變時，依內容對回正確題目 */
 function syncBank(){
  const now=bankKeys(), old=progress.bank||(SUBJECT.id==="english"?BUILTIN_EN:now);
- ["wrong","everWrong"].forEach(f=>{
+ ["wrong","everWrong","seen"].forEach(f=>{
   const out={};
   for(const k in (progress[f]||{})){const j=now.indexOf(old[k]);if(j>=0)out[j]=progress[f][k]}
   progress[f]=out;
@@ -1516,7 +1550,7 @@ function buildCourses(list){
   const courses=raw.map((d,i)=>{
    const def=i?{}:DEFAULT_DUNGEON[s.id]||{};
    const x={...def,...d},ok=/^[\w-]+$/.test(d.id||""),id=ok?`${s.id}.${d.id}`:i?`${s.id}.d${i+1}`:s.id;
-   return {id,group:s.id,type:x.type||s.type,name:x.name||s.name+"副本 "+(i+1),icon:x.icon||"🗺️",desc:x.desc||"",map:x.map,
+   return {id,group:s.id,type:x.type||s.type,name:x.name||s.name+"副本 "+(i+1),icon:x.icon||"🗺️",desc:x.desc||"",map:x.map,bonus:x.bonus||"",
     file:x.file||s.file||(s.id==="english"?window.QUESTIONS_URL:"")};
   }).filter(c=>SUBJECT_TYPES[c.type]);
   return {id:s.id,name:s.name,icon:s.icon||"📘",courses};
@@ -1634,7 +1668,7 @@ function renderPetBadge(){
  let w=$("welcomeName");
  if(w) w.innerHTML=`${player.n}${petLogoHTML()}`;
 }
-function renderStats(){
+function renderStats(){$("bonusSec").textContent=bonusSeconds();
  if(!progress)return;
  $("mainScore").textContent=progress.main;$("bonusScore").textContent=progress.bonus;
  $("starCount").textContent=starText()+" ★";$("bestCombo").textContent=progress.bestCombo;
@@ -1845,6 +1879,8 @@ function buildQueue(levelIdx){
   // 優先：目前錯題 > 曾經錯題 > 較少出現
   let wa=progress.wrong[a]?.need||0, wb=progress.wrong[b]?.need||0;
   if(wa!==wb) return wb-wa;
+  // 選擇題：出過次數少的優先，整關出完才會重複
+  if(isQuiz()){const sa=progress.seen?.[a]||0,sb=progress.seen?.[b]||0;if(sa!==sb)return sa-sb}
   let ea=(progress.everWrong&&progress.everWrong[a])?1:0, eb=(progress.everWrong&&progress.everWrong[b])?1:0;
   if(ea!==eb) return eb-ea;
   let ra=recentWords.indexOf(a),rb=recentWords.indexOf(b);
@@ -2046,6 +2082,7 @@ function checkTypeEn(){checkSpell()}
 
 function answer(ok,chosen){
  let f=$("feedback");f.classList.remove("hidden");let w=current.w;
+ if(isQuiz()&&!current.isRetry){progress.seen=progress.seen||{};progress.seen[current.idx]=(progress.seen[current.idx]||0)+1}
  // track recent
  try{
   recentWords=loadRecent();
@@ -2120,7 +2157,7 @@ function finishLevel(){
     <div class="inspire-note">※ 孔子思想啟發的原創鼓勵語（非古籍原文）</div>
    </div>
    <div class="actions" style="justify-content:center;margin-top:8px">
-    <button class="gold" id="goBonusBtn">開始 20 秒加碼：${BONUS_TITLES[levelIndex%5].replace(/^.. /,"")}或撈魚大作戰</button>
+    <button class="gold" id="goBonusBtn">開始 ${bonusSeconds()} 秒加碼：${BONUS_TITLES[levelIndex%5].replace(/^.. /,"")}或撈魚大作戰</button>
     <button class="secondary" id="skipBonusBtn">返回地圖</button>
    </div>
   </div>`;
@@ -2253,7 +2290,7 @@ function arcadeBuild(){
 }
 function arcadeRound(){
  if(!arc) arcadeBuild();
- const pool=levelWords(bonusLevel),w=pool[Math.floor(Math.random()*pool.length)];bonusTarget=w;
+ const w=nextBonusWord();bonusTarget=w;
  const star=Math.random()<.22;
  arc.lock=false;arc.round++;arc.field.innerHTML="";
  const canSpeak=!isQuiz()&&"speechSynthesis"in window;
@@ -2325,7 +2362,7 @@ function arcadeHit(o){
 
 function arcadeChooser(lv){
  arcadeStop();clearInterval(bonusTimer);bonusActive=false;
- $("otherView").innerHTML=`<h2>🎮 第 ${lv+1} 關加碼：選一個挑戰</h2><p class="muted">選定後就會用掉這次加碼。拼字地鼠以每個字母 3 秒、3 顆心計算，其他為 20 秒。</p>
+ $("otherView").innerHTML=`<h2>🎮 第 ${lv+1} 關加碼：選一個挑戰</h2><p class="muted">選定後就會用掉這次加碼。拼字地鼠以每個字母 3 秒、3 顆心計算，其他為 ${bonusSeconds()} 秒。</p>
   <div class="options">
    <button class="option" id="pickLevel">${BONUS_TITLES[lv%5]}<br><small>本關專屬玩法</small></button>
    <button class="option" id="pickFish">🎣 撈魚大作戰<br><small>聽發音，撈起游過的正確那條魚</small></button>
@@ -2345,17 +2382,18 @@ function bonusTickets(){
  }
  return progress.bonusTicket;
 }
+const bonusSeconds=()=>isQuiz()?40:20; // 加碼秒數：選擇題需要讀題，時間較長
 function startLevelBonus(lv,style){
  if(!bonusTickets()[lv+1]){toast("這一關的加碼已使用過，重新通關即可再玩一次");backHome();return}
  if(!style){arcadeChooser(lv);return}
  delete bonusTickets()[lv+1];save(); // 選定玩法就用掉
  arcadeStop();arcStyle=style;swToken++;swCombo=0;
  bonusActive=true;bonusLocked=false;
- bonusLevel=lv;bonusRemaining=20;bonusPoints=0;bonusHits=0;bonusMode="level";
+ bonusLevel=lv;bonusRemaining=bonusSeconds();bonusPoints=0;bonusHits=0;bonusMode="level";
  show("bonusView");
  $("bonusTitle").textContent=style==="fish"?"🎣 撈魚大作戰":BONUS_TITLES[lv%5];
- $("bonusMeta").textContent=`BONUS · 第 ${lv+1} 關加碼 · 20 SECONDS`;
- $("bonusLive").textContent=0;$("hits").textContent=0;$("timer").textContent=20;
+ $("bonusMeta").textContent=`BONUS · 第 ${lv+1} 關加碼 · ${bonusSeconds()} SECONDS`;
+ $("bonusLive").textContent=0;$("hits").textContent=0;$("timer").textContent=bonusRemaining;
  $("bonusHint").textContent=["🩴 看中文，用拖鞋拍對的蟑螂！⭐金蟑雙倍＋機會掉寵物","🐹 看中文，拍對的老鼠！","🔊 聽音後拍對的蟲子","📚 看句子，拍對的書蟲","🫧 戳正確英文泡泡，有機會掉配飾"][lv%5];
  $("bonusArea").className="gamearea";
  clearInterval(bonusTimer);
@@ -2368,7 +2406,7 @@ function startLevelBonus(lv,style){
 function pickBonusReplay(){
  let unlocked=Math.min(levelCount(),progress.unlocked-1);
  if(unlocked<1){toast("請先完成至少一關");return}
- let html=`<h2>選擇加碼關卡</h2><p class="muted">每關通關後可玩 1 次 20 秒加碼；用掉後，重新通關該關才能再玩。</p><div class="options">`;
+ let html=`<h2>選擇加碼關卡</h2><p class="muted">每關通關後可玩 1 次 ${bonusSeconds()} 秒加碼；用掉後，重新通關該關才能再玩。</p><div class="options">`;
  const T=bonusTickets();
  for(let i=0;i<unlocked;i++){
   html+=T[i+1]?`<button class="option" onclick="startLevelBonus(${i})">${BONUS_TITLES[i%5]}</button>`
@@ -2444,8 +2482,8 @@ function swRound(){
  $("bonusHint").textContent=SW_HINT[SW_MODES.indexOf(m)];
  if(m==="book")return swSpell();
  const token=++swToken,C=SW_SCENE[m],ar=swArena(m);
- const pool=levelWords(bonusLevel),tgt=pool[Math.floor(Math.random()*pool.length)],star=Math.random()<.22;
- const others=pickEnglishOther(tgt.en,m==="bubble"?5:3,tgt);
+ const tgt=nextBonusWord(),star=Math.random()<.22;
+ const others=pickEnglishOther(tgt.en,m==="bubble"&&!isQuiz()?5:3,tgt);
  const listening=m==="listen"&&!isQuiz()&&"speechSynthesis" in window;
  swPrompt(listening?"🔊 聽發音，找出正確的蚊子":tgt.zh,(star?"⭐ 本題雙倍分數":"點一下出手"),listening?()=>speak(tgt.en):null);
  speak(tgt.en);
