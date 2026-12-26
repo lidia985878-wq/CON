@@ -5,6 +5,9 @@
 - **新增科目**：準備一個 CSV（建議存成「CSV UTF-8」），再到 `subjects.json` 加一筆。兩筆之間要有逗號；`id` 用英文或數字，上線後不要再改。
 - **培養加成**：國文、數學、自然的加成，要新增科目且 `id` 為 `chinese`、`math`、`science` 時才會生效。
 - **待辦（正式開放前）**：移除 `index.html` 裡的開發測試帳號（搜尋 `DEV`）。
+- 想改秒數的話，在 index.html 搜尋下面這行，修改 40：
+
+const bonusSeconds=()=>isQuiz()?40:20;
 
 # 題庫維護說明（全部可在 GitHub 網頁完成）
 
