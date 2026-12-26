@@ -1229,6 +1229,8 @@ function parseCSV(text){
 /* ===== 科目架構：清單在 subjects.json，每科一個 CSV ===== */
 let loadError="",SUBJECTS=[{id:"english",name:"英文",icon:"🔤",type:"english"}],SUBJECT=SUBJECTS[0],switching=false;
 const isQuiz=()=>SUBJECT.type==="quiz";
+/* 選擇題：有填 level 的題庫只出該關題目；沒填則全部混用 */
+const levelWords=i=>{const p=isQuiz()?WORDS.filter(w=>w.lv===i+1):[];return p.length>=4?p:WORDS};
 const SUBJECT_KEYS=["cleared","unlocked","wrong","everWrong","bank","bonusCleared","bonusTicket"]; // 各科分開記錄
 const snap=()=>({words:[...WORDS],s4:SENTENCE_BANKS[0],s5:SENTENCE_BANKS[1],levels:[...LEVELS],bonus:[...BONUS_TITLES]});
 let BASE=null;
@@ -1251,8 +1253,8 @@ const SUBJECT_TYPES={
  }},
  quiz:{need:["question","answer"],row(get){
   const q=get("question"),ans=get("answer");
-  const opts=[get("wrong1"),get("wrong2"),get("wrong3")].filter(x=>x&&x!==ans);
-  return q&&ans?{key:q,word:{en:ans,zh:q,type:"",ex:get("hint")||q,opts},a:[q,q],b:[q,q]}:null;
+  const opts=[get("wrong1"),get("wrong2"),get("wrong3")].filter(x=>x&&x!==ans),lv=parseInt(get("level"),10)||0; // level 可省略
+  return q&&ans?{key:q,word:{en:ans,zh:q,type:"",ex:get("hint")||q,opts,lv},a:[q,q],b:[q,q]}:null;
  }}
 };
 
@@ -1507,13 +1509,13 @@ finishLevel=function(){if(SUBJECT.type!=="vocab")return coreFinishLevel();xmasMa
 let GROUPS=[],curGroup=null,NAV="hub";
 const DEFAULT_DUNGEON={english:{name:"孔廟冒險島",icon:"🏯",desc:"探索孔廟，完成英文挑戰"},social:{name:"中世紀城堡",icon:"🏰",desc:"十個地點的歷史冒險",map:"medieval"}};
 
-/* 把「科目＋副本」攤平成 SUBJECTS；第一個副本沿用科目 id，舊紀錄才接得上 */
+/* 把「科目＋副本」攤平成 SUBJECTS；第一個副本若沒填 id，沿用科目 id，舊紀錄才接得上 */
 function buildCourses(list){
  GROUPS=list.map(s=>{
   const raw=Array.isArray(s.dungeons)&&s.dungeons.length?s.dungeons:[{}];
   const courses=raw.map((d,i)=>{
    const def=i?{}:DEFAULT_DUNGEON[s.id]||{};
-   const x={...def,...d},id=i?`${s.id}.${/^[\w-]+$/.test(d.id||"")?d.id:"d"+(i+1)}`:s.id;
+   const x={...def,...d},ok=/^[\w-]+$/.test(d.id||""),id=ok?`${s.id}.${d.id}`:i?`${s.id}.d${i+1}`:s.id;
    return {id,group:s.id,type:x.type||s.type,name:x.name||s.name+"副本 "+(i+1),icon:x.icon||"🗺️",desc:x.desc||"",map:x.map,
     file:x.file||s.file||(s.id==="english"?window.QUESTIONS_URL:"")};
   }).filter(c=>SUBJECT_TYPES[c.type]);
@@ -1822,7 +1824,7 @@ function renderLevelScene(i){
   {cls:"scene-library",place:"藏書閣",icon:"📖",desc:"古籍正在翻頁，從句子線索找出正確答案。"},
   {cls:"scene-hall",place:"大成殿",icon:"🏯",desc:"抵達孔廟核心殿堂，完成最後的英文挑戰。"}
  ];
- const m=mapCfg(),x=m?{cls:"scene-hall",place:m.places[i][0],icon:"🏰",desc:"抵達新地點，完成挑戰繼續前進。"}:scenes[i],el=$("exploreScene");
+ const m=mapCfg(),x=m?{cls:"scene-hall",place:m.places[i][0],icon:SUBJECT.icon||"🏰",desc:"抵達新地點，完成挑戰繼續前進。"}:scenes[i],el=$("exploreScene");
  el.style.setProperty("--temple-bg",'url("'+document.querySelector(".temple-art").src+'")');
  el.className="explore-scene "+x.cls;
  $("sceneNo").textContent=String(i+1).padStart(2,"0");
@@ -1833,7 +1835,8 @@ function renderLevelScene(i){
 function buildQueue(levelIdx){
  sessionSeed=Date.now();
  // Always shuffle word order so replays differ
- let idxs=shuffle(WORDS.map((_,j)=>j).filter(j=>SUBJECT.type!=="vocab"||WORDS[j].lv===levelIdx+1));
+ const pool=new Set(levelWords(levelIdx));
+ let idxs=shuffle(WORDS.map((_,j)=>j).filter(j=>SUBJECT.type==="vocab"?WORDS[j].lv===levelIdx+1:pool.has(WORDS[j])));
  // Prefer words not recently used in this browser session
  try{
   recentWords=loadRecent();
@@ -2250,14 +2253,14 @@ function arcadeBuild(){
 }
 function arcadeRound(){
  if(!arc) arcadeBuild();
- const w=WORDS[Math.floor(Math.random()*WORDS.length)];bonusTarget=w;
+ const pool=levelWords(bonusLevel),w=pool[Math.floor(Math.random()*pool.length)];bonusTarget=w;
  const star=Math.random()<.22;
  arc.lock=false;arc.round++;arc.field.innerHTML="";
  const canSpeak=!isQuiz()&&"speechSynthesis"in window;
  arc.sign.innerHTML=`<button type="button" class="arc-replay">🔊 再聽一次</button><small>${canSpeak?"聽發音，撈起正確的魚"+(star?"　⭐金魚雙倍":""):(isQuiz()?"請撈正確答案：":"此瀏覽器無法發音，請撈：")+w.zh}</small>`;
  arc.sign.querySelector("button").onclick=()=>speak(w.en);
  if(canSpeak) speak(w.en);
- const list=shuffle([w,...shuffle(WORDS.filter(x=>x!==w&&x.en!==w.en)).slice(0,3)]);
+ const list=shuffle([w,...(isQuiz()?pickEnglishOther(w.en,3,w).map(en=>({en})):shuffle(WORDS.filter(x=>x!==w&&x.en!==w.en)).slice(0,3))]);
  const W=arc.stage.clientWidth,H=arc.stage.clientHeight;
  const floorTop=118;
  arc.box={W,H,top:floorTop};
@@ -2441,7 +2444,7 @@ function swRound(){
  $("bonusHint").textContent=SW_HINT[SW_MODES.indexOf(m)];
  if(m==="book")return swSpell();
  const token=++swToken,C=SW_SCENE[m],ar=swArena(m);
- const tgt=WORDS[Math.floor(Math.random()*WORDS.length)],star=Math.random()<.22;
+ const pool=levelWords(bonusLevel),tgt=pool[Math.floor(Math.random()*pool.length)],star=Math.random()<.22;
  const others=pickEnglishOther(tgt.en,m==="bubble"?5:3,tgt);
  const listening=m==="listen"&&!isQuiz()&&"speechSynthesis" in window;
  swPrompt(listening?"🔊 聽發音，找出正確的蚊子":tgt.zh,(star?"⭐ 本題雙倍分數":"點一下出手"),listening?()=>speak(tgt.en):null);
@@ -2612,7 +2615,7 @@ function zombieQuiz(){
   show("otherView");return;
  }
  const k=zq.queue.shift(), w=WORDS[k], need=(progress.wrong[k]&&progress.wrong[k].need)||1;
- const opts=shuffle([w.en,...pickEnglishOther(w.en,3)]);
+ const opts=shuffle([w.en,...pickEnglishOther(w.en,3,w)]);
  $("otherView").innerHTML=`<div class="zombie-card">
   <span class="z-need">還需答對 ${need} 次 · 之後還有 ${zq.queue.length} 字</span>
   <h2>🧟 ${w.zh}</h2>
@@ -3006,7 +3009,7 @@ function openPetStudy() {
   if (!box.classList.contains("hidden")) return; // 題目未答完不能換題
   const k = prState.studyKey ?? Math.floor(Math.random() * WORDS.length);
   prState.studyKey = k;
-  const w = WORDS[k], opts = shuffle([w.en, ...pickEnglishOther(w.en, 3)]);
+  const w = WORDS[k], opts = shuffle([w.en, ...pickEnglishOther(w.en, 3, w)]);
   box.innerHTML = `<b>📖 ${w.zh}</b><div class="pr-opts">${opts.map(() => '<button type="button" class="secondary"></button>').join("")}</div>`;
   box.querySelectorAll("button").forEach((b, i) => { b.textContent = opts[i]; b.onclick = () => answerPetStudy(k, opts[i]); });
   box.classList.remove("hidden");
@@ -3247,7 +3250,7 @@ function renderBattle() {
 function askMove(act) {
   const wrong = Object.keys(progress.wrong || {}).filter(k => WORDS[k]);
   const k = wrong.length && Math.random() < 0.5 ? +wrong[Math.floor(Math.random() * wrong.length)] : Math.floor(Math.random() * WORDS.length);
-  const w = WORDS[k], opts = shuffle([w.en, ...pickEnglishOther(w.en, 3)]);
+  const w = WORDS[k], opts = shuffle([w.en, ...pickEnglishOther(w.en, 3, w)]);
   const box = $("monMoves");
   box.innerHTML = opts.map(() => '<button type="button" class="gold"></button>').join("");
   $("otherView").querySelector(".mon-log").textContent = isQuiz() ? w.zh : `「${w.zh}」的英文是？`;
