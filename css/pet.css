@@ -377,3 +377,28 @@ button.nav-card:disabled{opacity:.5}
 .temple-stage:not(.custom-map) .point-caption{transform:translate(-50%,0);font-size:8.5px;padding:1px 4px}
 .temple-stage:not(.custom-map) .map-point .point-stars{display:none}
 }
+/* ===== 對戰畫面美化 ===== */
+.mon-row{gap:28px;padding:16px 10px;border-radius:22px;border:3px solid #35506f;
+  background:radial-gradient(circle at 82% 12%,#fff6c7 0 18px,#fff6c700 44px),linear-gradient(#8fc9ef 0%,#d9f0f7 46%,#9fcf7a 46%,#5f9c58 100%);
+  box-shadow:inset 0 0 30px #1d355733,0 8px 20px #1d355733}
+.mon-row::after{content:"VS";position:absolute;left:50%;top:70px;translate:-50% 0;z-index:3;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  font:900 italic 18px/1 system-ui;color:#fff;background:linear-gradient(135deg,#ff8a3d,#d72f4a);border:3px solid #fff;box-shadow:0 4px 10px #0005}
+.mon-row .mon{background:#fffdf8e6;border:3px solid #4f8fd0;border-radius:18px;box-shadow:0 6px 0 #1d355733;min-width:0}
+.mon-row .mon[data-side="foe"]{border-color:#d4576b}
+.mon-row .face{zoom:1.3;min-height:76px;display:flex;justify-content:center;align-items:flex-end;background:radial-gradient(ellipse 45% 12px at 50% 92%,#1d35574d 70%,#0000 72%)}
+.mon-row .face>*{animation:mon-bob 2.2s ease-in-out infinite}
+.mon-row .mon[data-side="foe"] .face>*{animation-delay:-1.1s}
+@keyframes mon-bob{50%{translate:0 -4px}}
+.mon-row .pr-bar-track{height:14px;border-radius:99px;border:2px solid #26344a;background:#3a455a;overflow:hidden;margin:6px 0 2px}
+.mon-row .pr-bar-fill{height:100%;background:linear-gradient(#8ff0a4,#2fa55a)}
+.mon-row .pr-bar-fill[data-hp="mid"]{background:linear-gradient(#ffe58a,#e3a21a)}
+.mon-row .pr-bar-fill[data-hp="low"]{background:linear-gradient(#ff9b8f,#d4362f)}
+.mon-row+p{margin:12px auto;padding:8px 14px;border-radius:99px;background:#26344a;color:#fff;width:fit-content;max-width:100%}
+#otherView .mon-log{padding:12px;border-radius:14px;background:#fff8e6;color:#26344a;border:2px solid #d4b886;box-shadow:inset 0 0 0 3px #fff}
+#monMoves{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+#monMoves button{min-height:56px;border-radius:14px;border:2px solid #35506f;background:linear-gradient(#fff,#e4eefb);color:#1d3557;font-weight:800;box-shadow:0 4px 0 #35506f}
+#monMoves button:active:not(:disabled){translate:0 3px;box-shadow:0 1px 0 #35506f}
+#monMoves button[data-act="skill"],#monMoves button[data-act="ultra"]{background:linear-gradient(#fff3c4,#ffc857)}
+#monMoves button:disabled{opacity:.45;filter:grayscale(1)}
+@media(max-width:420px){.mon-row{gap:16px;padding:12px 6px}.mon-row .mon{padding:8px 4px}.mon-row::after{width:32px;height:32px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.mon-row .face>*{animation:none}}

@@ -60,9 +60,10 @@ const reducedMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: redu
 const fxWait = ms => new Promise(r => setTimeout(r, ms));
 const FX_ICON = { hit: "💥", pierce: "🔨", fire: "🔥", water: "💧", grass: "🍃" };
 
+const hpTone = (hp, max) => hp / max > .5 ? "high" : hp / max > .2 ? "mid" : "low";
 function monCardHTML(side, p, lv, type, hp, max, extra) {
   return `<div class="mon" data-side="${side}"><div class="face">${monFace(p, monStage(lv), side === "me" ? wearOf(p.id) : {})}</div><b>${p.name}</b><div>Lv.${lv}｜${monStageName(lv)}｜${MON_TYPES[type]}</div>
-    <div class="pr-bar-track"><div class="pr-bar-fill" style="width:${Math.round(hp / max * 100)}%"></div></div><small>HP <span class="hpn">${hp}</span>/${max}${extra}</small></div>`;
+    <div class="pr-bar-track"><div class="pr-bar-fill" data-hp="${hpTone(hp, max)}" style="width:${Math.round(hp / max * 100)}%"></div></div><small>HP <span class="hpn">${hp}</span>/${max}${extra}</small></div>`;
 }
 const myCardHTML = (m, hp) => monCardHTML("me", monInfo(m.id), m.st.lv, monType(m.id), hp, m.max,
   (m.st.path ? "｜" + MON_PATHS[m.st.path][0] : "") + statLine(k => petStat(m.id, k)));
@@ -90,6 +91,7 @@ async function playBattleFx(b, events, stage) {
     const max = side === "foe" ? b.foeMax : b.team[side === "me" ? meIdx : 0].max;
     card(side).querySelector(".pr-bar-fill").style.width = Math.round(hp / max * 100) + "%";
     card(side).querySelector(".hpn").textContent = hp;
+    card(side).querySelector(".pr-bar-fill").dataset.hp = hpTone(hp, max);
   };
   const hurt = (side, ev) => {
     petSfx(ev.crit ? "crit" : "impact");
