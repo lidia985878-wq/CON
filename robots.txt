@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://lidia985878-wq.github.io/CON/sitemap.xml
