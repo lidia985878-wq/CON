@@ -22,6 +22,7 @@ function goHub(){
  arcadeStop();bonusActive=false;clearInterval(bonusTimer);
  $("welcomeHub").textContent=player.n;
  fillCards($("subjectCards"),GROUPS.map(g=>({icon:g.icon,title:g.name,sub:`${g.courses.length} 個副本`,go:()=>goDungeons(g.id)})));
+ renderAssessCard();
  show("hubView");
 }
 function goDungeons(groupId){

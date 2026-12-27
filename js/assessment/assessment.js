@@ -32,7 +32,7 @@ function quizDialog(title,qs,done){
   const show=()=>{d.innerHTML="";el("h2",`${title} ${i+1}/${qs.length}`);el("p",qs[i].q);
     qs[i].opts.forEach(o=>{const btn=el("button",o.t);btn.className="secondary";btn.style.cssText="display:block;width:100%;margin:6px 0";btn.onclick=()=>{picks.push(o.v);++i<qs.length?show():finish()}});
     el("button","先不測了").onclick=()=>d.remove()};
-  const finish=()=>{const msg=done(picks);save();d.innerHTML="";el("h2","測驗完成");el("p",msg);el("button","回到遊戲").onclick=()=>d.remove()};
+  const finish=()=>{const msg=done(picks);save();renderAssessCard();d.innerHTML="";el("h2","測驗完成");el("p",msg);el("button","回到遊戲").onclick=()=>d.remove()};
   show();d.showModal();
 }
 const tested=key=>!isDev()&&progress[key]?.week===weekKey();
@@ -66,3 +66,23 @@ function openMbti(){
 const traitText=()=>TRAITS.flat().filter(([c])=>traitLv(c)).map(([c,n,fx])=>`${n} ${traitLv(c)}（${fx}）`).join("、");
 /* 寵物房間的能力圖下方顯示特質 */
 addEventListener("DOMContentLoaded",()=>{const base=petRadar;petRadar=id=>base(id)+`<small style="display:block">特質：${traitText()||"尚未測驗"}</small>`});
+
+/* 玩家主頁：顯示學力、特質測驗結果 */
+const APT_NAMES={english:"英文",social:"社會",chinese:"國文",math:"數學",science:"自然"};
+function renderAssessCard(){
+  const hub=document.getElementById("subjectCards")?.closest(".panel");
+  if(!hub||!progress)return;
+  let box=document.getElementById("assessCard");
+  if(!box){box=document.createElement("div");box.id="assessCard";box.className="panel";hub.before(box)}
+  const a=progress.aptitude,t=progress.trait;
+  const when=r=>r.week===weekKey()?"本週已測":`${r.week} 那週的結果，本週可重測`;
+  const btn=(fn,text)=>`<button class="secondary" onclick="${fn}()">${text}</button>`;
+  const apt=a?.rate?APT_SUBJECTS.map(k=>{const r=a.rate[k]??0,plus=r>=.8?2:r>=.5?1:0;
+      return `<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span>${APT_NAMES[k]}</span><progress max="1" value="${r}" style="flex:1;min-width:0"></progress><span>${Math.round(r*100)}%${plus?`（成長 +${plus}）`:""}</span></div>`}).join("")+`<small>${when(a)}</small>`
+    :"<p>尚未測驗。完成後，表現好的科目會讓寵物升級時成長更多。</p>";
+  const trait=t?.type?`<p style="font-size:1.8em;font-weight:800;margin:4px 0">${t.type}</p>`+TRAITS.flat().filter(([c])=>traitLv(c)).map(([c,n,fx])=>`<div><b>${n} Lv.${traitLv(c)}</b>：${fx}</div>`).join("")+`<small>${when(t)}</small>`
+    :"<p>尚未測驗。完成後會獲得寵物對戰加成。</p>";
+  box.innerHTML=`<h2>我的測驗結果</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px">
+    <section><h3>📝 學力</h3>${apt}<div>${btn("openAptitude","學力測驗")}</div></section>
+    <section><h3>🧭 特質</h3>${trait}<div>${btn("openMbti","特質測驗")}</div></section></div>`;
+}
