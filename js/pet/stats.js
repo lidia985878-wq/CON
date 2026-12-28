@@ -15,8 +15,8 @@ function petStat(id,k){
   return Math.max(0,Math.min(STAT_MAX,v));
 }
 /* 記錄出戰寵物陪你答對的科目，影響下次升級的成長方向 */
-function petTrain(){
-  const st=progress?.petRoom?.stats?.[progress.activePet];
+function petTrain(id=progress?.activePet){
+  const st=progress?.petRoom?.stats?.[id];
   if(!st)return;
   st.train=st.train||{};
   st.train[SUBJECT.id]=(st.train[SUBJECT.id]||0)+1;

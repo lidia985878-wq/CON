@@ -39,7 +39,7 @@ function decorateBattle() {
     <span>🔥 連答 ${b.streak || 0}${streakMult(b) > 1 ? `（傷害 +${Math.round((streakMult(b) - 1) * 100)}%）` : ""}</span>
     <span class="${mult > 1 ? "bx-good" : mult < 1 ? "bx-bad" : ""}">${mult > 1 ? "▲ 你剋制對手" : mult < 1 ? "▼ 你被剋制" : "＝ 屬性持平"}</span>
     ${b.over ? "" : `<b>${tip}</b>`}</div>`);
-  const est = pow => Math.round((pow + me.st.lv * 2) * streakMult(b) * (1 + petStat(me.id, "english") / 100) * (me.st.path === "power" ? 1 + 0.15 * pathPower(me.st) : 1));
+  const est = pow => Math.round((pow + me.st.lv * 2) * streakMult(b) * (1 + petStat(me.id, "english") / 100) * (me.st.path === "power" ? 1 + 0.15 * pathPower(me.st) : 1) * (1 + gearOf(me.id).atk / 100));
   let n = 0;
   box.querySelectorAll("[data-act]").forEach(el => {
     const a = el.dataset.act, m = MOVE[a];

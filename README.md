@@ -8,6 +8,11 @@
 
 # 專案維護說明
 
+## 寵物對戰
+- **隊伍編輯**：`js/pet/team.js`。野生對手等級＝出戰隊員平均等級 -2～+1（範圍在 `js/pet/battle-config.js` 的 `WILD_LV_RANGE`）。
+- **飾品／家具／主題效果**：數值集中在 `js/pet/gear.js`。新增飾品或家具時，在這裡加一筆才有效果。
+- **圖鑑**：`js/pet/dex.js`、`css/team-dex.css`。
+
 ## 一般事項
 - **新增寵物**：把新圖片上傳到 `assets/pets` 資料夾即可。
 - **新增科目**：準備一個 CSV（建議存成「CSV UTF-8」），再到 `subjects/subjects.json` 加一筆。兩筆之間要有逗號；`id` 用英文或數字，上線後不要再改。

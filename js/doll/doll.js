@@ -161,7 +161,7 @@ function renderDoll(){
   body=`<div class="doll-stage pet">${petIconHTML(p)}<b>${p.name}　${monStageName(statOf(p.id).lv)}</b></div>
    <div class="doll-slot"><b>寵物</b><div class="doll-items">${progress.pets.map(id=>`<button type="button" class="pr-pet-chip ${id===p.id?"active":""}" data-pet="${id}">${monInfo(id).name}</button>`).join("")}</div></div>`
    +WEAR_SLOTS.map(([,label,ids])=>`<div class="doll-slot"><b>${label}</b><div class="doll-items">${ids.map(id=>{const a=ACC_CATALOG.find(x=>x.id===id),have=owned.includes(id),on=isWearing(id);
-    return `<button type="button" class="pr-pet-chip ${on?"active":""}" aria-pressed="${on}" data-acc="${id}" ${have?"":"disabled"}>${a.emoji} ${a.name}${have?"":" 🔒"}</button>`}).join("")}</div></div>`).join("")
+    return `<button type="button" class="pr-pet-chip ${on?"active":""}" aria-pressed="${on}" data-acc="${id}" ${have?"":"disabled"}>${a.emoji} ${a.name}${have?"":" 🔒"} <small class="fx-tag">${fxText(ACC_FX[id])}</small></button>`}).join("")}</div></div>`).join("")
    +'<p class="muted">🔒 的配飾可在闖關和加碼遊戲掉落取得。</p>';
  }
  view.innerHTML=`<h2>👕 紙娃娃換裝</h2><p class="muted">可用星星：<b>${starText()}</b> ★</p>

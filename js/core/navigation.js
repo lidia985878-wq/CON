@@ -154,7 +154,7 @@ function renderPetPanelHTML(){
   let active=isWearing(a.id);
   let cls="pet-slot "+(owned?"owned":"locked")+(active?" active":"");
   let click=owned?`onclick="selectAcc('${a.id}')"`:"";
-  return `<div class="${cls}" ${click}><div class="emoji">${owned?a.emoji:"❓"}</div><div class="lab">${owned?a.name:"???"}</div></div>`;
+  return `<div class="${cls}" ${click}><div class="emoji">${owned?a.emoji:"❓"}</div><div class="lab">${owned?a.name:"???"}</div>${owned?`<div class="fx-tag">${fxText(ACC_FX[a.id])}</div>`:""}</div>`;
  }).join("");
  return `<div class="pet-panel"><h3>🐾 我的寵物（加碼遊戲掉落）</h3>
   <p class="muted">點選已擁有的寵物／配飾，會顯示在暱稱旁邊。稀有寵物可由加碼關卡的蛋孵化，野外也有低機率遇見。</p>
@@ -163,7 +163,7 @@ function renderPetPanelHTML(){
    ${eggHTML()}
   <p style="font-weight:800;margin:12px 0 4px">配飾 ${accs.length}/${ACC_CATALOG.length}</p>
   <div class="pet-grid">${accSlots}</div>
-  <div class="actions" style="margin-top:10px"><button class="gold" onclick="openPetRoom()">🏠 進入 8-bit 寵物房間</button><button class="secondary" onclick="openDoll()">👕 紙娃娃換裝</button><button class="secondary" onclick="clearPet()">收起寵物</button></div>
+  <div class="actions" style="margin-top:10px"><button class="gold" onclick="openPetRoom()">🏠 進入 8-bit 寵物房間</button><button class="secondary" onclick="openTeam()">⚔️ 隊伍編輯</button><button class="secondary" onclick="openDoll()">👕 紙娃娃換裝</button><button class="secondary" onclick="clearPet()">收起寵物</button></div>
  </div>`;
 }
 function selectPet(id){if(!(progress.pets||[]).includes(id))return;progress.activePet=id;save();petSfx("select");toast("已選擇寵物！");renderStats()}

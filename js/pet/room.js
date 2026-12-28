@@ -164,6 +164,7 @@ function renderDecoGrid() {
       return `<button class="pr-deco-item ${active ? "placed" : ""}" onclick="selectOrBuyTheme('${t.id}')">
         <div class="d-top"><span>${t.name}</span><span>${active ? "✓使用中" : (owned ? "套用" : "")}</span></div>
         <div class="d-cost">${owned ? "已擁有" : `需要 ${t.cost} ★ ${avail < t.cost ? "(不足)" : ""}`}</div>
+        <div class="fx-tag">使用時：${fxText(THEME_FX[t.id])}</div>
       </button>`;
     }).join("");
   } else {
@@ -173,6 +174,7 @@ function renderDecoGrid() {
       return `<button class="pr-deco-item ${placed ? "placed" : ""}" onclick="toggleOrBuyFurn('${f.id}')">
         <div class="d-top"><span>${f.icon} ${f.name}</span><span>${placed ? "✓已擺放" : (owned ? "擺放" : "")}</span></div>
         <div class="d-cost">${owned ? (placed ? "點擊收起" : "點擊擺上") : `需要 ${f.cost} ★ ${avail < f.cost ? "(不足)" : ""}`}</div>
+        <div class="fx-tag">全隊：${fxText(FURN_FX[f.id])}</div>
       </button>`;
     }).join("");
   }
