@@ -32,7 +32,7 @@ function goDungeons(groupId){
  fillCards($("dungeonCards"),g.courses.map(c=>{
   const cur=(progress.subject||"english")===c.id,d=cur?progress:(progress.subjects||{})[c.id]||{};
   return {icon:c.icon,title:c.name,sub:`${c.desc?c.desc+"｜":""}已通過 ${Object.keys(d.cleared||{}).length} 關`,go:()=>enterDungeon(c.id)};
- }).concat({icon:"🔒",title:"更多副本",sub:"敬請期待",off:true}));
+ }).concat(g.id==="english"?[{icon:"🚀",title:"單字宇宙",sub:"各課單字闖關｜金幣可換通用星星",go:openVoc}]:[],{icon:"🔒",title:"更多副本",sub:"敬請期待",off:true}));
  show("dungeonView");
 }
 function fillCards(host,items){
@@ -61,6 +61,7 @@ function goUp(){
  $("clearOverlay")?.classList.add("hidden");
  const on=id=>!$(id).classList.contains("hidden");
  if(on("dungeonView"))goHub();
+ else if(on("vocView"))goDungeons("english");
  else if(on("homeView"))goDungeons();
  else if(on("otherView")&&$("otherView").querySelector('[onclick="openPetRoom()"]'))openPetRoom();
  else if(!on("hubView"))backHome();
@@ -92,7 +93,7 @@ function loginCore(){
 }
 function save(){if(!player)return;player.data=progress;let a=loadPlayers();let i=a.findIndex(x=>x.c===player.c&&x.s===player.s&&x.n===player.n);if(i<0)a.push(player);else a[i]=player;savePlayers(a);renderStats();syncScore()}
 function enterHome(){devSync();$("devPanel").classList.toggle("hidden",!isDev());renderStats();renderPetBadge();goHub()}
-function logout(){xmToken++;xmFrame=null;$("xmasHost").innerHTML="";try{sessionStorage.removeItem("cq_session")}catch(e){}$("pin").value="";$("devPanel").classList.add("hidden");player=null;progress=null;$("userBadge").textContent="尚未登入";show("loginView")}
+function logout(){closeVoc();xmToken++;xmFrame=null;$("xmasHost").innerHTML="";try{sessionStorage.removeItem("cq_session")}catch(e){}$("pin").value="";$("devPanel").classList.add("hidden");player=null;progress=null;$("userBadge").textContent="尚未登入";show("loginView")}
 function avatarAccessoryHTML(id){
  const drawings={
   cat_ears:`<span class="avatar-accessory cat" aria-hidden="true"><svg viewBox="0 0 100 50"><path d="M8 44 14 8Q15 3 20 8L43 38M57 38 80 8Q85 3 86 8L92 44" fill="#343344" stroke="#202333" stroke-width="5" stroke-linejoin="round"/><path d="m19 34 3-17 13 20m43-3-13-17-8 20" fill="#e9a2b2" stroke="#c9788a" stroke-width="2" stroke-linejoin="round"/></svg></span>`,

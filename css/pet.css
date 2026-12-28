@@ -337,7 +337,7 @@ button.brand{background:none;border:0;box-shadow:none;padding:0;text-align:left;
 button.nav-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 12px;background:#fffdf7;color:#1a2744;border:2px solid #d9b774}
 .nav-card span{font-size:42px}.nav-card b{font-size:18px}.nav-card small{font-weight:400}
 button.nav-card:disabled{opacity:.5}
-#xmasHost iframe{width:100%;height:calc(100vh - 150px);min-height:720px;border:0;border-radius:18px}
+#vocHost iframe,#xmasHost iframe{width:100%;height:calc(100vh - 150px);min-height:720px;border:0;border-radius:18px}
 .xm-tree-spot{position:absolute;transform:translate(-50%,-50%)!important;z-index:4;font-size:clamp(11px,1.5vw,15px);padding:5px 10px;white-space:nowrap;pointer-events:auto}
 .xm-match{display:grid;grid-template-columns:1fr 1fr;gap:10px}.xm-match button{width:100%;margin:4px 0}
 .xm-sel{outline:4px solid #e8b64d}.xm-ok{background:#d8f0df!important}
@@ -345,7 +345,7 @@ button.nav-card:disabled{opacity:.5}
 .xm-gift{position:absolute;top:0;transform:translateX(-50%);animation:xmfall 6s linear forwards;white-space:nowrap}
 @keyframes xmfall{from{top:-10px}to{top:300px}}
 .xm-spell{display:flex;gap:8px;justify-content:center}.xm-spell input{max-width:260px;font-size:20px}
-.xm-drop div{display:inline-block;width:90px;vertical-align:top}.xm-drop svg{width:70px;height:70px}.xm-drop small{display:block}
+.xm-drop div{display:inline-block;width:90px;vertical-align:top}.xm-drop svg,.xm-drop img{width:70px;height:70px}.xm-drop small{display:block}
 
 /* 歡迎卡：寵物不再衝出框外 */
 .map-welcome{white-space:normal;flex-wrap:wrap;justify-content:center}

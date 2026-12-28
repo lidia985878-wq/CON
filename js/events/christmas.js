@@ -1,13 +1,34 @@
 /* ===== 聖誕副本：配對、接禮物、飾品掉落、聖誕樹 ===== */
+/* 舊版聖誕樹掛飾代號 → 新版代號 */
+const XM_OLD_IDS={"bauble-red-gold":"bauble_red","boba-tea":"bauble_gold","velvet-bow":"bow","candy-cane":"candy","cool-snowman":"snowman","gingerbread-classic":"gingerbread","warm-candle":"bell","gold-snowflake":"snowflake","star-topper":"star_light","mini-gift":"gift","sweater-dino":"stocking","pinecone-berry":"wreath","overtime-ginger":"office_ginger","shiba-cookie":"shiba","grumpy-cat":"cat","eyeroll-reindeer":"reindeer","flying-pig":"pig","glow-ghost":"ghost"};
+for(let i=0;i<9;i++)XM_OLD_IDS["kid-"+i]="sticker_0"+(i+1);
 function xmasState(){
  if(!progress.xmas){
-  progress.xmas={inv:{},tree:[],done:{}};
+  progress.xmas={inv:{},done:{}};
   try{ // 同一網站上的舊版聖誕村莊紀錄（班級＋座號）
    const old=JSON.parse(localStorage.getItem("xv3_"+player.c+"_"+String(player.s).padStart(2,"0"))||"null");
-   if(old)Object.assign(progress.xmas,{inv:old.inv||{},tree:old.tree||[]});
+   if(old)progress.xmas.inv=old.inv||{};
   }catch(e){}
  }
- return progress.xmas;
+ const X=progress.xmas;
+ if(!X.shine){ // 第一次使用新版：換算舊掛飾，並送起始掛飾
+  const inv={bauble_red:3,bow:2,bell:2,wreath:1};
+  Object.entries(X.inv||{}).forEach(([k,n])=>{const id=XM_OLD_IDS[k]||k;inv[id]=(inv[id]||0)+n});
+  X.inv=inv;X.shine={};delete X.tree;
+ }
+ return X;
+}
+function xmasBridge(){
+ const owner=progress;
+ return {
+  dev:isDev(),
+  load(){const X=xmasState();return JSON.parse(JSON.stringify({shine:X.shine,inv:X.inv}))},
+  save(json){
+   if(progress!==owner)return;
+   const {ornamentCounts,...rest}=JSON.parse(json),X=xmasState();
+   X.shine=rest;X.inv=ornamentCounts;save();
+  }
+ };
 }
 let xmFrame=null,xmReady=null,xmToken=0;
 function xmasFrame(){
@@ -22,8 +43,7 @@ async function openXmasTree(){
  show("xmasTreeView");
  const w=await xmasFrame();
  if(!w){toast("聖誕樹載入失敗：請確認 xmas-tree.html 已上傳");xmFrame=null;return}
- if(isDev()){const inv=xmasState().inv;w.TREE.forEach(o=>inv[o.id]=Math.max(inv[o.id]||0,3));save()}
- w.dispatchEvent(new w.Event("resize"));w.refreshTree();
+ w.dispatchEvent(new w.Event("resize"));
 }
 function xmAlive(t){return t===xmToken&&!!progress&&!$("playView").classList.contains("hidden")}
 function xmWords(lv){return shuffle(WORDS.filter(w=>w.lv===lv+1))}
@@ -92,7 +112,7 @@ async function xmasClear(lv,hit){
  const count=1+(Math.random()<Math.min(times*.3,.9)?1:0),rare=Math.min(.15+times*.05,.35);
  const got=Array.from({length:count},()=>{
   const r=Math.random()<rare,pool=w.TREE.filter(o=>(o.category==="rare")===r),o=pool[Math.floor(Math.random()*pool.length)];
-  X.inv[o.id]=(X.inv[o.id]||0)+1;return o;
+  w.addDrop(o.id);return o;
  });
  save();
  const card=$("clearOverlay").querySelector(".clear-card");if(!card)return;

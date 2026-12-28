@@ -68,7 +68,7 @@ function ensurePetRoomData() {
 
 function starBalance() {
   if (isDev()) return 9999; // 測試帳號：星星無限
-  return Math.max(0, (progress.stars || 0) - (progress.petRoom?.spentStars || 0));
+  return Math.max(0, (progress.stars || 0) + (progress.vocStars || 0) - (progress.petRoom?.spentStars || 0));
 }
 function starText() { return isDev() ? "∞" : starBalance(); }
 
@@ -110,7 +110,7 @@ function renderPetRoomUI() {
   const st = pr.stats[activeId];
 
   $("prStars").textContent = starText();
-  $("prCoins").textContent = progress.stars || 0;
+  $("prCoins").textContent = (progress.stars || 0) + (progress.vocStars || 0);
   $("prActiveName").textContent = pInfo.name;
   $("prLevelBadge").textContent = "Lv." + st.lv;
   $("prPetCount").textContent = `${progress.pets.length}/${PET_CATALOG.length}`;

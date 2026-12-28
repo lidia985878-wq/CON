@@ -13,6 +13,8 @@
 - **飾品／家具／主題效果**：數值集中在 `js/pet/gear.js`。新增飾品或家具時，在這裡加一筆才有效果。
 - **技能樹**：`js/pet/skills.js`（招式欄上限、遺忘花費、技能點）。
 - **原創角色與進化外觀**：`js/pet/art.js`。
+- **單字宇宙（VOC）**：`pages/voc.html`、`js/events/voc.js`。換算比例在 `config/settings.js` 的 `VOC_COINS_PER_STAR`。
+- **聖誕村**：`pages/xmas-tree.html`，圖片在 `assets/xmas/`。
 - **測試帳號**（`js/core/player.js` 的 `DEV`）：全部寵物、裝備、技能與地圖開放；正式開放前請移除。
 - **好感度與劇情**：`js/pet/bond.js`（提示機率、每日次數；在 `STORIES` 新增劇情）。
 - **答題秒數**：`js/core/timer.js` 的 `ANSWER_TIME`。
