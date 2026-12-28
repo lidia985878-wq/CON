@@ -62,7 +62,7 @@ function goUp(){
  const on=id=>!$(id).classList.contains("hidden");
  if(on("dungeonView"))goHub();
  else if(on("vocView"))goDungeons("english");
- else if(on("homeView"))goDungeons();
+ else if(on("homeView")||on("xmasTreeView"))goDungeons();
  else if(on("otherView")&&$("otherView").querySelector('[onclick="openPetRoom()"]'))openPetRoom();
  else if(!on("hubView"))backHome();
 }

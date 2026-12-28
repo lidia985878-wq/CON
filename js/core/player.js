@@ -2,7 +2,7 @@ const store=(()=>{const mem={};let persist=true;const mk=k=>{try{const t=window[
 function loadPlayers(){try{const a=JSON.parse(store.l.getItem("cq_players")||"[]");return Array.isArray(a)?a.filter(x=>x&&typeof x==="object"):[]}catch(e){return[]}}
 function savePlayers(a){try{store.l.setItem("cq_players",JSON.stringify(a))}catch(e){}}
 function loadRecent(){try{const a=JSON.parse(store.s.getItem("cq_recent")||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
-function show(id){const lv={hubView:"hub",dungeonView:"dungeon",homeView:"map"}[id];if(lv)NAV=lv;
+function show(id){const lv={hubView:"hub",dungeonView:"dungeon",homeView:"map",xmasTreeView:"map"}[id];if(lv)NAV=lv;
  if(progress&&id!=="loginView"&&!history.state?.g)history.pushState({g:1},"");if(id!=="otherView")clearTimeout(typeof zTimer==="undefined"?0:zTimer);if(id!=="petRoomView"&&typeof prState!=="undefined"&&prState&&prState.raf){cancelAnimationFrame(prState.raf);prState.raf=null}if(id!=="vocView"&&typeof closeVoc==="function")closeVoc();if(id!=="xmasTreeView"&&$("xmasTreeView")&&!$("xmasTreeView").classList.contains("hidden")){xmFrame=null;$("xmasHost").innerHTML=""}["loginView","vocView","xmasTreeView","hubView","dungeonView","homeView","playView","bonusView","otherView","petRoomView"].forEach(x=>{const el=$(x);if(el)el.classList.toggle("hidden",x!==id)})}
 function toast(s){$("toast").textContent=s;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),2200)}
 function speak(s){if(isQuiz())return;if(!("speechSynthesis"in window)){toast("此瀏覽器不支援語音播放");return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(s);u.lang="en-US";u.rate=.88;speechSynthesis.speak(u)}

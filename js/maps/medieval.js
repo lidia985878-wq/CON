@@ -20,9 +20,6 @@ function applyMapTheme(){
 
 function renderMap(){
  applyMapTheme();
- xmasMapTree();
- queueMicrotask(()=>{const t=mapCfg()?.tree;if(!t||$("mapHotspots").querySelector(".xm-tree-spot"))return;
-  const b=document.createElement("button");b.type="button";b.className="xm-tree-spot";b.textContent="🎄 裝飾聖誕樹";b.style.left=t[0]+"%";b.style.top=t[1]+"%";b.onclick=openXmasTree;$("mapHotspots").append(b)});
  const host=$("mapHotspots");host.innerHTML="";
  const points=[
   {x:17,y:72,icon:"🚪",place:"山門入口",desc:"第一關｜英翻中"},
@@ -58,7 +55,7 @@ function selectMapPoint(i,p,open,done,rerender=true){
  btn.textContent=open?(done?"再次挑戰":"開啟挑戰"):("尚未解鎖 🔒");
  btn.onclick=()=>{if(open)startLevel(i);else toast(`請先完成第 ${no-1} 關！`)};
 }
-function backHomeToMap(){arcadeStop();bonusActive=false;clearInterval(bonusTimer);show("homeView");renderCrumb();renderStats();renderMap()}
+function backHomeToMap(){arcadeStop();bonusActive=false;clearInterval(bonusTimer);if(isVillage()){renderStats();openVillage();return}show("homeView");renderCrumb();renderStats();renderMap()}
 /* 「返回」回到進入前的那一層 */
 function backHome(){if(NAV==="hub")goHub();else if(NAV==="dungeon")goDungeons();else backHomeToMap()}
 function renderLevelScene(i){

@@ -338,25 +338,7 @@ button.nav-card{display:flex;flex-direction:column;align-items:center;gap:6px;pa
 .nav-card span{font-size:42px}.nav-card b{font-size:18px}.nav-card small{font-weight:400}
 button.nav-card:disabled{opacity:.5}
 #vocHost iframe,#xmasHost iframe{width:100%;height:calc(100vh - 150px);min-height:720px;border:0;border-radius:18px}
-/* 副本地圖上的聖誕樹（位置與工作室村莊圖一致）與點亮後的暮色 */
-#mapTree{position:absolute;left:37.2%;top:14.4%;width:20.4%;height:41.7%;z-index:2;pointer-events:none}
-@media(max-width:650px){.temple-stage .xm-tree-spot{font-size:9px;padding:2px 6px;min-height:0;min-width:0;line-height:1.4;box-shadow:none}}
-.temple-stage.custom-map.xm-map .point-no{display:block;font-size:clamp(11px,1.8vw,20px);text-shadow:0 1px 2px #fff}
-.temple-stage.custom-map.xm-map .map-point{background:#fff3c4e6}
-.temple-stage.custom-map.xm-map .map-point.done{background:#3e9b70}
-.temple-stage.custom-map.xm-map .map-point.done .point-no{text-shadow:none}
-.temple-stage.custom-map.xm-map .map-point.dim{background:#3c4652cc}
-.temple-stage.custom-map.xm-map .map-point .point-icon,.temple-stage.custom-map.xm-map .map-point.dim::after{font-size:clamp(8px,1vw,11px)}
-.temple-stage.custom-map.xm-map .map-point.lit .point-icon{display:none}
-.temple-stage.xm-lit .temple-art{filter:brightness(.72) saturate(1.1)}
-.xm-tree-spot{position:absolute;transform:translate(-50%,-50%)!important;z-index:4;font-size:clamp(11px,1.5vw,15px);padding:5px 10px;white-space:nowrap;pointer-events:auto}
-.xm-match{display:grid;grid-template-columns:1fr 1fr;gap:10px}.xm-match button{width:100%;margin:4px 0}
-.xm-sel{outline:4px solid #e8b64d}.xm-ok{background:#d8f0df!important}
-.xm-sky{position:relative;height:340px;overflow:hidden;background:linear-gradient(#10244a,#4a6fa0);border-radius:18px}
-.xm-gift{position:absolute;top:0;transform:translateX(-50%);animation:xmfall 6s linear forwards;white-space:nowrap}
-@keyframes xmfall{from{top:-10px}to{top:300px}}
 .xm-spell{display:flex;gap:8px;justify-content:center}.xm-spell input{max-width:260px;font-size:20px}
-.xm-drop div{display:inline-block;width:90px;vertical-align:top}.xm-drop svg,.xm-drop img{width:70px;height:70px}.xm-drop small{display:block}
 
 /* 歡迎卡：寵物不再衝出框外 */
 .map-welcome{white-space:normal;flex-wrap:wrap;justify-content:center}

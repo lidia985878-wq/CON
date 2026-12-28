@@ -1463,6 +1463,8 @@
       renderQuizStep();
     }
 
+    const jsq = s => s.replace(/'/g, "\\'");
+
     function renderQuizStep() {
       const body = document.getElementById('quiz-body');
       const feedback = document.getElementById('quiz-feedback');
@@ -1483,7 +1485,7 @@
                 const solved = matchSolved.includes(w.en);
                 const selected = matchSelectedEn === w.en;
                 return `
-                  <button onclick="pickMatchEn('${w.en}')" ${solved ? 'disabled' : ''}
+                  <button onclick="pickMatchEn('${jsq(w.en)}')" ${solved ? 'disabled' : ''}
                     class="btn-warm w-full rounded-xl py-3 px-2 font-black text-sm sm:text-base border-2 ${
                       solved ? 'bg-emerald-100 border-emerald-400 text-emerald-700 opacity-60'
                       : selected ? 'bg-amber-200 border-amber-500 text-slate-900'
@@ -1497,7 +1499,7 @@
               ${shuffledZh.map(w => {
                 const solved = matchSolved.includes(w.en);
                 return `
-                  <button onclick="pickMatchZh('${w.en}')" ${solved ? 'disabled' : ''}
+                  <button onclick="pickMatchZh('${jsq(w.en)}')" ${solved ? 'disabled' : ''}
                     class="btn-warm w-full rounded-xl py-3 px-2 font-black text-sm sm:text-base border-2 ${
                       solved ? 'bg-emerald-100 border-emerald-400 text-emerald-700 opacity-60'
                       : 'bg-white border-slate-200 text-slate-800 hover:border-sky-400'
@@ -1519,14 +1521,14 @@
         speakWord(word.en);
         body.innerHTML = `
           <div class="text-center mb-5">
-            <button onclick="speakWord('${word.en}')" class="btn-warm inline-flex items-center gap-2 bg-sky-100 text-sky-800 border-2 border-sky-300 rounded-2xl px-6 py-3 text-2xl font-black">
+            <button onclick="speakWord('${jsq(word.en)}')" class="btn-warm inline-flex items-center gap-2 bg-sky-100 text-sky-800 border-2 border-sky-300 rounded-2xl px-6 py-3 text-2xl font-black">
               🔊 ${word.en}
             </button>
             <p class="text-xs font-bold text-slate-500 mt-2">點擊單字可重複聆聽發音</p>
           </div>
           <div class="grid grid-cols-2 gap-3">
             ${options.map(opt => `
-              <button onclick="checkChoice('${opt.en}')" class="btn-warm rounded-2xl p-4 bg-white border-2 border-slate-200 hover:border-sky-400 font-black text-base text-slate-800">
+              <button onclick="checkChoice('${jsq(opt.en)}')" class="btn-warm rounded-2xl p-4 bg-white border-2 border-slate-200 hover:border-sky-400 font-black text-base text-slate-800">
                 ${opt.zh}
               </button>
             `).join('')}
@@ -1545,7 +1547,7 @@
           </div>
           <div class="grid grid-cols-2 gap-3">
             ${options.map(opt => `
-              <button onclick="speakWord('${opt.en}'); checkChoice('${opt.en}')" class="btn-warm rounded-2xl p-4 bg-white border-2 border-slate-200 hover:border-indigo-400 font-black text-base text-slate-800">
+              <button onclick="speakWord('${jsq(opt.en)}'); checkChoice('${jsq(opt.en)}')" class="btn-warm rounded-2xl p-4 bg-white border-2 border-slate-200 hover:border-indigo-400 font-black text-base text-slate-800">
                 ${opt.en}
               </button>
             `).join('')}
@@ -1560,7 +1562,7 @@
         body.innerHTML = `
           <div class="text-center mb-5">
             <div class="text-3xl font-black text-slate-800 mb-2">${word.zh}</div>
-            <button onclick="speakWord('${word.en}')" class="btn-warm rounded-xl px-4 py-1.5 bg-amber-100 text-amber-800 border border-amber-300 text-xs font-black">
+            <button onclick="speakWord('${jsq(word.en)}')" class="btn-warm rounded-xl px-4 py-1.5 bg-amber-100 text-amber-800 border border-amber-300 text-xs font-black">
               🔊 聽英文發音提示
             </button>
             <div class="text-xs font-bold text-slate-400 mt-2">字數提示：${word.en.length} 個字母（開頭 ${word.en[0].toUpperCase()}）</div>
@@ -1634,7 +1636,8 @@
       const val = (input.value || '').trim().toLowerCase();
       const current = activeLevel.words[quizIndex];
       const fb = document.getElementById('quiz-feedback');
-      if (val === current.en.toLowerCase()) {
+      const norm = x => x.toLowerCase().replace(/[^a-z]/g, '');
+      if (norm(val) && [current.en, ...(current.alt || [])].some(a => norm(a) === norm(val))) {
         playSound('correct');
         fb.textContent = '✅ 拼字完全正確！';
         fb.className = 'mt-4 text-center font-black text-sm text-emerald-600';
@@ -1675,7 +1678,7 @@
       }
 
       // 準備基礎掉落獎勵
-      const normalPool = ORNAMENTS.filter(o => !o.id.startsWith('sticker_'));
+      const normalPool = ORNAMENTS.filter(o => !XM_RARE.includes(o.id));
       const rewardOrn = normalPool[Math.floor(Math.random() * normalPool.length)];
       scoreGamePending = true;
       let newlyUnlockedTree = null;
@@ -2107,7 +2110,7 @@
       const spawn = () => {
         const roll = Math.random();
         const pick = roll < 0.15 ? 'star_light' : roll < 0.3 ? 'reindeer' : null;
-        const pool = ORNAMENTS.filter(o => !o.id.startsWith('sticker_') && o.id !== 'star_light' && o.id !== 'reindeer');
+        const pool = ORNAMENTS.filter(o => o.id !== 'star_light' && o.id !== 'reindeer');
         const orn = pick ? ORNAMENTS.find(o => o.id === pick) : pool[Math.floor(Math.random() * pool.length)];
         const pts = pick === 'star_light' ? 15 : pick === 'reindeer' ? -10 : 5;
         const el = document.createElement('img');
@@ -2130,7 +2133,7 @@
       };
       draw.onclick = () => {
         if (timer || state.bonusPoints < 100) return;
-        const rare = ORNAMENTS.filter(o => o.id.startsWith('sticker_'));
+        const rare = ORNAMENTS.filter(o => XM_RARE.includes(o.id));
         const fresh = rare.filter(o => !state.ornamentCounts[o.id]);
         const pool = fresh.length ? fresh : rare;
         const orn = pool[Math.floor(Math.random() * pool.length)];
@@ -2163,15 +2166,22 @@
     });
   </script>
 <script>
-/* ===== CONFUCIUS QUEST 串接：紀錄跟著玩家帳號；單獨開啟時維持原本行為 ===== */
+/* ===== CONFUCIUS QUEST 串接：聖誕村就是副本主線；單獨開啟時維持原本行為 ===== */
 (()=>{
   let host=null;
   try{ if(parent!==window && parent.xmasBridge) host=parent.xmasBridge(); }catch(e){}
   if(!host) return;
+  const known=id=>ORNAMENTS.some(o=>o.id===id);
   loadState=function(){
     const d=host.load();
-    state={...state,...d.shine,ornamentCounts:d.inv};
-    if(!state.unlockedTrees.includes('classic')) state.unlockedTrees.unshift('classic');
+    state={...state,...d.shine,ornamentCounts:Object.fromEntries(Object.entries(d.inv).filter(([id])=>known(id)))};
+    state.placedDecorations=state.placedDecorations.filter(x=>known(x.id));
+    if(!known(state.selectedOrnamentId)) state.selectedOrnamentId='bauble_red';
+    // 副本已過的關卡在村子裡也亮星星；已通關的小屋要重新完成 4 種模式才算再挑戰一次
+    state.completedLevels=[...new Set([...state.completedLevels,...d.cleared])];
+    state.completedLevels.forEach(id=>{if((state.levelModes[id]||[]).length>=ALL_MODES.length) state.levelModes[id]=[];});
+    ['classic','cream','gold','snow','macaron','red','aurora'].slice(0,state.completedLevels.length+1)
+      .forEach(id=>{if(!state.unlockedTrees.includes(id)) state.unlockedTrees.push(id);});
     if(host.dev){ // 測試員：樹種、掛飾、抽獎分數全開
       state.unlockedTrees=TREE_BASES.map(t=>t.id);
       ORNAMENTS.forEach(o=>state.ornamentCounts[o.id]=Math.max(state.ornamentCounts[o.id]||0,9));
@@ -2179,31 +2189,93 @@
     }
   };
   saveState=function(){ host.save(JSON.stringify(state)); };
-  window.TREE=ORNAMENTS.map(o=>({id:o.id,name:o.name,category:o.id.startsWith('sticker_')?'rare':'normal',
-    svg:`<img src="${o.img.src}" alt="" style="width:70px;height:70px">`}));
-  window.addDrop=id=>{state.ornamentCounts[id]=(state.ornamentCounts[id]||0)+1;saveState();updateTopStats();};
-  // 嵌在遊戲裡時，「聖誕村地圖」就是副本地圖，不再另開一張
-  const openScreen=switchScreen;
-  switchScreen=name=>name==='map'?host.toMap():openScreen(name);
-  const ownStats=updateTopStats;
-  updateTopStats=()=>{ownStats();document.getElementById('stat-stars').textContent=`⭐ ${host.cleared()}/12`;};
-  // 依副本過關數解鎖樹種：前 6 關固定順序，第 7 關起每關隨機一款稀有樹
-  window.unlockTrees=n=>{
-    const add=id=>{if(!state.unlockedTrees.includes(id))state.unlockedTrees.push(id);};
-    ['cream','gold','snow','macaron','red','aurora'].slice(0,n).forEach(add);
-    const rare=['rose','rainbow','crystal','sparkle','starry'];
-    const left=rare.filter(id=>!state.unlockedTrees.includes(id));
-    while(left.length && rare.length-left.length<n-6) add(left.splice(Math.floor(Math.random()*left.length),1)[0]);
-    saveState();updateTopStats();
+
+  // 出題用老師的題庫（subjects/english/christmas.csv）
+  let missed=new Set(), answered=new Set(), hint=null, result=null;
+  const start=startQuiz;
+  startQuiz=mode=>{
+    activeLevel.words=host.pick(activeLevel.id);
+    missed=new Set();answered=new Set();hint=null;
+    start(mode);
   };
-  // 過關後的「掛飾接接樂」：下次打開工作室時出現
-  window.earnScoreGame=()=>{state.scorePending=true;saveState();};
-  window.startEarnedGame=()=>{
-    if(!state.scorePending) return;
-    state.scorePending=false;saveState();
-    scoreGamePending=true;openScoreGame();
+  // 一題只記一次分：第一次答錯記入錯題，答對才結束這題
+  const mark=(word,ok)=>{
+    if(answered.has(word.idx)) return false;
+    if(ok){answered.add(word.idx);host.answer(word.idx,true,!missed.has(word.idx));}
+    else if(!missed.has(word.idx)){missed.add(word.idx);host.answer(word.idx,false,true);}
+    return true;
   };
-  window.addEventListener('DOMContentLoaded',()=>{updateTopStats();openScreen('studio');});
+  const choose=checkChoice;
+  checkChoice=en=>{const w=activeLevel.words[quizIndex];if(w&&mark(w,en===w.en)) choose(en);};
+  const spell=checkSpell;
+  checkSpell=e=>{
+    e.preventDefault();
+    const w=activeLevel.words[quizIndex], norm=x=>x.toLowerCase().replace(/[^a-z]/g,'');
+    const v=norm(document.getElementById('spell-input').value);
+    if(v&&w&&mark(w,[w.en,...(w.alt||[])].some(a=>norm(a)===v))) spell(e);
+  };
+  const match=pickMatchZh;
+  pickMatchZh=en=>{
+    const w=activeLevel.words.find(x=>x.en===matchSelectedEn);
+    if(w) mark(w,w.en===en);
+    match(en);
+  };
+
+  // 提示寵物：好感度達門檻時出現在答題頁，依機率給提示
+  const render=renderQuizStep;
+  renderQuizStep=()=>{
+    render();
+    const buddy=host.buddy(), body=document.getElementById('quiz-body');
+    document.getElementById('quiz-buddy')?.remove();
+    if(!buddy) return;
+    const key=activeMode+':'+(activeMode==='match'?matchSolved.length:quizIndex);
+    if(!hint||hint.key!==key){
+      hint={key,on:Math.random()<buddy.chance,word:activeMode==='match'?activeLevel.words.find(w=>!matchSolved.includes(w.en)):activeLevel.words[quizIndex]};
+    }
+    let text='我陪你一起答題！';
+    const w=hint.word;
+    if(hint.on&&w){
+      if(activeMode==='match') text=`提示：「${w.en}」是「${w.zh}」`;
+      else if(activeMode==='spell') text=`提示：開頭是「${w.en.slice(0,buddy.cut+1)}」`;
+      else{
+        const wrong=[...body.querySelectorAll('button')].filter(b=>{const f=b.getAttribute('onclick')||'';return f.includes('checkChoice')&&!f.includes(`checkChoice('${jsq(w.en)}')`);});
+        wrong.sort(()=>Math.random()-.5).slice(0,buddy.cut).forEach(b=>{b.disabled=true;b.style.opacity=.3;});
+        text=`我幫你刪掉 ${Math.min(buddy.cut,wrong.length)} 個錯誤答案`;
+      }
+    }
+    const box=document.createElement('div');box.id='quiz-buddy';
+    box.style.cssText='display:flex;align-items:center;gap:10px;margin-bottom:12px';
+    const face=document.createElement(buddy.img?'img':'span');
+    if(buddy.img){face.src=buddy.img;face.alt=buddy.name;face.style.cssText='width:56px;height:56px;object-fit:contain';}
+    else{face.textContent=buddy.emoji;face.style.fontSize='40px';}
+    const bubble=document.createElement('div');
+    bubble.style.cssText='background:#ffe8f0;color:#8a2450;font-weight:800;border-radius:14px;padding:8px 14px';
+    bubble.textContent=`💗 ${buddy.name}：${text}`;
+    box.append(face,bubble);body.before(box);
+  };
+
+  // 小屋 4 種模式全完成＝通過一個主線關卡
+  const finish=finishLevel;
+  finishLevel=()=>{
+    const id=activeLevel.id, done=new Set([...(state.levelModes[id]||[]),activeMode]);
+    state.tally=state.tally||{};
+    const t=state.tally[id]=state.tally[id]||{ok:0,total:0};
+    t.ok+=answered.size-[...missed].filter(i=>answered.has(i)).length;
+    t.total+=activeLevel.words.length;
+    const cleared=ALL_MODES.every(m=>done.has(m.id));
+    result=cleared?host.clear(id,t.ok,t.total):null;
+    if(cleared) delete state.tally[id];
+    finish();
+    if(cleared){state.levelModes[id]=[];saveState();}
+  };
+  const reward=showRewardDropModal;
+  showRewardDropModal=after=>{
+    reward(after);
+    if(result) document.getElementById('reward-subtitle').textContent+=`　${result}`;
+  };
+  const stats=updateTopStats;
+  updateTopStats=()=>{stats();document.getElementById('stat-stars').textContent=`⭐ ${state.completedLevels.length}/12`;};
+  window.villageReady=true;
 })();
 </script>
 </body>

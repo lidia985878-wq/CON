@@ -267,9 +267,9 @@ function clearAnimHTML(i){
 
 /* 目前副本的主線關卡是否全部通過 */
 const allCleared=()=>Array.from({length:levelCount()},(_,i)=>i+1).every(no=>progress.cleared[no]);
-function finishLevel(){
- let no=levelIndex+1;
- let stars=levelCorrect>=Math.ceil(levelTotal*10/12)?3:levelCorrect>=Math.ceil(levelTotal*7/12)?2:1;
+/* 寫入一個主線關卡的通關紀錄與獎勵 */
+function awardLevel(no,correct,total){
+ let stars=correct>=Math.ceil(total*10/12)?3:correct>=Math.ceil(total*7/12)?2:1;
  const replay=allCleared(),extra=replay?window.REPLAY_REWARD:{scoreRate:1,stars:0}; // 要在寫入本次紀錄前判斷
  let lucky=Math.random()<.25;
  let base=25*stars;
@@ -281,6 +281,11 @@ function finishLevel(){
  progress.unlocked=Math.max(progress.unlocked,no+1);
  if(!progress.bonusCleared)progress.bonusCleared={};
  save();
+ return {stars,reward,lucky,replay,extra};
+}
+function finishLevel(){
+ let no=levelIndex+1;
+ const {stars,reward,lucky,replay,extra}=awardLevel(no,levelCorrect,levelTotal);
 
  let enc=ENCOURAGE[levelIndex%5];
  let ov=$("clearOverlay");
@@ -312,7 +317,3 @@ function finishLevel(){
 }
 
 let arcStyle="level", arc=null, arcMuted=false, arcAC=null;
-
-/* 聖誕副本：單字科過關時改走配對關 */
-const coreFinishLevel=finishLevel;
-finishLevel=function(){if(SUBJECT.type!=="vocab")return coreFinishLevel();xmasMatch(levelIndex)};

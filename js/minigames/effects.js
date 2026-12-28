@@ -230,11 +230,12 @@ function startLevelBonus(lv,style){
  newBonusRound();
 }
 function pickBonusReplay(){
- let unlocked=Math.min(levelCount(),progress.unlocked-1);
- if(unlocked<1){toast("請先完成至少一關");return}
+ // 聖誕村的小屋不必照順序，只列出通過的關卡
+ const open=Array.from({length:levelCount()},(_,i)=>i).filter(i=>progress.cleared[i+1]||(!isVillage()&&i<progress.unlocked-1));
+ if(!open.length){toast("請先完成至少一關");return}
  let html=`<h2>選擇加碼關卡</h2><p class="muted">每關通關後可玩 1 次 ${bonusSeconds()} 秒加碼；用掉後，重新通關該關才能再玩。</p><div class="options">`;
  const T=bonusTickets();
- for(let i=0;i<unlocked;i++){
+ for(const i of open){
   html+=T[i+1]?`<button class="option" onclick="startLevelBonus(${i})">${BONUS_TITLES[i%5]}</button>`
    :`<button class="option" disabled style="opacity:.5">${BONUS_TITLES[i%5]}<br><small>✅ 加碼已使用（重新通關可再玩）</small></button>`;
  }

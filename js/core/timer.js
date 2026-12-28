@@ -52,9 +52,21 @@ function tryHint(petId, host, answer) {
   const note = document.createElement("p");
   note.className = "qt-hint";
   note.textContent = `💗 ${monInfo(petId).name} 給了提示：${msg}`;
-  answerClock.bar.after(note);
-  answerClock.note = note;
+  const buddy = $("quizBuddy");
+  if (buddy && host === $("quizContent")) buddy.lastChild.textContent = note.textContent;
+  else { answerClock.bar.after(note); answerClock.note = note; }
   petSfx("pat");
+}
+/* 好感度達提示門檻的出戰寵物，出現在主線答題頁 */
+function showBuddy(content) {
+  $("quizBuddy")?.remove();
+  const id = progress?.activePet;
+  if (!id || !hintChance(id)) return;
+  const box = document.createElement("div");
+  box.id = "quizBuddy";
+  box.innerHTML = `<span class="qb-face">${monFace(monInfo(id), petStageOf(id), wearOf(id))}</span><p class="qt-hint"></p>`;
+  box.lastChild.textContent = `💗 ${monInfo(id).name} 陪你一起答題！`;
+  content.before(box);
 }
 /* 主線題目：出題後開始計時 */
 const coreNextQuestion = nextQuestion;
@@ -62,10 +74,11 @@ nextQuestion = function () {
   stopAnswerTimer();
   const hasNext = queue.length > 0;
   coreNextQuestion();
-  if (!hasNext) return;
+  if (!hasNext) { $("quizBuddy")?.remove(); return; }
   const content = $("quizContent"), w = current.w;
   const spelling = !content.querySelector('button[data-ok]');
   const listen = !!content.textContent.match(/聽|🔊/);
+  showBuddy(content);
   startAnswerTimer(content, answerSeconds(content.textContent, { listen, letters: spelling ? w.en.length : 0 }), () => {
     answer(false, "");
     $("feedback").insertAdjacentHTML("afterbegin", "<b>⏰ 時間到！</b><br>");

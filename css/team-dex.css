@@ -86,3 +86,4 @@
 .vn-choices{display:grid;gap:8px;margin-top:12px}.vn-choices button{text-align:left}
 .vn-delta{text-align:center;font-size:22px;font-weight:900;margin:0}.vn-delta.up{color:#c5315f}.vn-delta.down{color:#5b6475}
 .vn-unlock,.vn-meter{text-align:center;font-weight:800}
+#quizBuddy{display:flex;align-items:center;gap:10px}#quizBuddy .qb-face{width:64px;flex:none;display:flex;justify-content:center;font-size:40px}#quizBuddy .qt-hint{flex:1;text-align:left}

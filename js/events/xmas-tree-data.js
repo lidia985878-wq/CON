@@ -1,4 +1,4 @@
-/* 聖誕樹的圖片清單與地圖上的畫法。裝飾工作室（pages/xmas-tree.html）和副本地圖共用，改一處兩邊同步。 */
+/* 聖誕村（pages/xmas-tree.html）的聖誕樹圖片清單與村莊地圖上的畫法 */
 /* 路徑從網站根目錄起算 */
 const XM_TREE_SRC={"gold": "assets/xmas/245055ebf2.webp", "macaron": "assets/xmas/5485951999.webp", "aurora": "assets/xmas/b0c384ad76.webp", "cream": "assets/xmas/82d4d9fe86.webp", "snow": "assets/xmas/5249552862.webp", "red": "assets/xmas/1c5c4f7de0.webp", "rose": "assets/xmas/3e60174fd4.webp", "rainbow": "assets/xmas/2625e8e506.webp", "crystal": "assets/xmas/c8f87ece0f.webp", "sparkle": "assets/xmas/1b8dfd6c3b.webp", "starry": "assets/xmas/07774df8eb.webp"};
 const XM_TREE_CUT='assets/xmas/6474ab47f0.webp'; // 沒有專屬圖片的基底（經典松綠）
@@ -21,25 +21,9 @@ const XM_ORNAMENTS=[
  ['reindeer','翻白眼馴鹿','assets/xmas/1e05d52912.webp'],
  ['pig','飛天小豬','assets/xmas/c2a5a5b0e5.webp'],
  ['ghost','發光小幽靈','assets/xmas/3a945a0c31.webp'],
- ['sticker_01','701 劉昀承','assets/xmas/a21b2dc962.webp'],
- ['sticker_02','701 張永承','assets/xmas/55ee531c31.webp'],
- ['sticker_03','701 李琪翔','assets/xmas/39b027e998.webp'],
- ['sticker_04','701 楊承勳','assets/xmas/2ea22ea7c8.webp'],
- ['sticker_05','701 莊文浩','assets/xmas/30d60202b5.webp'],
- ['sticker_06','701 陳睿泓','assets/xmas/cb198a8734.webp'],
- ['sticker_07','701 黃廷瑋','assets/xmas/9203b545f5.webp'],
- ['sticker_08','702 林宥呈','assets/xmas/a319528b87.webp'],
- ['sticker_09','702 洪棦蒝','assets/xmas/99ea514f79.webp'],
- ['sticker_10','702 潘柏叡','assets/xmas/0a1bc85f9b.webp'],
- ['sticker_11','702 潘柏叡 孵化','assets/xmas/a620a9284e.webp'],
- ['sticker_12','705 吳尊','assets/xmas/18c0c1e901.webp'],
- ['sticker_13','705 吳祥勝','assets/xmas/74a2267bcb.webp'],
- ['sticker_14','705 戚巧','assets/xmas/822f0a8f2d.webp'],
- ['sticker_15','705 林家欣','assets/xmas/c0aba47150.webp'],
- ['sticker_16','705 烏喬安','assets/xmas/88e665b540.webp'],
- ['sticker_17','705 莊英元','assets/xmas/a8210c9315.webp'],
- ['sticker_18','705 葉采萱','assets/xmas/415b208a0d.webp'],
 ];
+/* 稀有裝飾（抽獎與加碼掉落用）。學生寵物不是聖誕樹裝飾品，請勿加進清單 */
+const XM_RARE=['office_ginger','shiba','cat','reindeer','pig','ghost'];
 
 /* 在 400×460 的座標上畫樹；lit 為 false 時不畫燈串、光暈與光芒 */
 function xmPaintTree(cv, { base, cut, decorations, lit }, time) {
