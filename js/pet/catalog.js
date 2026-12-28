@@ -45,6 +45,7 @@ function applyRemotePets(names) {
   PET_CATALOG = [...BASE_PET_CATALOG, ...newPets];
   // 若已登入，重新渲染寵物區塊
   if (typeof progress !== "undefined" && progress) {
+    devSync();
     const box = document.getElementById("petHomeBox");
     if (box) box.innerHTML = renderPetPanelHTML();
     renderPetBadge();

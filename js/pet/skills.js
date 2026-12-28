@@ -34,9 +34,10 @@ const skillDesc = s => s.desc || fxText(s.fx);
 /* 不能學的原因；可以學回傳空字串 */
 function learnBlock(id, k) {
   const s = SKILLS[k];
+  if (s.active && activeSkills(id).length >= MAX_ACTIVE) return "招式欄已滿，先遺忘一招";
+  if (isDev()) return "";
   if (s.req && !hasSkill(id, s.req)) return `先學「${SKILLS[s.req].name}」`;
   if (s.lv && statOf(id).lv < s.lv) return `需要 Lv.${s.lv}`;
-  if (s.active && activeSkills(id).length >= MAX_ACTIVE) return "招式欄已滿，先遺忘一招";
   if (pointsLeft(id) < s.cost) return "技能點不足";
   return "";
 }
@@ -49,7 +50,7 @@ function learnSkill(id, k) {
 function forgetSkill(id, k) {
   if (!hasSkill(id, k)) return;
   const child = learned(id).find(x => SKILLS[x].req === k);
-  if (child) { toast(`要先遺忘「${SKILLS[child].name}」`); return; }
+  if (child && !isDev()) { toast(`要先遺忘「${SKILLS[child].name}」`); return; }
   const cost = isDev() ? 0 : SKILL_FORGET_COST;
   if (starBalance() < cost) { toast("可用星星不足"); return; }
   if (!confirm(`花 ${cost} ★ 遺忘「${SKILLS[k].name}」？技能點會退還。`)) return;
@@ -70,13 +71,13 @@ function renderSkills(id) {
     const s = SKILLS[k], on = hasSkill(id, k), why = on ? "" : learnBlock(id, k);
     return `<div class="sk-node ${on ? "on" : why ? "off" : ""}" data-kind="${s.active ? "active" : "passive"}">
       <b>${s.name}</b><small>${s.active ? `主動｜耗能 ${s.active.energy}${s.active.pow ? `｜威力 ${s.active.pow}` : ""}` : "被動"}</small><p>${skillDesc(s)}</p>
-      <button type="button" class="${on ? "secondary" : "gold"}" data-${on ? "forget" : "learn"}="${k}" ${why ? "disabled" : ""}>${on ? `遺忘（${SKILL_FORGET_COST}★）` : why || `學習（${s.cost} 點）`}</button></div>`;
+      <button type="button" class="${on ? "secondary" : "gold"}" data-${on ? "forget" : "learn"}="${k}" ${why ? "disabled" : ""}>${on ? `遺忘（${isDev() ? 0 : SKILL_FORGET_COST}★）` : why || `學習（${isDev() ? 0 : s.cost} 點）`}</button></div>`;
   };
   $("otherView").innerHTML = `<h2>🌳 技能樹</h2>
     <div class="sk-pets">${progress.pets.map(x => `<button type="button" class="pr-pet-chip ${x === id ? "active" : ""}" data-pet="${x}">${monInfo(x).name}</button>`).join("")}</div>
     <div class="sk-head" data-type="${type}"><span class="sk-face">${monFace(p, monStage(st.lv), wearOf(id))}</span>
       <div><b>${p.name}</b><br><small>Lv.${st.lv}｜${MON_TYPES[type]}</small></div>
-      <span class="sk-stat">技能點<b>${pointsLeft(id)}／${skillPoints(st.lv)}</b></span>
+      <span class="sk-stat">技能點<b>${isDev() ? "∞" : `${pointsLeft(id)}／${skillPoints(st.lv)}`}</b></span>
       <span class="sk-stat">招式欄<b>${activeSkills(id).length}／${MAX_ACTIVE}</b></span></div>
     <p class="muted">每升 2 級多 1 點。撞擊、防禦、屬性技、破甲、調息與必殺技是基本招式，不占招式欄。可用星星：${starText()} ★</p>
     <div class="sk-tree">${SKILL_BRANCHES.map(([b, label]) => `<section><h3>${label}</h3>${Object.keys(SKILLS).filter(k => SKILLS[k].branch === b && (!SKILLS[k].type || SKILLS[k].type === type)).map(node).join("")}</section>`).join("")}</div>

@@ -13,6 +13,7 @@
 - **飾品／家具／主題效果**：數值集中在 `js/pet/gear.js`。新增飾品或家具時，在這裡加一筆才有效果。
 - **技能樹**：`js/pet/skills.js`（招式欄上限、遺忘花費、技能點）。
 - **原創角色與進化外觀**：`js/pet/art.js`。
+- **測試帳號**（`js/core/player.js` 的 `DEV`）：全部寵物、裝備、技能與地圖開放；正式開放前請移除。
 - **邀請等級上限**：`js/pet/link.js` 的 `CATCH_CAP`。
 - **圖鑑**：`js/pet/dex.js`、`css/team-dex.css`。
 

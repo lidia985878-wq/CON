@@ -22,6 +22,7 @@ async function openXmasTree(){
  show("xmasTreeView");
  const w=await xmasFrame();
  if(!w){toast("聖誕樹載入失敗：請確認 xmas-tree.html 已上傳");xmFrame=null;return}
+ if(isDev()){const inv=xmasState().inv;w.TREE.forEach(o=>inv[o.id]=Math.max(inv[o.id]||0,3));save()}
  w.dispatchEvent(new w.Event("resize"));w.refreshTree();
 }
 function xmAlive(t){return t===xmToken&&!!progress&&!$("playView").classList.contains("hidden")}

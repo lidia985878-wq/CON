@@ -91,7 +91,7 @@ function loginCore(){
  savePlayers(all);player=found;progress=player.data||fresh();if(!progress.everWrong)progress.everWrong={};if(!progress.bonusCleared)progress.bonusCleared={};if(!progress.pets)progress.pets=[];if(!progress.accessories)progress.accessories=[];if(progress.activePet===undefined)progress.activePet=null;if(progress.activeAcc===undefined)progress.activeAcc=null;player.data=progress;save();try{sessionStorage.setItem("cq_session",JSON.stringify({c:player.c,s:player.s,n:player.n}))}catch(e){}enterHome();setSubject(progress.subject,true);if(!store.persist)toast("此瀏覽器禁止儲存資料，進度只會保留到關閉頁面");
 }
 function save(){if(!player)return;player.data=progress;let a=loadPlayers();let i=a.findIndex(x=>x.c===player.c&&x.s===player.s&&x.n===player.n);if(i<0)a.push(player);else a[i]=player;savePlayers(a);renderStats();syncScore()}
-function enterHome(){$("devPanel").classList.toggle("hidden",!isDev());renderStats();renderPetBadge();goHub()}
+function enterHome(){devSync();$("devPanel").classList.toggle("hidden",!isDev());renderStats();renderPetBadge();goHub()}
 function logout(){xmToken++;xmFrame=null;$("xmasHost").innerHTML="";try{sessionStorage.removeItem("cq_session")}catch(e){}$("pin").value="";$("devPanel").classList.add("hidden");player=null;progress=null;$("userBadge").textContent="尚未登入";show("loginView")}
 function avatarAccessoryHTML(id){
  const drawings={

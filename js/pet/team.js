@@ -14,7 +14,7 @@ function savedTeamIds() {
   return [...new Set(progress.petTeam || [])].filter(id => progress.pets.includes(id)).slice(0, TEAM_SIZE);
 }
 const teamIds = () => { const t = savedTeamIds(); return t.length ? t : autoTeamIds(); };
-const battleTeamIds = () => teamIds().filter(id => statOf(id).hunger > 0); // 餓到 0 的不出戰
+const battleTeamIds = () => teamIds().filter(id => isDev() || statOf(id).hunger > 0); // 餓到 0 的不出戰
 /* 隊伍整體等級＝出戰成員平均（四捨五入），野生對手依此配置 */
 const teamLevel = ids => ids.length ? Math.round(ids.reduce((n, id) => n + statOf(id).lv, 0) / ids.length) : 1;
 const wildLvRange = lv => { const lo = Math.max(1, lv + WILD_LV_RANGE[0]); return [lo, Math.max(lo, lv + WILD_LV_RANGE[1])]; };
