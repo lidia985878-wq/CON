@@ -297,7 +297,8 @@ function prDecay() {
 
 function prGainExp(st, exp) {
   st.exp += exp;
-  while (st.exp >= st.lv * 100) {
+  if (st.lv >= petCap() && st.exp >= st.lv * 100) { st.exp = st.lv * 100 - 1; toast(`寵物已達上限 Lv.${petCap()}，提升冒險家階級即可繼續成長`); }
+  while (st.lv < petCap() && st.exp >= st.lv * 100) {
     st.exp -= st.lv * 100;
     st.lv += 1;
     petGrow(petIdOf(st), st);

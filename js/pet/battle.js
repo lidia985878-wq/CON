@@ -25,7 +25,7 @@ function startPetBattle() {
   const d = prToday();
   prDecay();
   if (statOf(progress.activePet).hunger <= 0) { save(); renderPetRoomUI(); toast("寵物餓到沒力氣了！先餵食才能出戰"); return; }
-  if (!isDev() && (d.battle || 0) >= BATTLE_LIMIT) { toast("今天的對戰次數用完了，明天再來！"); return; }
+  if (!isDev() && (d.battle || 0) >= battleLimit()) { toast("今天的對戰次數用完了，明天再來！"); return; }
   // 一般野生對手不含稀有與 featured；稀有寵物另以低機率出現
   const all = PET_CATALOG.filter(p => !p.featured && !isRare(p.id) && p.id !== progress.activePet);
   const fresh = all.filter(p => !progress.pets.includes(p.id));
@@ -33,7 +33,7 @@ function startPetBattle() {
   const pool = rares.length && Math.random() < WILD_RARE_CHANCE ? rares : fresh.length ? fresh : all;
   if (!pool.length) { toast("目前沒有可遇見的野生夥伴"); return; }
   const foe = pool[Math.floor(Math.random() * pool.length)];
-  const baseLv = 1 + Math.floor((progress.main || 0) / SCORE_PER_WILD_LV);
+  const baseLv = statOf(progress.activePet).lv; // 依出戰寵物等級匹配
   const lo = Math.max(1, baseLv + WILD_LV_RANGE[0]), hi = Math.max(lo, baseLv + WILD_LV_RANGE[1]);
   const lv = lo + Math.floor(Math.random() * (hi - lo + 1));
   // 野生寵物也依等級隨機成長；邀請成功後保留這組能力值
@@ -41,13 +41,13 @@ function startPetBattle() {
   for (let i = 1; i < lv; i++) petGrow(foe.id, wild);
   const base = petBase(foe.id).base;
   const foeStats = Object.fromEntries(PET_SUBJECTS.map(([k]) => [k, Math.max(0, Math.min(STAT_MAX, base[k] + (wild.grow?.[k] || 0)))]));
-  const foeMax = Math.round(monHp(lv) * (1 + foeStats.chinese / 100));
+  const foeMax = Math.round(monHp(lv) * (1 + foeStats.chinese / 100) * FOE_TUNE.hp);
   d.battle = (d.battle || 0) + 1; // 出發就算一次，中途離開也不退
   save();
   const team = buildTeam();
   team[0].used = true;
   battle = { team, cur: 0, foe, lv, foeStats, foeGrow: wild.grow || {}, foeMax, foeHp: foeMax, over: false, burn: 0, weak: 0, intent: "atk",
-    energy: team[0].st.path === "swift" ? 2 : 1,
+    energy: (team[0].st.path === "swift" ? 2 : 1) + (hasPerk(3) ? 1 : 0), streak: 0, asked: 0, right: 0, turn: 0, history: [],
     log: `野生的 ${foe.name} 出現了！看準對手意圖再出招，答對才會成功。` };
   battle.fx = [];
   renderBattle();
@@ -180,6 +180,7 @@ async function playBattleFx(b, events, stage) {
 const statLine = get => `<br>攻+${get("english")}%｜防${Math.min(50, get("social"))}%｜暴${get("math")}%`;
 
 function renderBattle() {
+  if (battle.history && battle.history[battle.history.length - 1] !== battle.log) battle.history.push(battle.log);
   const b = battle, me = b.team[b.cur], t = monType(me.id), ft = monType(b.foe.id);
   const events = b.fx.splice(0), stage = $("otherView").querySelector(".mon-row");
   if (events.length && stage) {
@@ -256,6 +257,7 @@ function doMove(act, k, ok) {
   if (!b || b.over) return;
   const me = b.team[b.cur], t = monType(me.id), mult = monMult(t, monType(b.foe.id));
   b.energy -= MOVE[act].cost;
+  b.asked++; b.turn++; b.streak = ok ? b.streak + 1 : 0; if (ok) b.right++; logAnswer(ok);
   let guard = 0;
   if (!ok) {
     progress.wrong[k] = { need: 2 };
@@ -282,7 +284,7 @@ function doMove(act, k, ok) {
       const exposed = b.expose > 0 ? 1.3 : 1;
       const blaze = act === "ultra" && t === "fire" && b.burn > 0 ? 1.5 : 1;
       const crit = Math.random() < petStat(me.id, "math") / 100 ? 1.5 : 1;
-      const dmg = Math.round((MOVE[act].pow + me.st.lv * 2) * (elem ? mult : 1) * exposed * blaze * bond * path * (1 + petStat(me.id, "english") / 100) * traitAtk(me, b) * crit * (1 - (act === "pierce" ? 0 : Math.min(50, b.foeStats.social)) / 100));
+      const dmg = Math.round((MOVE[act].pow + me.st.lv * 2) * (elem ? mult : 1) * exposed * blaze * bond * path * streakMult(b) * (1 + petStat(me.id, "english") / 100) * traitAtk(me, b) * crit * (1 - (act === "pierce" ? 0 : Math.min(50, b.foeStats.social)) / 100));
       b.foeHp = Math.max(0, b.foeHp - dmg);
       b.fx.push({ t: "atk", side: "me", style: act, elem: elem ? t : "", dmg, crit: crit > 1, hp: b.foeHp });
       b.log = `${crit > 1 ? "💥暴擊！" : ""}命中！造成 ${dmg} 點傷害${elem && mult > 1 ? "，效果絕佳！" : elem && mult < 1 ? "，效果不太好…" : ""}`;
@@ -335,7 +337,7 @@ function foeTurn(guard) {
   const base = { atk: 10 + b.lv * 2, type: 14 + b.lv * 2, burst: 28 + b.lv * 3 }[b.intent];
   const mult = b.intent === "atk" ? 1 : monMult(monType(b.foe.id), monType(me.id));
   const foeCrit = Math.random() < b.foeStats.math / 100 ? 1.5 : 1;
-  const dmg = Math.round(base * foeCrit * (1 + b.foeStats.english / 100) * mult * (b.weak > 0 ? 0.7 : 1) * (1 - guard) * (1 - Math.min(50, petStat(me.id, "social")) / 100) * traitDef());
+  const dmg = Math.round(base * FOE_TUNE.atk * foeCrit * (1 + b.foeStats.english / 100) * mult * (b.weak > 0 ? 0.7 : 1) * (1 - guard) * (1 - Math.min(50, petStat(me.id, "social")) / 100) * traitDef());
   if (b.weak > 0) b.weak--;
   const counter = guard > 0 && b.intent === "burst";
   me.hp = Math.max(0, me.hp - dmg);
@@ -367,7 +369,7 @@ function throwBall() {
   if (!b || b.over || ballCount() < 1) return;
   useBall();
   const me = b.team[b.cur];
-  const bonus = (me.st.path === "swift" ? 0.1 * pathPower(me.st) : 0) + (b.burn || b.weak ? 0.1 : 0) + petStat(me.id, "science") / 200;
+  const bonus = (me.st.path === "swift" ? 0.1 * pathPower(me.st) : 0) + (b.burn || b.weak ? 0.1 : 0) + petStat(me.id, "science") / 200 + (hasPerk(2) ? 0.05 : 0);
   const caught = Math.random() < CATCH_BASE + 0.5 * (1 - b.foeHp / b.foeMax) + bonus;
   b.fx.push({ t: "throw", ok: caught });
   if (caught) {
@@ -392,7 +394,7 @@ function endBattle(exp, msg) {
   const startLv = b.team.map(m => m.st.lv);
   b.team.forEach((m, i) => {
     if (!m.used) return;
-    const got = i === 0 ? exp : Math.round(exp / 2), before = monStage(m.st.lv);
+    const got = Math.round((i === 0 ? exp : exp / 2) * expMult(b)), before = monStage(m.st.lv);
     battleSettling = true;
     try { prGainExp(m.st, got); } finally { battleSettling = false; }
     b.log += `<br>${monInfo(m.id).name} EXP +${got}` + (monStage(m.st.lv) > before ? `　✨ 進化成${monStageName(m.st.lv)}！回房間查看路線` : "");
@@ -431,7 +433,7 @@ function renderPetRoomExtras() {
     <div class="d-top"><span>${f.icon} ${f.name}</span><span>${f.cost ? f.cost + " ★" : (prToday().freeFood && !isDev() ? "已領取" : "免費")}</span></div>
     <div class="d-cost">飽食 +${f.hunger}${f.daily ? "" : `｜心情 +${f.happy}｜EXP +${f.exp}`}</div></button>`).join("");
   $("prBuyBall").textContent = `🔮 購買邀請球 ×1 (-${BALL_PRICE}★)`;
-  $("prBattleInfo").textContent = isDev() ? "今日剩 ∞ 次" : `今日剩 ${Math.max(0, BATTLE_LIMIT - (prToday().battle || 0))} 次`;
+  $("prBattleInfo").textContent = isDev() ? "今日剩 ∞ 次" : `今日剩 ${Math.max(0, battleLimit() - (prToday().battle || 0))} 次`;
   const evo = me.path ? `<span>進化路線 ${MON_PATHS[me.path][0]}：${MON_PATHS[me.path][1]}${monStage(me.lv) === 3 ? "（完全體強化）" : ""}</span>`
     : monStage(me.lv) < 2 ? `<span class="muted">Lv.${STAGE2_LV} 進化成長期時可選擇路線；Lv.${STAGE3_LV} 完全體路線強化；Lv.5 學會必殺技</span>`
     : `<span><b>✨ 選擇進化路線（選後不能更改）</b></span>` + Object.entries(MON_PATHS).map(([k, v]) => `<button type="button" class="secondary" data-path="${k}">${v[0]}｜${v[1]}</button>`).join("");

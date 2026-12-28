@@ -214,6 +214,7 @@ function checkSpell(){
 function checkTypeEn(){checkSpell()}
 
 function answer(ok,chosen){
+ logAnswer(ok);
  let f=$("feedback");f.classList.remove("hidden");let w=current.w;
  if(isQuiz()&&!current.isRetry){progress.seen=progress.seen||{};progress.seen[current.idx]=(progress.seen[current.idx]||0)+1}
  // track recent
