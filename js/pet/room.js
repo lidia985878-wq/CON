@@ -389,11 +389,15 @@ function openPetStudy() {
   prState.studyKey = k;
   const w = WORDS[k], opts = shuffle([w.en, ...pickEnglishOther(w.en, 3, w)]);
   box.innerHTML = `<b>📖 ${w.zh}</b><div class="pr-opts">${opts.map(() => '<button type="button" class="secondary"></button>').join("")}</div>`;
-  box.querySelectorAll("button").forEach((b, i) => { b.textContent = opts[i]; b.onclick = () => answerPetStudy(k, opts[i]); });
+  box.querySelectorAll("button").forEach((b, i) => { b.textContent = opts[i]; b.dataset.ok = opts[i] === w.en ? 1 : 0; b.onclick = () => answerPetStudy(k, opts[i]); });
   box.classList.remove("hidden");
+  const list = box.querySelector(".pr-opts");
+  startAnswerTimer(list, answerSeconds(w.zh + opts.join("")), () => answerPetStudy(k, null));
+  tryHint(progress.activePet, list);
 }
 
 function answerPetStudy(k, choice) {
+  stopAnswerTimer();
   const d = prToday();
   const box = $("prQuiz");
   box.classList.add("hidden");
@@ -415,7 +419,7 @@ function answerPetStudy(k, choice) {
     progress.everWrong[k] = true;
     petSfx("wrong");
     speak(WORDS[k].en);
-    toast(`正確是 ${WORDS[k].en}，已加入錯題殭屍谷`);
+    toast(`${choice === null ? "⏰ 時間到！" : ""}正確是 ${WORDS[k].en}，已加入錯題殭屍谷`);
   }
   prCheckTasks(st);
   save();

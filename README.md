@@ -14,6 +14,8 @@
 - **技能樹**：`js/pet/skills.js`（招式欄上限、遺忘花費、技能點）。
 - **原創角色與進化外觀**：`js/pet/art.js`。
 - **測試帳號**（`js/core/player.js` 的 `DEV`）：全部寵物、裝備、技能與地圖開放；正式開放前請移除。
+- **好感度與劇情**：`js/pet/bond.js`（提示機率、每日次數；在 `STORIES` 新增劇情）。
+- **答題秒數**：`js/core/timer.js` 的 `ANSWER_TIME`。
 - **邀請等級上限**：`js/pet/link.js` 的 `CATCH_CAP`。
 - **圖鑑**：`js/pet/dex.js`、`css/team-dex.css`。
 

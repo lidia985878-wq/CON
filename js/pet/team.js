@@ -40,6 +40,7 @@ function teamCardHTML(id, extra) {
   const st = statOf(id), p = monInfo(id), type = monType(id);
   return `<div class="tm-card" data-type="${type}"><div class="face">${monFace(p, monStage(st.lv), wearOf(id))}</div>
     <b>${p.name}</b><span class="tm-title">${petTitle(id, monStage(st.lv))}</span><div class="tm-meta">Lv.${st.lv}｜${MON_TYPES[type]}｜HP ${monMaxHp(st)}</div>
+    <div class="tm-fx">💗 ${bondOf(id)}（${bondName(bondOf(id))}）</div>
     ${st.hunger <= 0 ? '<div class="tm-warn">🍖 太餓了，這次不會出戰</div>' : ""}
     <div class="tm-fx">${fxText(gearOf(id))}</div>${extra}</div>`;
 }

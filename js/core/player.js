@@ -48,6 +48,7 @@ function devAction(a){
  if(a==="clear"){progress.devCleared=true;delete progress.petTeam;progress.pets=[];progress.accessories=[];progress.activePet=null;progress.activeAcc=null;progress.petWear={};progress.doll=null}
  if(a==="lv"){ensurePetRoomData();const st=progress.petRoom.stats[progress.activePet];st.lv++;petGrow(progress.activePet,st)}
  if(a.startsWith("set")&&progress.activePet){devSetLv(progress.activePet,+a.slice(3));delete statOf(progress.activePet).path}
+ if(a.startsWith("bond")&&progress.activePet){ensurePetRoomData();statOf(progress.activePet).bond=+a.slice(4)}
  if(a==="wrong"){progress.everWrong=progress.everWrong||{};shuffle(WORDS.map((_,i)=>i)).slice(0,5).forEach(i=>{progress.wrong[i]={need:1};progress.everWrong[i]=true})}
  if(a==="egg"){const rare=PET_CATALOG.filter(p=>isRare(p.id));if(rare.length)(progress.eggs=progress.eggs||[]).push({id:rare[Math.floor(Math.random()*rare.length)].id,warm:80,day:""})}
  if(a==="reset")devData();

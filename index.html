@@ -141,7 +141,7 @@
 </head>
 <body><main class="wrap">
 <header class="top"><button type="button" class="brand" onclick="goHub()" title="回首頁">✦ CONFUCIUS QUEST<small>🏠 回首頁</small></button><div class="pill" id="userBadge">尚未登入</div></header>
-<div id="devPanel" class="panel hidden"><b>🛠️ 開發測試模式</b><div class="actions"><button class="secondary" onclick="devAction('unlock')">解鎖全部寵物／配飾</button><button class="secondary" onclick="devAction('clear')">清空寵物（測掉落／捕捉）</button><button class="secondary" onclick="devAction('lv')">目前寵物 Lv+1</button><button class="secondary" onclick="devAction('set1')">設為 Lv.1</button><button class="secondary" onclick="devAction('set10')">設為 Lv.10</button><button class="secondary" onclick="devAction('set20')">設為 Lv.20</button><button class="secondary" onclick="devAction('wrong')">加入 5 題錯題</button><button class="secondary" onclick="devAction('egg')">給一顆稀有蛋</button><button class="secondary" onclick="devAction('reset')">重置測試紀錄</button></div></div>
+<div id="devPanel" class="panel hidden"><b>🛠️ 開發測試模式</b><div class="actions"><button class="secondary" onclick="devAction('unlock')">解鎖全部寵物／配飾</button><button class="secondary" onclick="devAction('clear')">清空寵物（測掉落／捕捉）</button><button class="secondary" onclick="devAction('lv')">目前寵物 Lv+1</button><button class="secondary" onclick="devAction('set1')">設為 Lv.1</button><button class="secondary" onclick="devAction('set10')">設為 Lv.10</button><button class="secondary" onclick="devAction('set20')">設為 Lv.20</button><button class="secondary" onclick="devAction('bond0')">好感 0</button><button class="secondary" onclick="devAction('bond50')">好感 50</button><button class="secondary" onclick="devAction('bond100')">好感 100</button><button class="secondary" onclick="devAction('wrong')">加入 5 題錯題</button><button class="secondary" onclick="devAction('egg')">給一顆稀有蛋</button><button class="secondary" onclick="devAction('reset')">重置測試紀錄</button></div></div>
 <section id="loginView" class="panel">
 <div class="hero"><h1>Learn · Play · Level Up</h1><p>穿越孔廟，挑戰五大英文關卡！</p></div>
 <h2>🎒 學生登入 / 建立遊戲紀錄</h2>
@@ -249,6 +249,11 @@
         <div id="prQuiz" class="pr-quiz hidden"></div>
       </div>
       <div class="pr-card">
+        <h3><span>💗 好感度</span></h3>
+        <div id="prBond" class="pr-tasks"></div>
+        <div class="pr-care-actions"><button type="button" class="pink" onclick="openStory()">💬 互動劇情</button></div>
+      </div>
+      <div class="pr-card">
         <h3><span>⚔️ 冒險對戰</span><span class="muted" id="prBattleInfo"></span></h3>
         <div id="prMonInfo" class="pr-tasks"></div>
         <div class="pr-care-actions"><button class="pink" onclick="startPetBattle()">🌿 尋找野生夥伴</button><button class="secondary" onclick="openPetDex()">📕 夥伴圖鑑</button><button class="gold" onclick="openTeam()">👥 隊伍編輯</button><button class="secondary" onclick="openSkills()">🌳 技能樹</button></div>
@@ -311,6 +316,7 @@
 <script src="js/minigames/effects.js"></script>
 <script src="js/minigames/whack.js"></script>
 <script src="js/core/records.js"></script>
+<script src="js/core/timer.js"></script>
 <script src="js/pet/room.js"></script>
 <script src="js/pet/battle-config.js"></script>
 <script src="js/pet/gear.js"></script>
@@ -320,6 +326,7 @@
 <script src="js/pet/skills.js"></script>
 <script src="js/pet/team.js"></script>
 <script src="js/pet/dex.js"></script>
+<script src="js/pet/bond.js"></script>
 <script src="js/pet/link.js"></script>
 <script src="config/settings.js"></script>
 </body></html>

@@ -30,10 +30,14 @@ function zombieQuiz(){
   <div class="z-feedback" id="zfeedback"></div>
   <div class="actions" style="justify-content:center;margin-top:14px"><button class="secondary" onclick="backHome()">返回地圖</button></div>
  </div>`;
- $("otherView").querySelectorAll("button.option").forEach((b,i)=>{b.textContent=opts[i];b.onclick=()=>zombieAnswer(k,opts[i])});
+ $("otherView").querySelectorAll("button.option").forEach((b,i)=>{b.textContent=opts[i];b.dataset.ok=opts[i]===w.en?1:0;b.onclick=()=>zombieAnswer(k,opts[i])});
  show("otherView");
+ const box=$("otherView").querySelector(".options");
+ startAnswerTimer(box,answerSeconds(w.zh+opts.join("")),()=>zombieAnswer(k,null));
+ tryHint(progress.activePet,box);
 }
 function zombieAnswer(k,x){
+ stopAnswerTimer();
  const w=WORDS[k], ok=x===w.en;
  $("otherView").querySelectorAll("button.option").forEach(b=>b.disabled=true);
  if(!progress.wrong[k]) progress.wrong[k]={need:1};
@@ -46,7 +50,7 @@ function zombieAnswer(k,x){
   progress.wrong[k].need=2;
   if(!progress.everWrong)progress.everWrong={};
   progress.everWrong[k]=true;
-  $("zfeedback").innerHTML=`<span style="color:#ff8a8a">✗ 再加油！正確是 ${w.en}</span>`;
+  $("zfeedback").innerHTML=`<span style="color:#ff8a8a">${x===null?"⏰ 時間到！":"✗ 再加油！"}正確是 ${w.en}</span>`;
   speak(w.en);
  }
  if(progress.wrong[k]) zq.queue.push(k); // 還沒消滅，排到最後再考

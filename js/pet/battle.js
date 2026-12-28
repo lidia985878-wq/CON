@@ -242,12 +242,15 @@ function askMove(act) {
   const box = $("monMoves");
   box.innerHTML = opts.map(() => '<button type="button" class="gold"></button>').join("");
   $("otherView").querySelector(".mon-log").textContent = isQuiz() ? w.zh : `「${w.zh}」的英文是？`;
-  box.querySelectorAll("button").forEach((el, i) => { el.textContent = opts[i]; el.onclick = () => doMove(act, k, opts[i] === w.en); });
+  box.querySelectorAll("button").forEach((el, i) => { el.textContent = opts[i]; el.dataset.ok = opts[i] === w.en ? 1 : 0; el.onclick = () => doMove(act, k, opts[i] === w.en); });
+  startAnswerTimer(box, answerSeconds((isQuiz() ? w.zh : `「${w.zh}」的英文是？`) + opts.join("")), () => doMove(act, k, false, true));
+  tryHint(battle.team[battle.cur].id, box);
 }
 
-function doMove(act, k, ok) {
+function doMove(act, k, ok, timeout) {
   const b = battle;
   if (!b || b.over) return;
+  stopAnswerTimer();
   const me = b.team[b.cur], t = monType(me.id), mult = monMult(t, monType(b.foe.id));
   b.energy -= MOVE[act].cost;
   b.thorn = false;
@@ -257,7 +260,7 @@ function doMove(act, k, ok) {
     progress.wrong[k] = { need: 2 };
     (progress.everWrong = progress.everWrong || {})[k] = true;
     speak(WORDS[k].en);
-    b.log = `失敗了！正確答案是 ${WORDS[k].en}`;
+    b.log = `${timeout ? "⏰ 時間到" : "失敗了"}！正確答案是 ${WORDS[k].en}`;
     b.fx.push({ t: "miss" });
   } else {
     petTrain(b.team[0].id);
@@ -432,6 +435,7 @@ function endBattle(exp, msg) {
     const got = Math.round((i === 0 ? exp : exp / 2) * expMult(b) * (1 + gearOf(m.id).exp / 100)), before = monStage(m.st.lv);
     battleSettling = true;
     try { prGainExp(m.st, got); } finally { battleSettling = false; }
+    if (b.foeHp <= 0) addBond(m.id, BOND_WIN);
     b.log += `<br>${monInfo(m.id).name} EXP +${got}` + (monStage(m.st.lv) > before ? `　✨ 進化成${monStageName(m.st.lv)}！回房間查看路線` : "");
   });
   if (b.team.some((m, i) => m.st.lv > startLv[i])) b.fx.push({ t: "levelup" });
@@ -462,6 +466,7 @@ function renderPetRoomExtras() {
   $("prMonInfo").innerHTML = `<span>屬性 ${MON_TYPES[monType(progress.activePet)]}｜${monStageName(me.lv)}｜HP ${monMaxHp(me)}</span><span class="fx-tag">裝備＋房間＋技能：${fxText(gearOf(progress.activePet))}</span>`
     + `<span>出戰隊伍（Lv.${teamLevel(battleTeamIds())}）：${teamIds().map(id => monInfo(id).name).join("、")}</span>` + evo;
   $("prMonInfo").querySelectorAll("[data-path]").forEach(b => b.onclick = () => choosePath(b.dataset.path));
+  $("prBond").innerHTML = bondCardHTML(progress.activePet);
   const d = prToday();
   const tasks = [["🍖 餵食 1 次", d.feed], ["🎾 玩耍 1 次", d.play], ["🛁 洗澡 1 次", d.bath], ["📖 讀書 1 題", d.study]];
   $("prTaskCount").textContent = `${tasks.filter(t => t[1]).length}/4`;
@@ -518,6 +523,7 @@ function initPetRoomCanvas() {
     const dx = cx - prState.pet.x;
     const dy = cy - prState.pet.y;
     if (Math.hypot(dx, dy) < 28) {
+      if (prToday().pat < 5) addBond(progress.activePet, BOND_PAT);
       prState.pet.action = "jump";
       prState.pet.actionTimer = 30;
       const st = progress.petRoom.stats[progress.activePet];

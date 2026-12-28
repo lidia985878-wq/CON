@@ -203,7 +203,7 @@ function nextQuestion(){
  content.append(title);
  if(opts.length){
   let box=document.createElement("div");box.className="options";
-  opts.forEach(o=>{let b=document.createElement("button");b.className="option";b.textContent=o.label;b.onclick=()=>answer(o.ok,o.label);box.append(b)});
+  opts.forEach(o=>{let b=document.createElement("button");b.className="option";b.textContent=o.label;b.dataset.ok=o.ok?1:0;b.onclick=()=>answer(o.ok,o.label);box.append(b)});
   content.append(box);
  }
 }
@@ -214,6 +214,7 @@ function checkSpell(){
 function checkTypeEn(){checkSpell()}
 
 function answer(ok,chosen){
+ stopAnswerTimer();
  logAnswer(ok);
  let f=$("feedback");f.classList.remove("hidden");let w=current.w;
  if(isQuiz()&&!current.isRetry){progress.seen=progress.seen||{};progress.seen[current.idx]=(progress.seen[current.idx]||0)+1}
