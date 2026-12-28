@@ -537,6 +537,7 @@
   <!-- ==========================================
        JavaScript 核心邏輯
   =========================================== -->
+  <script src="../js/events/xmas-tree-data.js"></script>
   <script>
     /***********************************************************
      * 1. 資料定義：素色聖誕樹基底、裝飾品、12個關卡與單字庫
@@ -589,7 +590,7 @@
       TREE_BASES.push({ id: 'crystal', name: '水晶冰晶', unlockHint: '第 7 關起隨機掉落', swatch: '#bae6fd', tagBg: 'bg-amber-100 text-amber-800', enName: 'crystal', colors: TREE_BASES[0].colors });
       TREE_BASES.push({ id: 'sparkle', name: '星光幻彩', unlockHint: '第 7 關起隨機掉落', swatch: '#2dd4bf', tagBg: 'bg-amber-100 text-amber-800', enName: 'sparkle', colors: TREE_BASES[0].colors });
       TREE_BASES.push({ id: 'starry', name: '深藍星夜', unlockHint: '第 7 關起隨機掉落', swatch: '#1e3a8a', tagBg: 'bg-amber-100 text-amber-800', enName: 'starry', colors: TREE_BASES[0].colors });
-      const TREE_SRC = {"gold": "../assets/xmas/245055ebf2.webp", "macaron": "../assets/xmas/5485951999.webp", "aurora": "../assets/xmas/b0c384ad76.webp", "cream": "../assets/xmas/82d4d9fe86.webp", "snow": "../assets/xmas/5249552862.webp", "red": "../assets/xmas/1c5c4f7de0.webp", "rose": "../assets/xmas/3e60174fd4.webp", "rainbow": "../assets/xmas/2625e8e506.webp", "crystal": "../assets/xmas/c8f87ece0f.webp", "sparkle": "../assets/xmas/1b8dfd6c3b.webp", "starry": "../assets/xmas/07774df8eb.webp"};
+      const TREE_SRC = Object.fromEntries(Object.entries(XM_TREE_SRC).map(([id, src]) => [id, '../' + src]));
       TREE_BASES.forEach(b => { if (TREE_SRC[b.id]) { b.src = TREE_SRC[b.id]; b.img = new Image(); b.img.src = b.src; } });
 
     const REALISTIC_TREE_SRC = "../assets/xmas/3c303adeec.webp";
@@ -602,44 +603,7 @@
     }
 
 
-    const ORNAMENTS = [
-      { id: 'bauble_red', name: '紅金玻璃球', src: '../assets/xmas/0a816d4581.webp' },
-      { id: 'bauble_gold', name: '迷你珍奶', src: '../assets/xmas/966851a05d.webp' },
-      { id: 'bow', name: '絲絨紅緞帶', src: '../assets/xmas/a686bb1701.webp' },
-      { id: 'candy', name: '拐杖糖', src: '../assets/xmas/ec1e9d7ec8.webp' },
-      { id: 'snowman', name: '墨鏡酷雪人', src: '../assets/xmas/c7acc00599.webp' },
-      { id: 'gingerbread', name: '薑餅人', src: '../assets/xmas/9d79901656.webp' },
-      { id: 'bell', name: '溫暖燭光', src: '../assets/xmas/972d4b9cb0.webp' },
-      { id: 'snowflake', name: '金色雪花', src: '../assets/xmas/37c322508b.webp' },
-      { id: 'star_light', name: '香檳金星芒', src: '../assets/xmas/43ee3e70e7.webp' },
-      { id: 'gift', name: '禮物盒', src: '../assets/xmas/8b0fee8b6a.webp' },
-      { id: 'stocking', name: '毛衣恐龍', src: '../assets/xmas/b704458151.webp' },
-      { id: 'wreath', name: '松果紅果', src: '../assets/xmas/7ad094ab5c.webp' },
-      { id: 'office_ginger', name: '加班薑餅人', src: '../assets/xmas/914a4ff3ca.webp' },
-      { id: 'shiba', name: '偷咬餅乾柴', src: '../assets/xmas/f3470307b3.webp' },
-      { id: 'cat', name: '厭世胖橘貓', src: '../assets/xmas/f4bef2317e.webp' },
-      { id: 'reindeer', name: '翻白眼馴鹿', src: '../assets/xmas/1e05d52912.webp' },
-      { id: 'pig', name: '飛天小豬', src: '../assets/xmas/c2a5a5b0e5.webp' },
-      { id: 'ghost', name: '發光小幽靈', src: '../assets/xmas/3a945a0c31.webp' }
-    ];
-    ORNAMENTS.push({ id: 'sticker_01', name: '701 劉昀承', src: '../assets/xmas/a21b2dc962.webp' });
-      ORNAMENTS.push({ id: 'sticker_02', name: '701 張永承', src: '../assets/xmas/55ee531c31.webp' });
-      ORNAMENTS.push({ id: 'sticker_03', name: '701 李琪翔', src: '../assets/xmas/39b027e998.webp' });
-      ORNAMENTS.push({ id: 'sticker_04', name: '701 楊承勳', src: '../assets/xmas/2ea22ea7c8.webp' });
-      ORNAMENTS.push({ id: 'sticker_05', name: '701 莊文浩', src: '../assets/xmas/30d60202b5.webp' });
-      ORNAMENTS.push({ id: 'sticker_06', name: '701 陳睿泓', src: '../assets/xmas/cb198a8734.webp' });
-      ORNAMENTS.push({ id: 'sticker_07', name: '701 黃廷瑋', src: '../assets/xmas/9203b545f5.webp' });
-      ORNAMENTS.push({ id: 'sticker_08', name: '702 林宥呈', src: '../assets/xmas/a319528b87.webp' });
-      ORNAMENTS.push({ id: 'sticker_09', name: '702 洪棦蒝', src: '../assets/xmas/99ea514f79.webp' });
-      ORNAMENTS.push({ id: 'sticker_10', name: '702 潘柏叡', src: '../assets/xmas/0a1bc85f9b.webp' });
-      ORNAMENTS.push({ id: 'sticker_11', name: '702 潘柏叡 孵化', src: '../assets/xmas/a620a9284e.webp' });
-      ORNAMENTS.push({ id: 'sticker_12', name: '705 吳尊', src: '../assets/xmas/18c0c1e901.webp' });
-      ORNAMENTS.push({ id: 'sticker_13', name: '705 吳祥勝', src: '../assets/xmas/74a2267bcb.webp' });
-      ORNAMENTS.push({ id: 'sticker_14', name: '705 戚巧', src: '../assets/xmas/822f0a8f2d.webp' });
-      ORNAMENTS.push({ id: 'sticker_15', name: '705 林家欣', src: '../assets/xmas/c0aba47150.webp' });
-      ORNAMENTS.push({ id: 'sticker_16', name: '705 烏喬安', src: '../assets/xmas/88e665b540.webp' });
-      ORNAMENTS.push({ id: 'sticker_17', name: '705 莊英元', src: '../assets/xmas/a8210c9315.webp' });
-      ORNAMENTS.push({ id: 'sticker_18', name: '705 葉采萱', src: '../assets/xmas/415b208a0d.webp' });
+    const ORNAMENTS = XM_ORNAMENTS.map(([id, name, src]) => ({ id, name, src: '../' + src }));
     ORNAMENTS.forEach(o => { o.img = new Image(); o.img.src = o.src; });
 
     const LEVELS = [
@@ -2087,86 +2051,16 @@
     /***********************************************************
      * 12. 初始化啟動
      ***********************************************************/
-    // 首頁地圖聖誕樹：同步工作室成品，常亮燈串與動態
+    // 首頁地圖聖誕樹：同步工作室成品（畫法在 js/events/xmas-tree-data.js）
     const mapTreeCut = new Image();
-    mapTreeCut.src = '../assets/xmas/6474ab47f0.webp';
+    mapTreeCut.src = '../' + XM_TREE_CUT;
     function drawMapTree(time) {
       requestAnimationFrame(drawMapTree);
       const cv = document.getElementById('map-tree-canvas');
       if (!cv || !cv.offsetParent) return;
-      const g = cv.getContext('2d');
-      const w = 400, h = 460, cx = w / 2;
-      g.setTransform(cv.width / w, 0, 0, cv.height / h, 0, 0);
-      g.clearRect(0, 0, w, h);
-      const pulse = 1 + Math.sin(time * 0.003) * 0.08;
-      const dot = (x, y, r, color, blur) => {
-        g.save(); g.fillStyle = color; g.shadowColor = color; g.shadowBlur = blur;
-        g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); g.restore();
-      };
-      const glow = g.createRadialGradient(cx, h * 0.5, 10, cx, h * 0.5, w * 0.48 * pulse);
-      glow.addColorStop(0, 'rgba(253,224,71,0.45)');
-      glow.addColorStop(1, 'rgba(253,224,71,0)');
-      g.fillStyle = glow; g.fillRect(0, 0, w, h);
-      g.fillStyle = 'rgba(255,255,255,0.85)';
-      g.beginPath(); g.ellipse(cx, h * 0.905, w * 0.25, h * 0.035, 0, 0, Math.PI * 2); g.fill();
-
       const base = TREE_BASES.find(t => t.id === state.selectedTreeId) || TREE_BASES[0];
-      if (base.img && base.img.naturalWidth) {
-        const s = Math.min(w * 0.92 / base.img.naturalWidth, h * 0.88 / base.img.naturalHeight);
-        const tw = base.img.naturalWidth * s, th = base.img.naturalHeight * s;
-        g.drawImage(base.img, (w - tw) / 2, h * 0.92 - th, tw, th);
-      } else if (mapTreeCut.naturalWidth) {
-        g.drawImage(mapTreeCut, w * 0.04, h * 0.04, w * 0.92, h * 0.88);
-      }
-
-      const colors = ['#fef08a', '#fb7185', '#38bdf8', '#4ade80', '#facc15'];
-      [[0.32, 0.13, 6], [0.46, 0.21, 9], [0.60, 0.28, 11], [0.71, 0.32, 13]].forEach(([ry, rw, n], r) => {
-        const y = h * ry, half = w * rw;
-        g.beginPath(); g.moveTo(cx - half, y); g.quadraticCurveTo(cx, y + h * 0.07, cx + half, y);
-        g.strokeStyle = 'rgba(254,240,138,0.7)'; g.lineWidth = 1.5; g.stroke();
-        for (let i = 0; i < n; i++) {
-          const t = i / (n - 1);
-          const on = 0.5 + 0.5 * Math.sin(time * 0.006 + i * 1.7 + r * 2);
-          g.globalAlpha = 0.35 + 0.65 * on;
-          dot(cx - half + t * half * 2, y + h * 0.14 * t * (1 - t), 4 + on * 1.5, colors[(i + r) % colors.length], 8 + on * 14);
-        }
-        g.globalAlpha = 1;
-      });
-
-      const size = w * 0.15;
-      state.placedDecorations.forEach((item, i) => {
-        const orn = ORNAMENTS.find(o => o.id === item.id);
-        if (!orn || !orn.img.naturalWidth) return;
-        g.save();
-        g.translate(item.xRatio * w, item.yRatio * h);
-        g.rotate(Math.sin(time * 0.002 + i) * 0.08);
-        g.shadowColor = 'rgba(254,240,138,0.9)'; g.shadowBlur = 12;
-        g.drawImage(orn.img, -size / 2, -size / 2, size, size);
-        g.restore();
-      });
-
-      // 樹頂星星與旋轉光芒
-      const sy = h * 0.075;
-      g.save(); g.translate(cx, sy); g.rotate(time * 0.0005);
-      g.strokeStyle = 'rgba(253,224,71,0.6)'; g.lineWidth = 2;
-      for (let i = 0; i < 12; i++) {
-        g.rotate(Math.PI / 6);
-        g.beginPath(); g.moveTo(0, 18); g.lineTo(0, (i % 2 ? 32 : 46) * pulse); g.stroke();
-      }
-      g.restore();
-      g.save(); g.translate(cx, sy);
-      g.fillStyle = '#fde047'; g.shadowColor = '#f59e0b'; g.shadowBlur = 20;
-      g.beginPath();
-      for (let i = 0; i < 10; i++) {
-        const r = (i % 2 ? 9 : 21) * pulse, q = i * Math.PI / 5 - Math.PI / 2;
-        g.lineTo(Math.cos(q) * r, Math.sin(q) * r);
-      }
-      g.fill(); g.restore();
-
-      for (let i = 0; i < 24; i++) {
-        const y = (time * (0.012 + (i % 5) * 0.004) + i * 67) % h;
-        dot((i * 97) % w + Math.sin(time * 0.001 + i) * 8, y, 1.2 + (i % 3) * 0.6, i % 3 ? '#fef08a' : '#ffffff', 6);
-      }
+      const decorations = state.placedDecorations.map(item => ({ ...item, img: ORNAMENTS.find(o => o.id === item.id)?.img }));
+      xmPaintTree(cv, { base: base.img, cut: mapTreeCut, decorations, lit: state.isLit }, time);
     }
     requestAnimationFrame(drawMapTree);
 
@@ -2288,7 +2182,28 @@
   window.TREE=ORNAMENTS.map(o=>({id:o.id,name:o.name,category:o.id.startsWith('sticker_')?'rare':'normal',
     svg:`<img src="${o.img.src}" alt="" style="width:70px;height:70px">`}));
   window.addDrop=id=>{state.ornamentCounts[id]=(state.ornamentCounts[id]||0)+1;saveState();updateTopStats();};
-  window.addEventListener('DOMContentLoaded',()=>switchScreen('studio'));
+  // 嵌在遊戲裡時，「聖誕村地圖」就是副本地圖，不再另開一張
+  const openScreen=switchScreen;
+  switchScreen=name=>name==='map'?host.toMap():openScreen(name);
+  const ownStats=updateTopStats;
+  updateTopStats=()=>{ownStats();document.getElementById('stat-stars').textContent=`⭐ ${host.cleared()}/12`;};
+  // 依副本過關數解鎖樹種：前 6 關固定順序，第 7 關起每關隨機一款稀有樹
+  window.unlockTrees=n=>{
+    const add=id=>{if(!state.unlockedTrees.includes(id))state.unlockedTrees.push(id);};
+    ['cream','gold','snow','macaron','red','aurora'].slice(0,n).forEach(add);
+    const rare=['rose','rainbow','crystal','sparkle','starry'];
+    const left=rare.filter(id=>!state.unlockedTrees.includes(id));
+    while(left.length && rare.length-left.length<n-6) add(left.splice(Math.floor(Math.random()*left.length),1)[0]);
+    saveState();updateTopStats();
+  };
+  // 過關後的「掛飾接接樂」：下次打開工作室時出現
+  window.earnScoreGame=()=>{state.scorePending=true;saveState();};
+  window.startEarnedGame=()=>{
+    if(!state.scorePending) return;
+    state.scorePending=false;saveState();
+    scoreGamePending=true;openScoreGame();
+  };
+  window.addEventListener('DOMContentLoaded',()=>{updateTopStats();openScreen('studio');});
 })();
 </script>
 </body>

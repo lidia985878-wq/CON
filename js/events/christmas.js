@@ -1,3 +1,21 @@
+/* ===== 副本地圖上的聖誕樹：跟著工作室的基底、裝飾、點亮狀態 ===== */
+const xmImages={};
+const xmImage=src=>{if(!src)return null;if(!xmImages[src]){xmImages[src]=new Image();xmImages[src].src=src}return xmImages[src]};
+let xmTreeFrame=0;
+function xmasMapTree(){
+ cancelAnimationFrame(xmTreeFrame);
+ const stage=$("templeStage");let cv=$("mapTree");
+ if(!mapCfg()?.tree){cv?.remove();stage.classList.remove("xm-lit","xm-map");return}
+ stage.classList.add("xm-map"); // 這張地圖沒有畫上編號，要顯示關卡號碼
+ if(!cv){cv=document.createElement("canvas");cv.id="mapTree";cv.width=600;cv.height=690;cv.setAttribute("aria-hidden","true");stage.append(cv)}
+ const shine=xmasState().shine,lit=!!shine.isLit;
+ stage.classList.toggle("xm-lit",lit);
+ const tree={base:xmImage(XM_TREE_SRC[shine.selectedTreeId]),cut:xmImage(XM_TREE_CUT),lit,
+  decorations:(shine.placedDecorations||[]).map(d=>({...d,img:xmImage(XM_ORNAMENTS.find(o=>o[0]===d.id)?.[2])}))};
+ const draw=time=>{if(!cv.isConnected)return;if(cv.offsetParent)xmPaintTree(cv,tree,time);xmTreeFrame=requestAnimationFrame(draw)};
+ draw(0);
+}
+
 /* ===== 聖誕副本：配對、接禮物、飾品掉落、聖誕樹 ===== */
 /* 舊版聖誕樹掛飾代號 → 新版代號 */
 const XM_OLD_IDS={"bauble-red-gold":"bauble_red","boba-tea":"bauble_gold","velvet-bow":"bow","candy-cane":"candy","cool-snowman":"snowman","gingerbread-classic":"gingerbread","warm-candle":"bell","gold-snowflake":"snowflake","star-topper":"star_light","mini-gift":"gift","sweater-dino":"stocking","pinecone-berry":"wreath","overtime-ginger":"office_ginger","shiba-cookie":"shiba","grumpy-cat":"cat","eyeroll-reindeer":"reindeer","flying-pig":"pig","glow-ghost":"ghost"};
@@ -22,6 +40,8 @@ function xmasBridge(){
  const owner=progress;
  return {
   dev:isDev(),
+  cleared:()=>Object.keys(progress?.cleared||{}).length,
+  toMap(){setTimeout(backHomeToMap)}, // 等 iframe 裡的點擊處理完再移除
   load(){const X=xmasState();return JSON.parse(JSON.stringify({shine:X.shine,inv:X.inv}))},
   save(json){
    if(progress!==owner)return;
@@ -43,7 +63,9 @@ async function openXmasTree(){
  show("xmasTreeView");
  const w=await xmasFrame();
  if(!w){toast("聖誕樹載入失敗：請確認 xmas-tree.html 已上傳");xmFrame=null;return}
+ w.unlockTrees(Object.keys(progress.cleared||{}).length);
  w.dispatchEvent(new w.Event("resize"));
+ w.startEarnedGame();
 }
 function xmAlive(t){return t===xmToken&&!!progress&&!$("playView").classList.contains("hidden")}
 function xmWords(lv){return shuffle(WORDS.filter(w=>w.lv===lv+1))}
@@ -104,20 +126,22 @@ function xmasGift(lv){
 }
 /* 過關後掉飾品：重玩次數越多，第二件與稀有機率越高 */
 async function xmasClear(lv,hit){
+ const replay=allCleared(); // 要在本次過關寫入前判斷
  coreFinishLevel();
  const owner=progress,X=xmasState(),times=X.done[lv+1]||0;X.done[lv+1]=times+1;
  const w=await xmasFrame();
  if(progress!==owner)return;
  if(!w){toast("飾品載入失敗：請確認 xmas-tree.html 已上傳");return}
- const count=1+(Math.random()<Math.min(times*.3,.9)?1:0),rare=Math.min(.15+times*.05,.35);
+ const count=1+(Math.random()<Math.min(times*.3,.9)?1:0)+(replay?1:0),rare=Math.min(.15+times*.05,.35);
  const got=Array.from({length:count},()=>{
   const r=Math.random()<rare,pool=w.TREE.filter(o=>(o.category==="rare")===r),o=pool[Math.floor(Math.random()*pool.length)];
   w.addDrop(o.id);return o;
  });
- save();
+ w.unlockTrees(Object.keys(progress.cleared).length);
+ w.earnScoreGame();
  const card=$("clearOverlay").querySelector(".clear-card");if(!card)return;
  const box=document.createElement("div");box.className="xm-drop";
- box.innerHTML=`<p>🎁 接到 ${hit} 個禮物，獲得飾品：</p>`+got.map(o=>`<div>${o.svg}<small></small></div>`).join("");
+ box.innerHTML=`<p>🎁 接到 ${hit} 個禮物，獲得飾品：</p>`+got.map(o=>`<div>${o.svg}<small></small></div>`).join("")+"<p>🎄 打開聖誕樹工作室可玩「掛飾接接樂」</p>";
  box.querySelectorAll("small").forEach((el,i)=>el.textContent=(got[i].category==="rare"?"🌈 稀有！":"")+got[i].name);
  card.prepend(box);
 }

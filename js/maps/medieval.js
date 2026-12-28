@@ -20,6 +20,7 @@ function applyMapTheme(){
 
 function renderMap(){
  applyMapTheme();
+ xmasMapTree();
  queueMicrotask(()=>{const t=mapCfg()?.tree;if(!t||$("mapHotspots").querySelector(".xm-tree-spot"))return;
   const b=document.createElement("button");b.type="button";b.className="xm-tree-spot";b.textContent="🎄 裝飾聖誕樹";b.style.left=t[0]+"%";b.style.top=t[1]+"%";b.onclick=openXmasTree;$("mapHotspots").append(b)});
  const host=$("mapHotspots");host.innerHTML="";
@@ -50,7 +51,7 @@ function selectMapPoint(i,p,open,done,rerender=true){
  if(rerender){[...$("mapHotspots").children].forEach((el,j)=>el.classList.toggle("selected",j===i))}
  let no=i+1;
  let title=done?`第 ${no} 關已完成！`:open?`第 ${no} 關：${p.place}`:`第 ${no} 關：尚未解鎖`;
- let desc=done?`已取得 ${"★".repeat(progress.cleared[no])}，可以再次挑戰。`:open?`${p.desc}。點擊下方按鈕開始挑戰。`:`這個地點還沒開放。請先完成第 ${no-1} 關，才能點亮這個任務點。`;
+ let desc=done?`已取得 ${"★".repeat(progress.cleared[no])}，可以再次挑戰。${allCleared()?`🏆 全破獎勵中：分數 ×${window.REPLAY_REWARD.scoreRate}、星星 +${window.REPLAY_REWARD.stars}！`:""}`:open?`${p.desc}。點擊下方按鈕開始挑戰。`:`這個地點還沒開放。請先完成第 ${no-1} 關，才能點亮這個任務點。`;
  $("selectedLevel").querySelector("h3").textContent=title;
  $("selectedLevel").querySelector("p").textContent=desc;
  let btn=$("launchLevelBtn");btn.disabled=!open;

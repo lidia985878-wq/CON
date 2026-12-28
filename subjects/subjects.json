@@ -12,14 +12,14 @@
    },
    {
     "id": "xmas",
-    "name": "聖誕單字村莊",
+    "name": "閃耀單字聖誕村",
     "icon": "🎄",
     "desc": "12 間聖誕小屋的單字挑戰",
     "type": "vocab",
     "file": "subjects/english/christmas.csv",
     "map": {
-     "img": "subjects/english/xmas-map.jpg",
-     "title": "聖誕單字村莊",
+     "img": "assets/xmas/1b421b8814.webp",
+     "title": "閃耀單字聖誕村",
      "intro": "拜訪 12 間小屋，完成聖誕單字挑戰。",
      "kicker": "CHRISTMAS VILLAGE · ADVENTURE MAP",
      "heading": "🎄 探索聖誕村莊",
@@ -39,7 +39,7 @@
      ],
      "tree": [
       47.5,
-      45
+      60
      ]
     }
    }

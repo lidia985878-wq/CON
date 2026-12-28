@@ -14,9 +14,11 @@
 - **技能樹**：`js/pet/skills.js`（招式欄上限、遺忘花費、技能點）。
 - **原創角色與進化外觀**：`js/pet/art.js`。
 - **單字宇宙（VOC）**：`pages/voc.html`、`js/events/voc.js`。換算比例在 `config/settings.js` 的 `VOC_COINS_PER_STAR`。
-- **聖誕村**：`pages/xmas-tree.html`，圖片在 `assets/xmas/`。
+- **聖誕村**：裝飾工作室在 `pages/xmas-tree.html`，圖片在 `assets/xmas/`。樹與裝飾品清單、畫法在 `js/events/xmas-tree-data.js`（工作室和副本地圖共用）。
 - **測試帳號**（`js/core/player.js` 的 `DEV`）：全部寵物、裝備、技能與地圖開放；正式開放前請移除。
 - **好感度與劇情**：`js/pet/bond.js`（提示機率、每日次數；在 `STORIES` 新增劇情）。
+- **社會科每關題數**：`js/core/quiz.js` 的 `QUIZ_PER_LEVEL`（20 題）。該關題庫全部出過一輪前不重複。
+- **全破再挑戰獎勵**：`config/settings.js` 的 `REPLAY_REWARD`（分數倍率、額外星星）。
 - **答題秒數**：`js/core/timer.js` 的 `ANSWER_TIME`。
 - **邀請等級上限**：`js/pet/link.js` 的 `CATCH_CAP`。
 - **圖鑑**：`js/pet/dex.js`、`css/team-dex.css`。

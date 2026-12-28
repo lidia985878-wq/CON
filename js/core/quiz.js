@@ -1,4 +1,6 @@
 /* ===== Build level queue with less repetition (esp. levels 1-3) ===== */
+const QUIZ_PER_LEVEL=20; // 選擇題科目（社會）每關題數
+let levelTotal=12;
 function buildQueue(levelIdx){
  sessionSeed=Date.now();
  // Always shuffle word order so replays differ
@@ -9,25 +11,24 @@ function buildQueue(levelIdx){
   recentWords=loadRecent();
  }catch(e){recentWords=[]}
  idxs.sort((a,b)=>{
+  // 選擇題：只看出過幾次，整關題庫出完一輪才會重複（錯題另由錯題殭屍谷複習）
+  if(isQuiz())return (progress.seen?.[a]||0)-(progress.seen?.[b]||0);
   // 優先：目前錯題 > 曾經錯題 > 較少出現
   let wa=progress.wrong[a]?.need||0, wb=progress.wrong[b]?.need||0;
   if(wa!==wb) return wb-wa;
-  // 選擇題：出過次數少的優先，整關出完才會重複
-  if(isQuiz()){const sa=progress.seen?.[a]||0,sb=progress.seen?.[b]||0;if(sa!==sb)return sa-sb}
   let ea=(progress.everWrong&&progress.everWrong[a])?1:0, eb=(progress.everWrong&&progress.everWrong[b])?1:0;
   if(ea!==eb) return eb-ea;
   let ra=recentWords.indexOf(a),rb=recentWords.indexOf(b);
   if(ra<0)ra=999;if(rb<0)rb=999;
   return rb-ra;
  });
- // Take all 12 but start from less-recent end; still full coverage for learning
- let order=idxs.slice(0,12);
+ let order=idxs.slice(0,isQuiz()?QUIZ_PER_LEVEL:12);
  if(SUBJECT.type==="vocab")for(let i=0;order.length&&order.length<12;i++)order.push(order[i]);
  // Assign subtype variety for levels 0-2
  let queue=[];
  order.forEach((wordIdx,pos)=>{
-  let need=progress.wrong[wordIdx]?.need||1;
-  let isRetry=!!progress.wrong[wordIdx];
+  let need=isQuiz()?1:progress.wrong[wordIdx]?.need||1;
+  let isRetry=!isQuiz()&&!!progress.wrong[wordIdx];
   // 曾錯過的字會在排序中優先出現，納入本關練習
   // Levels 1-3 use clearly different rotating subtypes each run
   let subtype="mc";
@@ -54,6 +55,7 @@ function buildQueue(levelIdx){
 function startLevel(i){
  levelIndex=i;combo=0;levelCorrect=0;levelAnswered=0;
  queue=buildQueue(i);
+ levelTotal=queue.length||12;
  nextQuestion();show("playView");renderLevelScene(i);
  $("levelTitle").textContent=LEVELS[i];
  $("levelLabel").textContent=`第 ${i+1} 關 · CONFUCIUS QUEST`;
@@ -64,7 +66,7 @@ function updatePlay(){
  $("liveScore").textContent=progress.main;
  $("comboLabel").textContent=`COMBO ${combo}`;
  $("questionCount").textContent=`已完成 ${levelAnswered} 題`;
- let total=12;$("progressBar").style.width=Math.min(100,levelCorrect/total*100)+"%";
+ let total=levelTotal;$("progressBar").style.width=Math.min(100,levelCorrect/total*100)+"%";
 }
 
 function renderLetterBuilder(content, word){
@@ -217,7 +219,7 @@ function answer(ok,chosen){
  stopAnswerTimer();
  logAnswer(ok);
  let f=$("feedback");f.classList.remove("hidden");let w=current.w;
- if(isQuiz()&&!current.isRetry){progress.seen=progress.seen||{};progress.seen[current.idx]=(progress.seen[current.idx]||0)+1}
+ if(isQuiz()&&!current.counted){current.counted=true;progress.seen=progress.seen||{};progress.seen[current.idx]=(progress.seen[current.idx]||0)+1}
  // track recent
  try{
   recentWords=loadRecent();
@@ -263,14 +265,17 @@ function clearAnimHTML(i){
  return `<div class="anim-hall"><div class="hall-door l"></div><div class="hall-door r"></div><div class="spark s1">✦</div><div class="spark s2">★</div><div class="spark s3">✧</div><div class="spark s4">✦</div></div>`;
 }
 
+/* 目前副本的主線關卡是否全部通過 */
+const allCleared=()=>Array.from({length:levelCount()},(_,i)=>i+1).every(no=>progress.cleared[no]);
 function finishLevel(){
  let no=levelIndex+1;
- let stars=levelCorrect>=10?3:levelCorrect>=7?2:1;
+ let stars=levelCorrect>=Math.ceil(levelTotal*10/12)?3:levelCorrect>=Math.ceil(levelTotal*7/12)?2:1;
+ const replay=allCleared(),extra=replay?window.REPLAY_REWARD:{scoreRate:1,stars:0}; // 要在寫入本次紀錄前判斷
  let lucky=Math.random()<.25;
  let base=25*stars;
- let reward=lucky?base*2:base;
+ let reward=Math.round((lucky?base*2:base)*extra.scoreRate);
  progress.main+=reward;
- progress.stars+=stars;
+ progress.stars+=stars+extra.stars;
  progress.cleared[no]=Math.max(progress.cleared[no]||0,stars);
  bonusTickets()[no]=1; // 每次通關給 1 次加碼，用掉才需重新通關
  progress.unlocked=Math.max(progress.unlocked,no+1);
@@ -286,6 +291,7 @@ function finishLevel(){
    <div class="clear-stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div>
    <h2>第 ${no} 關完成！</h2>
    <p>通關獎勵：${lucky?"🌟 幸運星加倍！":""} +${reward} 分 · 本關有效答對 ${levelCorrect} 次</p>
+   ${replay?`<p>🏆 全破再挑戰獎勵：分數 ×${extra.scoreRate}、可用星星再 +${extra.stars} ★</p>`:""}
    <div class="encourage">
     <b>“${enc.en}”</b>
     <span>${enc.zh}</span>
