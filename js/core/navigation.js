@@ -111,7 +111,7 @@ function avatarAccessoryHTML(id){
  return drawings[id]||"";
 }
 function petIconHTML(p,wear=wearOf(p.id),stage=petStageOf(p.id)){
- const art=PET_STAGE_ART[p.id]?.[stage]||(p.id==="hefeng704"?HEFENG_PET_DATA:p.src);
+ const art=PET_STAGE_ART[p.id]?.[stage]||PET_OWN_ART[p.id]?.[stage]||(p.id==="hefeng704"?HEFENG_PET_DATA:p.src);
  const body=art?`<img src="${art}" alt="${p.name}" onerror="this.replaceWith(document.createTextNode('🐾'))">`:`<span class="pet-emoji">${petForm(p,stage)}</span>`;
  const at=petAnchor(p,stage,!!art);
  return `<span class="pet-icon-wrap ${art?"pet-avatar-wrap":"pet-emoji-wrap"} evo-s${stage}" style="--ht:${at.ht}%;--ey:${at.ey}%;--nk:${at.nk}%;--hw:${at.hw}">${evoLayer(p,stage,"back")}<span class="pet-body">${body}</span>${evoLayer(p,stage,"front")}${wearHTML(wear)}</span>`;

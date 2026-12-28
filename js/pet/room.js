@@ -133,7 +133,7 @@ function renderPetRoomUI() {
   $("prPetSelect").innerHTML = progress.pets.map(id => {
   const info = PET_CATALOG.find(x => x.id === id) || { id, name: id, emoji: "🐾" };
   const isAct = id === activeId;
-  const stageNow = petStageOf(id), artNow = PET_STAGE_ART[id]?.[stageNow] || info.src;
+  const stageNow = petStageOf(id), artNow = PET_STAGE_ART[id]?.[stageNow] || PET_OWN_ART[id]?.[stageNow] || info.src;
   const iconHtml = artNow
     ? `<img src="${artNow}" alt="${info.name}" style="width:22px;height:22px;object-fit:contain;image-rendering:pixelated;">`
     : (petForm(info, stageNow) || "🌟");

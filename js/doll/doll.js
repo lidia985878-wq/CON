@@ -21,34 +21,10 @@ const ANCHOR_EMOJI={ht:25,ey:47,nk:75,hw:1};
 const ANCHOR_BY_EMOJI={"🐸":{ht:28,ey:36},"🦉":{ey:39},"🐥":{ey:39},"🐰":{ey:52,nk:77}};
 const ANCHOR_IMAGE={ht:14,ey:47,nk:80,hw:1.15};
 const ANCHOR_PET={hefeng704:{ht:13,ey:56,nk:87,hw:1.3}};
+["qilin","suzaku","xuanwu","koi","baihu","bamboo"].forEach(id=>ANCHOR_PET[id]={ht:25,ey:47,nk:64,hw:1.05});
 const petAnchor=(p,stage,isImage)=>isImage?{...ANCHOR_IMAGE,...ANCHOR_PET[p.id]}:{...ANCHOR_EMOJI,...ANCHOR_BY_EMOJI[petForm(p,stage)]};
-const EVO_COLOR={fire:["#ef6a3a","#ffd166"],water:["#3a9be8","#bfe9ff"],grass:["#4caf6a","#d6f5a8"]};
 const petStageOf=id=>{const lv=progress?.petRoom?.stats?.[id]?.lv||1;return lv>=20?3:lv>=10?2:1};
 const petForm=(p,stage)=>PET_FORMS[p.id]?.[stage-1]||p.emoji;
-function evoSVG(type,stage,layer){
- const [c,l]=EVO_COLOR[type];
- let g="";
- if(layer==="back"){
-  g+=`<circle cx="50" cy="52" r="${stage===3?48:40}" fill="${c}" opacity=".22"/>`;
-  if(stage===3)g+=`<circle cx="50" cy="52" r="53" fill="none" stroke="#e8b64d" stroke-width="3" stroke-dasharray="3 9"/>`;
-  const wing={ // 火焰翼／水鰭翼／葉片翼
-   fire:"M30 60C10 60 0 46-2 26C8 36 12 36 15 34C8 24 10 14 14 6C18 22 30 26 34 44Z",
-   water:"M32 62C14 70-4 58-4 34C4 42 8 40 10 36C10 46 16 46 19 42C19 52 26 50 34 46Z",
-   grass:"M34 60C10 66-6 48 0 16C24 20 40 36 34 60Z"}[type];
-  const k=stage===3?1.18:.82, one=`<path d="${wing}" fill="${c}" stroke="${l}" stroke-width="3" stroke-linejoin="round"/>`;
-  const t=`translate(32 52) scale(${k}) translate(-32 -52)`;
-  g+=`<g transform="${t}">${one}</g><g transform="translate(100 0) scale(-1 1)"><g transform="${t}">${one}</g></g>`;
- }else{
-  g+=`<path d="M50 82 59 90 50 100 41 90Z" fill="${c}" stroke="#fff" stroke-width="3"/>`;
-  if(stage===3){
-   const star=(x,y,r)=>`<path d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z" fill="#ffd54a" stroke="#b9821f" stroke-width="1"/>`;
-   g+=star(8,78,10)+star(93,70,8)+star(88,8,11);
-  }
- }
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -8 124 116" width="124" height="116">${g}</svg>`;
-}
-const evoLayer=(p,stage,layer)=>stage>1&&!PET_STAGE_ART[p.id]?.[stage]?evoSVG(monType(p.id),stage,layer).replace("<svg ",`<svg class="evo-layer evo-${layer}" aria-hidden="true" `):"";
-
 /* ===== 寵物穿搭：每隻寵物各自記錄，分部位穿戴 ===== */
 const WEAR_SLOTS=[["head","頭部",["cat_ears","angel_halo","maid_headband","devil_horns","hat","crown"]],["face","臉部",["glasses"]],["neck","身上",["scarf","book"]],["deco","裝飾",["bow","flower","star"]]];
 const slotOf=acc=>WEAR_SLOTS.find(x=>x[2].includes(acc))?.[0]||"deco";

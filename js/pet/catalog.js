@@ -10,7 +10,14 @@ const BASE_PET_CATALOG = [
   {id:"dragon",emoji:"🐲",name:"小龍"},
   {id:"chick",emoji:"🐥",name:"小雞"},
   {id:"hamster",emoji:"🐹",name:"倉鼠"},
-  {id:"frog",emoji:"🐸",name:"青蛙"}
+  {id:"frog",emoji:"🐸",name:"青蛙"},
+  // 原創角色（立繪在 js/pet/art.js）
+  {id:"qilin",emoji:"🦄",name:"麒麟"},
+  {id:"suzaku",emoji:"🐦",name:"朱雀"},
+  {id:"xuanwu",emoji:"🐢",name:"玄龜"},
+  {id:"koi",emoji:"🐟",name:"錦鯉"},
+  {id:"baihu",emoji:"🐯",name:"白虎"},
+  {id:"bamboo",emoji:"🎍",name:"竹靈"}
 ];
 
 let PET_CATALOG = [...BASE_PET_CATALOG];

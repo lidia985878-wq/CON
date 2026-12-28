@@ -39,7 +39,7 @@ function openTeam() {
 function teamCardHTML(id, extra) {
   const st = statOf(id), p = monInfo(id), type = monType(id);
   return `<div class="tm-card" data-type="${type}"><div class="face">${monFace(p, monStage(st.lv), wearOf(id))}</div>
-    <b>${p.name}</b><div class="tm-meta">Lv.${st.lv}｜${MON_TYPES[type]}｜HP ${monMaxHp(st)}</div>
+    <b>${p.name}</b><span class="tm-title">${petTitle(id, monStage(st.lv))}</span><div class="tm-meta">Lv.${st.lv}｜${MON_TYPES[type]}｜HP ${monMaxHp(st)}</div>
     ${st.hunger <= 0 ? '<div class="tm-warn">🍖 太餓了，這次不會出戰</div>' : ""}
     <div class="tm-fx">${fxText(gearOf(id))}</div>${extra}</div>`;
 }
@@ -55,7 +55,8 @@ function renderTeam() {
       <button type="button" class="secondary" data-left="${i}" ${i ? "" : "disabled"} aria-label="往前移">◀</button>
       <button type="button" class="secondary" data-right="${i}" ${i < ids.length - 1 ? "" : "disabled"} aria-label="往後移">▶</button>
       <button type="button" class="secondary" data-remove="${i}" ${ids.length > 1 ? "" : "disabled"}>移出</button>
-      <button type="button" class="gold" data-wear="${id}">👕 換裝</button></div>`)
+      <button type="button" class="gold" data-wear="${id}">👕 換裝</button>
+      <button type="button" class="gold" data-skill="${id}">🌳 技能</button></div>`)
       .replace('<div class="face">', `<span class="tm-pos">${i ? "後援 " + i : "👑 隊長"}</span><div class="face">`);
   }).join("");
   const rest = progress.pets.filter(id => !ids.includes(id)).sort((a, b) => statOf(b).lv - statOf(a).lv);
@@ -84,5 +85,6 @@ function renderTeam() {
   on("[data-pick]", el => { el.parentElement.querySelectorAll("[data-put]").forEach(b => b.hidden = false); el.hidden = true; });
   on("[data-put]", el => { const t = [...ids]; t[+el.dataset.at] = el.dataset.put; setTeam(t); });
   on("[data-wear]", el => { progress.activePet = el.dataset.wear; save(); openDoll("pet", true); });
+  on("[data-skill]", el => openSkills(el.dataset.skill));
   on("[data-auto]", () => { delete progress.petTeam; petSfx("select"); save(); renderTeam(); });
 }

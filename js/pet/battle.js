@@ -56,7 +56,7 @@ function monCardHTML(side, p, lv, type, hp, max, extra) {
     <div class="pr-bar-track"><div class="pr-bar-fill" data-hp="${hpTone(hp, max)}" style="width:${Math.round(hp / max * 100)}%"></div></div><small>HP <span class="hpn">${hp}</span>/${max}${extra}</small></div>`;
 }
 const myCardHTML = (m, hp) => monCardHTML("me", monInfo(m.id), m.st.lv, monType(m.id), hp, m.max,
-  (m.st.path ? "｜" + MON_PATHS[m.st.path][0] : "") + statLine(k => petStat(m.id, k)) + `<br><span class="fx-tag">裝備：${fxText(gearOf(m.id))}</span>`);
+  (m.st.path ? "｜" + MON_PATHS[m.st.path][0] : "") + statLine(k => petStat(m.id, k)) + `<br><span class="fx-tag">加成：${fxText(gearOf(m.id))}</span>`);
 
 /* 只負責畫面與聲音：數值在播放前就已結算存檔，中途離開不影響結果 */
 async function playBattleFx(b, events, stage) {
@@ -113,9 +113,11 @@ async function playBattleFx(b, events, stage) {
       hurt(to, ev);
       await fxWait(620);
     } else if (ev.t === "burn") {
-      petSfx("fire"); pop("foe", "🔥"); hurt("foe", ev); await fxWait(600);
+      petSfx("impact"); pop("foe", "💥"); hurt("foe", ev); await fxWait(600);
     } else if (ev.t === "guard") {
       petSfx("guard"); pop("me", "🛡️", 800); await fxWait(550);
+    } else if (ev.t === "focus") {
+      petSfx("charge"); pop("me", "🌀", 800); await fxWait(600);
     } else if (ev.t === "heal") {
       petSfx("heal"); pop("me", ev.team ? "🌳" : "💚", 800); float("me", "+" + ev.amt, "heal"); setHp("me", ev.hp); await fxWait(700);
     } else if (ev.t === "miss") {
@@ -197,7 +199,8 @@ function renderBattle() {
     + btn("pierce", "🔨 破甲（耗1｜無視防禦，下2次傷害+30%）", b.energy < 1)
     + btn("heal", "💚 調息（耗2｜回復35% HP）", b.energy < 2 || me.hp >= me.max)
     + btn("ultra", me.st.lv >= 5 ? `${ULTRA[t][0]}（耗3｜${ULTRA[t][1]}）` : "🔒 必殺技 Lv.5", me.st.lv < 5 || b.energy < 3)
-    + btn("catch", `🔮 邀請球 ×${ballText()}`, !canCatch);
+    + btn("catch", `🔮 邀請球 ×${ballText()}${b.lv > catchCap() ? `（加入後 Lv.${catchCap()}）` : ""}`, !canCatch)
+    + activeSkills(me.id).map(k => { const s = SKILLS[k]; return btn(k, `${s.name}（耗${s.active.energy}｜${s.desc}）`, b.energy < s.active.energy); }).join("");
   const bench = b.team.map((m, i) => i === b.cur ? "" : btn("swap" + i, `換 ${monInfo(m.id).name} ${MON_TYPES[monType(m.id)]}｜HP ${m.hp}`, m.hp <= 0)).join("");
   $("otherView").innerHTML = `<h2>⚔️ 冒險對戰</h2><p class="muted">火剋草、草剋水、水剋火。剋制時屬性技追加「${MON_EFFECT[t]}」。換上剋制對手的新夥伴，能量 +1。</p>
     <div class="mon-row">${myCardHTML(me, me.hp)}${monCardHTML("foe", b.foe, b.lv, ft, b.foeHp, b.foeMax, (b.burn ? "｜🔥灼傷" : "") + (b.weak ? "｜💧弱化" : "") + (b.expose ? "｜🔨破甲" : "") + statLine(k => b.foeStats[k]))}</div>
@@ -247,6 +250,7 @@ function doMove(act, k, ok) {
   if (!b || b.over) return;
   const me = b.team[b.cur], t = monType(me.id), mult = monMult(t, monType(b.foe.id));
   b.energy -= MOVE[act].cost;
+  b.thorn = false;
   b.asked++; b.turn++; b.streak = ok ? b.streak + 1 : 0; if (ok) b.right++; logAnswer(ok);
   let guard = 0;
   if (!ok) {
@@ -263,6 +267,14 @@ function doMove(act, k, ok) {
       me.hp += h;
       b.fx.push({ t: "heal", amt: h, hp: me.hp });
       b.log = `調息成功，回復 ${h} HP。`;
+    } else if (act === "s1") {
+      b.energy = Math.min(3, b.energy + 2);
+      b.log = "🌀 集氣！能量 +2。";
+      b.fx.push({ t: "focus" });
+    } else if (act === "g3") {
+      guard = 0.6; b.thorn = true;
+      b.log = "🌵 架起荊棘之盾！";
+      b.fx.push({ t: "guard" });
     } else if (act === "guard") {
       guard = me.st.path === "guard" ? 0.9 : 0.7;
       b.log = "擺好防禦姿勢！";
@@ -270,17 +282,26 @@ function doMove(act, k, ok) {
     } else {
       const bond = (me.st.happy >= 80 ? 1.1 : 1) * (me.st.hunger < 35 ? 0.8 : 1); // 照顧得好，打得更好
       const path = me.st.path === "power" ? 1 + 0.15 * pathPower(me.st) : 1;
-      const elem = act === "skill" || act === "ultra";
+      const special = SKILLS[act]?.type; // 屬性奧義
+      const elem = act === "skill" || act === "ultra" || !!special;
+      const desperate = act === "a4" && me.hp < me.max / 2 ? 1.5 : 1;
       const exposed = b.expose > 0 ? 1.3 : 1;
       const blaze = act === "ultra" && t === "fire" && b.burn > 0 ? 1.5 : 1;
       const gear = gearOf(me.id);
       const crit = Math.random() < (petStat(me.id, "math") + gear.crit) / 100 ? 1.5 : 1;
-      const dmg = Math.round((MOVE[act].pow + me.st.lv * 2) * (elem ? mult : 1) * exposed * blaze * bond * path * streakMult(b) * (1 + petStat(me.id, "english") / 100) * traitAtk(me, b) * (1 + gear.atk / 100) * crit * (1 - (act === "pierce" ? 0 : Math.min(50, b.foeStats.social)) / 100));
+      const dmg = Math.round((MOVE[act].pow + me.st.lv * 2) * (elem ? mult : 1) * exposed * blaze * bond * path * streakMult(b) * (1 + petStat(me.id, "english") / 100) * traitAtk(me, b) * (1 + gear.atk / 100) * desperate * crit * (1 - (act === "pierce" ? 0 : Math.min(50, b.foeStats.social)) / 100));
       b.foeHp = Math.max(0, b.foeHp - dmg);
       b.fx.push({ t: "atk", side: "me", style: act, elem: elem ? t : "", dmg, crit: crit > 1, hp: b.foeHp });
       b.log = `${crit > 1 ? "💥暴擊！" : ""}命中！造成 ${dmg} 點傷害${elem && mult > 1 ? "，效果絕佳！" : elem && mult < 1 ? "，效果不太好…" : ""}`;
       if (act === "pierce") { b.expose = 2; b.log += "<br>🔨 對手護甲被打破！"; }
+      else if (special === "grass") { b.expose = 2; b.log += "<br>🌿 對手被藤蔓纏住，護甲鬆動！"; }
       else if (b.expose > 0) b.expose--;
+      if (special === "fire") { b.burn = 3; b.log += "<br>🌪️ 對手灼傷了！"; }
+      if (special === "water") { b.weak = 3; b.log += "<br>❄️ 對手被凍得攻擊變弱！"; }
+      if (act === "s3") {
+        const h = Math.min(me.max - me.hp, Math.round(dmg * 0.5));
+        if (h) { me.hp += h; b.fx.push({ t: "heal", amt: h, hp: me.hp }); }
+      }
       if (act === "ultra" && t === "water") b.weak = 3;
       if (act === "ultra" && t === "grass") {
         b.team.forEach(m => { if (m.hp > 0) m.hp = Math.min(m.max, m.hp + Math.round(m.max * 0.25)); });
@@ -334,8 +355,19 @@ function foeTurn(guard) {
   if (b.weak > 0) b.weak--;
   const counter = guard > 0 && b.intent === "burst";
   me.hp = Math.max(0, me.hp - dmg);
+  const stood = me.hp <= 0 && !me.stood && hasSkill(me.id, "g4");
+  if (stood) { me.hp = 1; me.stood = true; }
   b.fx.push({ t: "atk", side: "foe", style: b.intent, elem: b.intent === "atk" ? "" : monType(b.foe.id), dmg, crit: foeCrit > 1, hp: me.hp });
   b.log += `<br>${foeCrit > 1 ? "💥暴擊！" : ""}${b.foe.name} 攻擊，造成 ${dmg} 點傷害。`;
+  if (stood) b.log += "<br>🕯️ 不屈！撐住了最後 1 HP。";
+  if (b.thorn) {
+    b.thorn = false;
+    const back = Math.round(dmg * 0.8);
+    b.foeHp = Math.max(0, b.foeHp - back);
+    b.fx.push({ t: "burn", dmg: back, hp: b.foeHp });
+    b.log += `<br>🌵 荊棘反彈 ${back} 點傷害。`;
+    if (b.foeHp <= 0 && me.hp > 0) return endBattle(35 + b.lv * 5, `🏆 打贏了 ${b.foe.name}！`);
+  }
   if (counter && me.hp > 0) {
     const back = Math.round(dmg + 10 + me.st.lv * 2);
     b.foeHp = Math.max(0, b.foeHp - back);
@@ -368,8 +400,16 @@ function throwBall() {
   if (caught) {
     progress.pets.push(b.foe.id);
     ensurePetRoomData();
-    Object.assign(statOf(b.foe.id), { lv: b.lv, grow: b.foeGrow });
-    endBattle(30, `🎉 ${b.foe.name} 成為你的夥伴了！`);
+    const lv = Math.min(b.lv, catchCap());
+    let grow = b.foeGrow;
+    if (lv < b.lv) { // 超過上限：能力值也照加入等級重新成長
+      const wild = { hunger: 80, happy: 80, clean: 80 };
+      for (let i = 1; i < lv; i++) petGrow(b.foe.id, wild);
+      grow = wild.grow || {};
+    }
+    Object.assign(statOf(b.foe.id), { lv, exp: 0, grow, skills: [] });
+    delete statOf(b.foe.id).path;
+    endBattle(30, `🎉 ${b.foe.name} 成為你的夥伴了！` + (lv < b.lv ? `（受加入上限限制，以 Lv.${lv} 加入）` : ""));
   } else {
     b.log = "差一點！牠掙脫了邀請球。";
     save(); // 立即記錄用掉的球
@@ -417,7 +457,7 @@ function renderPetRoomExtras() {
   const evo = me.path ? `<span>進化路線 ${MON_PATHS[me.path][0]}：${MON_PATHS[me.path][1]}${monStage(me.lv) === 3 ? "（完全體強化）" : ""}</span>`
     : monStage(me.lv) < 2 ? `<span class="muted">Lv.${STAGE2_LV} 進化成長期時可選擇路線；Lv.${STAGE3_LV} 完全體路線強化；Lv.5 學會必殺技</span>`
     : `<span><b>✨ 選擇進化路線（選後不能更改）</b></span>` + Object.entries(MON_PATHS).map(([k, v]) => `<button type="button" class="secondary" data-path="${k}">${v[0]}｜${v[1]}</button>`).join("");
-  $("prMonInfo").innerHTML = `<span>屬性 ${MON_TYPES[monType(progress.activePet)]}｜${monStageName(me.lv)}｜HP ${monMaxHp(me)}</span><span class="fx-tag">裝備＋房間：${fxText(gearOf(progress.activePet))}</span>`
+  $("prMonInfo").innerHTML = `<span>屬性 ${MON_TYPES[monType(progress.activePet)]}｜${monStageName(me.lv)}｜HP ${monMaxHp(me)}</span><span class="fx-tag">裝備＋房間＋技能：${fxText(gearOf(progress.activePet))}</span>`
     + `<span>出戰隊伍（Lv.${teamLevel(battleTeamIds())}）：${teamIds().map(id => monInfo(id).name).join("、")}</span>` + evo;
   $("prMonInfo").querySelectorAll("[data-path]").forEach(b => b.onclick = () => choosePath(b.dataset.path));
   const d = prToday();
@@ -544,11 +584,12 @@ function cachedImg(src) {
 function drawRoomPet(ctx, petInfo, x, y, dir, action, tick) {
   const artStage = petStageOf(progress.activePet);
   const custom = PET_STAGE_ART[petInfo.id]?.[artStage];
+  const own = PET_OWN_ART[petInfo.id]?.[artStage];
   const base = petInfo.id === "hefeng704" ? cachedImg(HEFENG_PET_DATA) : getPrPetImage(petInfo);
-  const img = (custom && cachedImg(custom)) || base;
+  const img = (custom && cachedImg(custom)) || (own ? cachedImg(own) : base);
   const evoImg = layer => {
     if (artStage < 2 || custom) return;
-    const layerImg = cachedImg("data:image/svg+xml," + encodeURIComponent(evoSVG(monType(petInfo.id), artStage, layer)));
+    const layerImg = cachedImg("data:image/svg+xml," + encodeURIComponent(evoSVG(petInfo.id, artStage, layer, pathOf(petInfo.id))));
     if (layerImg) ctx.drawImage(layerImg, -35, -46, 70, 65);
   };
   const walking = Math.hypot(prState.pet.tx - x, prState.pet.ty - y) > 2;

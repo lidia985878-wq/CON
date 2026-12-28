@@ -48,3 +48,20 @@
 .dx-evo figcaption{font-size:11px;font-weight:700}.dx-evo .locked>:first-child{filter:brightness(0);opacity:.25}
 @media(max-width:420px){.dx-grid{grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){.dx-card{transition:none}}
+/* ===== 技能樹 ===== */
+.sk-pets{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.sk-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px;border-radius:16px;border:3px solid var(--c1);background:var(--c2);color:#26344a}
+.sk-face{font-size:44px;width:70px;height:70px;display:flex;align-items:center;justify-content:center}
+.sk-face img{width:64px;height:64px;object-fit:contain}.sk-face .pet-body img{width:100%;height:100%}
+.sk-stat{background:#26344a;color:#cfd8e6;border-radius:12px;padding:6px 14px;text-align:center;font-size:12px}.sk-stat:first-of-type{margin-left:auto}
+.sk-stat b{display:block;font-size:18px;color:#ffe9a8}
+.sk-tree{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));align-items:start}
+.sk-tree h3{text-align:center;margin:6px 0}
+.sk-node{position:relative;border:2px solid #cbd5e0;border-radius:14px;padding:10px;margin-bottom:18px;text-align:center;background:#fff;color:#26344a}
+.sk-node:not(:last-child)::after{content:"";position:absolute;left:50%;bottom:-18px;width:4px;height:16px;margin-left:-2px;background:#cbd5e0}
+.sk-node[data-kind="active"]{border-width:3px;border-color:#e07a2f}
+.sk-node.on{background:#fff3c4;box-shadow:0 0 10px #e8b64d}.sk-node.on::after{background:#e8b64d}
+.sk-node.off{background:#f1f3f6;color:#64748b}
+.sk-node small{display:block;font-size:11px;font-weight:700}.sk-node p{margin:6px 0;font-size:12px}
+.sk-node button{width:100%;font-size:12px;padding:7px;min-height:38px}
+.tm-title{font-size:12px;font-weight:800;color:#8a6420}

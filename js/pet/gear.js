@@ -23,5 +23,5 @@ function sumFx(list) {
   return out;
 }
 const roomFx = () => [THEME_FX[progress?.petRoom?.theme], ...(progress?.petRoom?.placedFurn || []).map(id => FURN_FX[id])];
-/* 這隻寵物實際吃到的加成＝身上的飾品＋房間 */
-const gearOf = id => sumFx([...Object.values(wearOf(id)).map(a => ACC_FX[a]), ...roomFx()]);
+/* 這隻寵物實際吃到的加成＝身上的飾品＋房間＋被動技能 */
+const gearOf = id => sumFx([...Object.values(wearOf(id)).map(a => ACC_FX[a]), ...roomFx(), ...learned(id).map(k => SKILLS[k].fx)]);

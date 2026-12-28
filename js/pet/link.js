@@ -12,6 +12,9 @@ const accuracy = () => progress.ansAll ? progress.ansOk / progress.ansAll : 0;
 const playerRank = () => isDev() ? 9 : 1 + Math.floor(Math.sqrt(studyPoints() / RANK_STEP));
 const petCap = () => isDev() ? Infinity : 10 + (playerRank() - 1) * 4;
 const hasPerk = n => playerRank() >= n;
+/* 邀請來的夥伴最高只能以這個等級加入（對手再高也一樣）；之後可繼續培養到 petCap() */
+const CATCH_CAP = { base: 5, perRank: 3 };
+const catchCap = () => isDev() ? Infinity : Math.min(petCap(), CATCH_CAP.base + (playerRank() - 1) * CATCH_CAP.perRank);
 const battleLimit = () => BATTLE_LIMIT + (hasPerk(5) ? 2 : 0);
 function logAnswer(ok) { if (!progress) return; progress.ansAll = (progress.ansAll || 0) + 1; if (ok) progress.ansOk = (progress.ansOk || 0) + 1; }
 /* 對戰中連續答對，傷害每次 +8%，最多 +32% */
@@ -23,6 +26,7 @@ function rankCardHTML() {
   const r = playerRank(), p = studyPoints(), lo = RANK_STEP * (r - 1) ** 2, hi = RANK_STEP * r ** 2;
   return `<h2>🎓 冒險家 ${r} 階</h2><progress max="1" value="${isDev() ? 1 : (p - lo) / (hi - lo)}" style="width:100%"></progress>
     <p>${isDev() ? "測試帳號：無上限" : `學習點數 ${p}／${hi} 升階｜答對率 ${Math.round(accuracy() * 100)}%｜寵物等級上限 Lv.${petCap()}`}</p>
+    <p>邀請夥伴的加入等級上限：${isDev() ? "無限" : "Lv." + catchCap()}</p>
     <p>${PERKS.map(([n, t]) => `${r >= n ? "✅" : "🔒"} ${n} 階：${t}`).join("　")}</p>
     <small>學習點數來自星星、通過關卡、主線分數和答對題數。</small>`;
 }
@@ -46,8 +50,8 @@ function decorateBattle() {
     const m2 = el.textContent.match(/^(.*?)（(.*)）(.*)$/);
     const name = m2 ? m2[1] + m2[3] : el.textContent;
     let info = m2 ? m2[2].replace(/^耗\d｜?/, "").replace(/能量\+1｜?/, "") : "";
-    if (m?.pow) info = `約 ${est(m.pow * (a === "skill" || a === "ultra" ? mult : 1))} 傷害${info ? "｜" + info : ""}`;
-    const cost = !m ? "" : a === "hit" || a === "guard" ? "⚡+1" : "⚡".repeat(m.cost);
+    if (m?.pow) info = `約 ${est(m.pow * (a === "skill" || a === "ultra" || SKILLS[a]?.type ? mult : 1) * (a === "a4" && me.hp < me.max / 2 ? 1.5 : 1))} 傷害${info ? "｜" + info : ""}`;
+    const cost = !m ? "" : a === "s1" ? "⚡+2" : a === "hit" || a === "guard" ? "⚡+1" : "⚡".repeat(m.cost);
     el.classList.add("bx-move"); el.dataset.kind = a.startsWith("swap") ? "swap" : a;
     el.innerHTML = `<b></b><em>${cost}</em><small></small>`;
     el.querySelector("b").textContent = name; el.querySelector("small").textContent = info;
