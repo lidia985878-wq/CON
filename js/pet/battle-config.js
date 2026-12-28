@@ -1,7 +1,7 @@
 /* ===== 屬性、進化、招式、對戰、圖鑑 ===== */
 const MON_TYPES = { fire: "🔥火", water: "💧水", grass: "🌿草" };
 const MON_BEATS = { fire: "grass", grass: "water", water: "fire" };
-const MON_TYPE_OF = { cat: "fire", fox: "fire", dragon: "fire", chick: "fire", dog: "water", panda: "grass", rabbit: "grass", frog: "water", owl: "grass", hamster: "grass", hefeng704: "water", qilin: "grass", suzaku: "fire", xuanwu: "water", koi: "water", baihu: "fire", bamboo: "grass" };
+const MON_TYPE_OF = { cat: "fire", fox: "fire", dragon: "fire", chick: "fire", dog: "water", panda: "grass", rabbit: "grass", frog: "water", owl: "grass", hamster: "grass", 張HF: "water", qilin: "grass", suzaku: "fire", xuanwu: "water", koi: "water", baihu: "fire", bamboo: "grass" };
 const MON_SKILL = { fire: "火花衝擊", water: "水波衝擊", grass: "葉刃衝擊" };
 const BATTLE_LIMIT = 5;
 const WILD_RARE_CHANCE = 0.19; // 每場遇到稀有寵物的機率

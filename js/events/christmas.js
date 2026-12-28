@@ -60,7 +60,7 @@ function xmasBridge(){
    const id=progress?.activePet;
    if(!id||!hintChance(id))return null;
    const p=monInfo(id),stage=petStageOf(id);
-   const art=PET_STAGE_ART[id]?.[stage]||PET_OWN_ART[id]?.[stage]||(id==="hefeng704"?HEFENG_PET_DATA:p.src); // 與 petIconHTML 相同
+   const art=PET_STAGE_ART[id]?.[stage]||PET_OWN_ART[id]?.[stage]||(id==="張HF"?HEFENG_PET_DATA:p.src); // 與 petIconHTML 相同
    return {name:p.name,chance:hintChance(id),cut:bondOf(id)>=100?2:1,
     img:art?new URL(art,document.baseURI).href:"",emoji:art?"":p.emoji||"🐾"};
   }

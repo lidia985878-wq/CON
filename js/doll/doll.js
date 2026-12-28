@@ -20,7 +20,7 @@ const PET_FORMS={cat:["🐱","😼","🦁"],dog:["🐶","🐶","🐺"]}; // 只�
 const ANCHOR_EMOJI={ht:25,ey:47,nk:75,hw:1};
 const ANCHOR_BY_EMOJI={"🐸":{ht:28,ey:36},"🦉":{ey:39},"🐥":{ey:39},"🐰":{ey:52,nk:77}};
 const ANCHOR_IMAGE={ht:14,ey:47,nk:80,hw:1.15};
-const ANCHOR_PET={hefeng704:{ht:13,ey:56,nk:87,hw:1.3}};
+const ANCHOR_PET={張HF:{ht:13,ey:56,nk:87,hw:1.3}};
 ["qilin","suzaku","xuanwu","koi","baihu","bamboo"].forEach(id=>ANCHOR_PET[id]={ht:25,ey:47,nk:64,hw:1.05});
 const petAnchor=(p,stage,isImage)=>isImage?{...ANCHOR_IMAGE,...ANCHOR_PET[p.id]}:{...ANCHOR_EMOJI,...ANCHOR_BY_EMOJI[petForm(p,stage)]};
 const petStageOf=id=>{const lv=progress?.petRoom?.stats?.[id]?.lv||1;return lv>=20?3:lv>=10?2:1};

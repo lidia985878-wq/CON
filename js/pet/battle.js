@@ -593,7 +593,7 @@ function drawRoomPet(ctx, petInfo, x, y, dir, action, tick) {
   const artStage = petStageOf(progress.activePet);
   const custom = PET_STAGE_ART[petInfo.id]?.[artStage];
   const own = PET_OWN_ART[petInfo.id]?.[artStage];
-  const base = petInfo.id === "hefeng704" ? cachedImg(HEFENG_PET_DATA) : getPrPetImage(petInfo);
+  const base = petInfo.id === "張HF" ? cachedImg(HEFENG_PET_DATA) : getPrPetImage(petInfo);
   const img = (custom && cachedImg(custom)) || (own ? cachedImg(own) : base);
   const evoImg = layer => {
     if (artStage < 2 || custom) return;
@@ -748,7 +748,7 @@ function drawPixelPet(ctx, x, y, dir, petId, tick, action) {
     chick:   { body: "#ffd166", accent: "#f77f00", ear: "#f4a261", belly: "#fff8d6" },
     hamster: { body: "#d4a373", accent: "#faedcd", ear: "#bc6c25", belly: "#fefae0" },
     frog:    { body: "#70e000", accent: "#38b000", ear: "#008000", belly: "#ccff33" },
-    hefeng704:{ body: "#457b9d", accent: "#e8b64d", ear: "#1d3557", belly: "#f1faee" }
+    張HF:{ body: "#457b9d", accent: "#e8b64d", ear: "#1d3557", belly: "#f1faee" }
   };
   const pal = palette[petId] || palette.cat;
   const isWalking = Math.hypot(prState.pet.tx - x, prState.pet.ty - y) > 2;

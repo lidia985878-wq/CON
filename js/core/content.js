@@ -22,4 +22,4 @@ const BONUS_TITLES=[
   "📚 藏書閣地鼠拼字",
   "🫧 大成殿戳泡泡寵"
 ];
-const HEFENG_PET_DATA="assets/img/hefeng704.webp";
+const HEFENG_PET_DATA="assets/pets/張HF.webp";

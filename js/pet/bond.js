@@ -15,7 +15,7 @@ function hintChance(id) {
   return rate && isDev() ? 1 : rate; // 測試帳號達門檻必定提示
 }
 /* 照片角色（真實人物）不替他們編台詞，劇情裡也不直呼姓名 */
-const isPhotoPet = id => id === "hefeng704" || !!monInfo(id).src;
+const isPhotoPet = id => id === "張HF" || !!monInfo(id).src;
 
 /* min：解鎖所需好感度；say：角色台詞（照片角色不顯示）；choices：[選項, 好感度, 結果] */
 const STORIES = [

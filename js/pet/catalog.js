@@ -1,6 +1,6 @@
 // 保留原本內建的寵物清單（作為預設與離線備援）
 const BASE_PET_CATALOG = [
-  {id:"hefeng704",emoji:"",name:"704 張禾豐",featured:true},
+  {id:"張HF",emoji:"",name:"張HF",featured:true,src:HEFENG_PET_DATA},
   {id:"cat",emoji:"🐱",name:"小橘貓"},
   {id:"dog",emoji:"🐶",name:"小柴犬"},
   {id:"rabbit",emoji:"🐰",name:"白兔"},

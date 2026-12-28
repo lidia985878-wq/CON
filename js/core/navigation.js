@@ -89,7 +89,16 @@ function loginCore(){
  if(!found){found={c,s,n,pin:p,data:fresh()};if(dev){found.dev=true;player=found;found.data=devData()}all.push(found)}else{found.c=c;found.s=s;found.n=n}
  if(!found.data||typeof found.data!=="object")found.data=fresh();
  if(!found.data.bonusCleared)found.data.bonusCleared={};
- savePlayers(all);player=found;progress=player.data||fresh();if(!progress.everWrong)progress.everWrong={};if(!progress.bonusCleared)progress.bonusCleared={};if(!progress.pets)progress.pets=[];if(!progress.accessories)progress.accessories=[];if(progress.activePet===undefined)progress.activePet=null;if(progress.activeAcc===undefined)progress.activeAcc=null;player.data=progress;save();try{sessionStorage.setItem("cq_session",JSON.stringify({c:player.c,s:player.s,n:player.n}))}catch(e){}enterHome();setSubject(progress.subject,true);if(!store.persist)toast("此瀏覽器禁止儲存資料，進度只會保留到關閉頁面");
+ savePlayers(all);player=found;progress=migratePetIds(player.data||fresh());if(!progress.everWrong)progress.everWrong={};if(!progress.bonusCleared)progress.bonusCleared={};if(!progress.pets)progress.pets=[];if(!progress.accessories)progress.accessories=[];if(progress.activePet===undefined)progress.activePet=null;if(progress.activeAcc===undefined)progress.activeAcc=null;player.data=progress;save();try{sessionStorage.setItem("cq_session",JSON.stringify({c:player.c,s:player.s,n:player.n}))}catch(e){}enterHome();setSubject(progress.subject,true);if(!store.persist)toast("此瀏覽器禁止儲存資料，進度只會保留到關閉頁面");
+}
+/* 寵物改名後，把舊存檔的寵物 id 換成新 id（以雜湊比對，程式內不保留原姓名） */
+const PET_RENAMED={"ea652505":"張HF","8346ad67":"劉YC","a99ddd8b":"張YC","876631f1":"李CH","65fbca05":"楊CH","f91563bf":"莊WH","5020eb62":"陳JH","dc631c12":"黃TW","15e0b348":"林YC","b7cd7ecf":"洪CY","fcc8eaef":"潘PJ 孵化","5d42c48c":"潘PJ","34b0002a":"吳T","fd75a7ca":"吳HS","a696cf88":"戚C","970c3ccb":"林CH","52ba8d07":"烏CA","04a989fb":"莊YY","abd0492a":"葉TH","50fb33ea":"鄔CA"};
+function petNewId(s){let x=2166136261;for(let i=0;i<s.length;i++)x=Math.imul(x^s.charCodeAt(i),16777619);return PET_RENAMED[(x>>>0).toString(16).padStart(8,"0")]||s}
+function migratePetIds(v){
+ if(typeof v==="string")return petNewId(v);
+ if(Array.isArray(v))return v.map(migratePetIds);
+ if(v&&typeof v==="object")return Object.fromEntries(Object.entries(v).map(([k,x])=>[petNewId(k),migratePetIds(x)]));
+ return v;
 }
 function save(){if(!player)return;player.data=progress;let a=loadPlayers();let i=a.findIndex(x=>x.c===player.c&&x.s===player.s&&x.n===player.n);if(i<0)a.push(player);else a[i]=player;savePlayers(a);renderStats();syncScore()}
 function enterHome(){devSync();$("devPanel").classList.toggle("hidden",!isDev());renderStats();renderPetBadge();goHub()}
@@ -112,7 +121,7 @@ function avatarAccessoryHTML(id){
  return drawings[id]||"";
 }
 function petIconHTML(p,wear=wearOf(p.id),stage=petStageOf(p.id)){
- const art=PET_STAGE_ART[p.id]?.[stage]||PET_OWN_ART[p.id]?.[stage]||(p.id==="hefeng704"?HEFENG_PET_DATA:p.src);
+ const art=PET_STAGE_ART[p.id]?.[stage]||PET_OWN_ART[p.id]?.[stage]||(p.id==="張HF"?HEFENG_PET_DATA:p.src);
  const body=art?`<img src="${art}" alt="${p.name}" onerror="this.replaceWith(document.createTextNode('🐾'))">`:`<span class="pet-emoji">${petForm(p,stage)}</span>`;
  const at=petAnchor(p,stage,!!art);
  return `<span class="pet-icon-wrap ${art?"pet-avatar-wrap":"pet-emoji-wrap"} evo-s${stage}" style="--ht:${at.ht}%;--ey:${at.ey}%;--nk:${at.nk}%;--hw:${at.hw}">${evoLayer(p,stage,"back")}<span class="pet-body">${body}</span>${evoLayer(p,stage,"front")}${wearHTML(wear)}</span>`;
@@ -121,7 +130,7 @@ function petLogoHTML(){
  if(!progress||!progress.activePet) return "";
  let p=PET_CATALOG.find(x=>x.id===progress.activePet);
  if(!p) return "";
- return `<span class="pet-logo welcome-pet-logo ${p.id==="hefeng704"?"featured-avatar":"small-pet"}" title="${p.name}">${petIconHTML(p)}</span>`;
+ return `<span class="pet-logo welcome-pet-logo ${p.id==="張HF"?"featured-avatar":"small-pet"}" title="${p.name}">${petIconHTML(p)}</span>`;
 }
 function renderPetBadge(){
  if(!player||!progress)return;
@@ -146,7 +155,7 @@ function renderPetPanelHTML(){
  let petSlots=PET_CATALOG.map(p=>{
   let owned=pets.includes(p.id);
   let active=progress.activePet===p.id;
-  let cls="pet-slot "+(p.id==="hefeng704"?"pet-avatar-entry ":"")+(owned?"owned":"locked")+(active?" active":"");
+  let cls="pet-slot "+(p.id==="張HF"?"pet-avatar-entry ":"")+(owned?"owned":"locked")+(active?" active":"");
   let click=owned?`onclick="selectPet('${p.id}')"`:"";
   return `<div class="${cls}" ${click}><div class="emoji">${owned?petIconHTML(p):"❓"}</div><div class="lab">${owned?p.name:"???"}</div></div>`;
  }).join("");
@@ -175,7 +184,7 @@ function showDrop(msg){
  setTimeout(()=>d.remove(),2200);
 }
 const EGG_CHANCE=0.25, EGG_MIN_HITS=3, EGG_STAR_COST=3;
-const STUDENT_NAME=/^\d{3}[\s_-]*[\u4e00-\u9fff·]{2,5}$/; // 班級+姓名
+const STUDENT_NAME=/^(\d{3}[\s_-]*[\u4e00-\u9fff·]{2,5}|[\u4e00-\u9fff][A-Z]{1,2})$/; // 班級+姓名，或 姓氏+拼音首字母
 const isRare=id=>PET_STATS[id]?.rare??[id,PET_CATALOG.find(p=>p.id===id)?.name].some(n=>STUDENT_NAME.test(n||""));
 function tryEggDrop(){
  if(bonusHits<EGG_MIN_HITS||Math.random()>EGG_CHANCE)return;
