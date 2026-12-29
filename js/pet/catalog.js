@@ -53,7 +53,7 @@ function applyRemotePets(names) {
 }
 
 async function autoLoadPetsFromGitHub() {
-  const CACHE_KEY = "cq_pets_cache";
+  const CACHE_KEY = "cq_pets_cache_v2";
   let names = null;
   try {
     // 1) GitHub API（免維護；未驗證請求每小時每個 IP 限 60 次，學校共用網路可能被擋）

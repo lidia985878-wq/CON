@@ -29,8 +29,8 @@ const prPetImgCache = {};
 
 function getPrPetImage(petInfo) {
   if (!petInfo) return null;
-  // 優先使用 PET_CATALOG 的 src，否則嘗試對應 assets/pets/{id}.png
-  const src = petInfo.src || (typeof PETS_FOLDER !== "undefined" ? `${PETS_FOLDER}/${encodeURIComponent(petInfo.id)}.png` : `assets/pets/${encodeURIComponent(petInfo.id)}.png`);
+  // 優先使用 PET_CATALOG 的 src，否則嘗試對應 assets/pets/{id}.webp
+  const src = petInfo.src || (typeof PETS_FOLDER !== "undefined" ? `${PETS_FOLDER}/${encodeURIComponent(petInfo.id)}.webp` : `assets/pets/${encodeURIComponent(petInfo.id)}.webp`);
   if (!prPetImgCache[src]) {
     const img = new Image();
     img.src = src;
