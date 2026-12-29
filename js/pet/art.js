@@ -70,7 +70,9 @@ Object.entries(PET_DRAW).forEach(([id, draw]) => {
 const EVO_KIT = { // [翅膀, 頭飾, 環繞物]
   cat: ["fire", "mane", "spark"], dog: ["fin", "fang", "bubble"], rabbit: ["butterfly", "sprout", "petal"], panda: ["none", "sprout", "leaf"],
   fox: ["tails", "flame", "spark"], owl: ["feather", "scroll", "star"], dragon: ["bat", "horns", "spark"], chick: ["feather", "flame", "star"],
-  hamster: ["none", "crown", "petal"], frog: ["fin", "crown", "bubble"]
+  hamster: ["none", "crown", "petal"], frog: ["fin", "crown", "bubble"],
+  // 改名寵物沿用原本的進化外觀
+  施YH: ["fin","sprout","star"], 許CL: ["fire","flame","star"], 許TJ: ["leaf","halo","leaf"], 何CC: ["butterfly","horns","spark"], 李YT: ["fire","flame","star"], 劉KY: ["feather","flame","leaf"], 唐PH: ["bat","horns","petal"], 張HF花: ["leaf","halo","bubble"], 張CC: ["bat","crown","petal"], 陳TK: ["butterfly","horns","star"], 廖CC: ["leaf","crown","bubble"], 謝ML: ["leaf","halo","star"], 李HH: ["fire","flame","petal"], 郭PW: ["bat","crown","bubble"]
 };
 function evoKit(id) {
   if (EVO_KIT[id]) return EVO_KIT[id];

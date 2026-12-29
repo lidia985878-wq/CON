@@ -63,7 +63,7 @@
 地圖,聖誕地圖（舊檔）,subjects/english/xmas-map.jpg,1280×720,580,目前程式未引用,確認後可刪
 地圖,聖誕村地圖,assets/xmas/1b421b8814.webp,1280×720,193,subjects/subjects.json、pages/xmas-tree.html,同檔名覆蓋；小屋位置改了要一起改座標
 地圖,英文孔廟冒險島地圖,subjects/english/temple-map.png,1672×941,3411,index.html；關卡座標在 js/maps/medieval.js,同檔名覆蓋
-寵物,36 張（逐檔不列出）,assets/pets/,,63106,js/pet/catalog.js 自動讀取,放進資料夾即新增；換圖用同主檔名
+寵物,36 張（逐檔不列出）,assets/pets/,,2031,js/pet/catalog.js 自動讀取,放進資料夾即新增；換圖用同主檔名
 網站,分享連結預覽圖,assets/img/og-image.jpg,1200×630,733,index.html,同檔名覆蓋
 聖誕村,未使用的圖,assets/xmas/0a1bc85f9b.webp,200×200,11,目前程式未引用,確認後可刪
 聖誕村,未使用的圖,assets/xmas/18c0c1e901.webp,200×200,7,目前程式未引用,確認後可刪
