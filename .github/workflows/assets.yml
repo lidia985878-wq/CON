@@ -1,1 +1,32 @@
-
+name: 整理素材
+on:
+  push:
+    paths: ["上傳區/**", "assets/pets/**", "tools/**", ".github/workflows/assets.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: assets-${{ github.ref }}
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - run: pip install pillow==11.0.0 pypinyin==0.53.0
+      - run: python tools/rename_once.py && python tools/assets.py
+      - name: 寫回儲存庫
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "自動整理素材"
+          git pull --rebase && git push
+          if [ "${{ github.ref_name }}" = "main" ]; then
+            gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "請到 Actions 手動重新部署網站"
+          fi
