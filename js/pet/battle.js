@@ -535,7 +535,6 @@ function throwBall() {
   if (caught && progress.pets.includes(b.foe.id)) { // 只有測試帳號會邀請到已擁有的寵物
     nextFoe(`🎉 邀請成功！（測試：已擁有 ${b.foe.name}，原本資料不變）`, true);
   } else if (caught) {
-    progress.pets.push(b.foe.id);
     ensurePetRoomData();
     const lv = Math.min(b.lv, catchCap());
     let grow = b.foeGrow;
@@ -544,11 +543,9 @@ function throwBall() {
       for (let i = 1; i < lv; i++) petGrow(b.foe.id, wild);
       grow = wild.grow || {};
     }
-    Object.assign(statOf(b.foe.id), { lv, exp: 0, grow, skills: [] });
-    (b.invited = b.invited || []).push(b.foe.id);
-    delete statOf(b.foe.id).path;
-    save();
-    nextFoe(`🎉 ${b.foe.name} 成為你的夥伴了！` + (lv < b.lv ? `（受加入上限限制，以 Lv.${lv} 加入）` : ""), true);
+    (b.invited = b.invited || []).push({ id: b.foe.id, lv, grow }); // 打贏整場才正式加入
+    save(); // 立即記錄用掉的球
+    nextFoe(`🎉 邀請到 ${b.foe.name}！打贏這場就會加入。` + (lv < b.lv ? `（受加入上限限制，以 Lv.${lv} 加入）` : ""), true);
   } else {
     b.log = "差一點！牠掙脫了邀請球。";
     save(); // 立即記錄用掉的球
@@ -573,10 +570,14 @@ function endBattle(exp, msg) {
     b.log += `<br>${monInfo(m.id).name} EXP +${got}` + (monStage(m.st.lv) > before ? `　✨ 進化成${monStageName(m.st.lv)}！回房間查看路線` : "");
   });
   if (b.team.some((m, i) => m.st.lv > startLv[i])) b.fx.push({ t: "levelup" });
-  if (!b.won && b.invited?.length) { // 全軍覆沒：本場邀請到的夥伴逃跑，經驗照給
-    b.log += `<br>💨 ${b.invited.map(id => monInfo(id).name).join("、")} 趁亂逃跑了！（經驗值照常獲得）`;
-    progress.pets = progress.pets.filter(id => !b.invited.includes(id));
-    b.invited.forEach(id => delete progress.petRoom.stats[id]);
+  if (b.invited?.length) {
+    const names = b.invited.map(x => monInfo(x.id).name).join("、");
+    if (b.won) b.invited.forEach(({ id, lv, grow }) => {
+      progress.pets.push(id);
+      Object.assign(statOf(id), { lv, exp: 0, grow, skills: [] });
+      delete statOf(id).path;
+    });
+    b.log += b.won ? `<br>🎉 ${names} 成為你的夥伴了！` : `<br>💨 ${names} 趁亂逃跑了！（經驗值照常獲得）`;
   }
   save();
   renderBattle();

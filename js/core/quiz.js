@@ -52,14 +52,15 @@ function buildQueue(levelIdx){
  return queue;
 }
 
-/* 同一主線關卡每天只有前幾次通關有獎勵 */
+/* 同一主線關卡每天只有前幾次有獎勵；答完一半題目就算一次 */
 const DAILY_REWARD_PLAYS=3;
 function dailyClears(){const d=new Date().toDateString();if(progress.daily?.d!==d)progress.daily={d,n:{}};return progress.daily.n}
 const levelPays=no=>isDev()||(dailyClears()[`${SUBJECT.id}:${no}`]||0)<DAILY_REWARD_PLAYS;
-let levelPaid=true;
+let levelPaid=true,levelSeen=0;
+function countPlay(no){const counts=dailyClears(),key=`${SUBJECT.id}:${no}`;counts[key]=(counts[key]||0)+1}
 
 function startLevel(i){
- levelPaid=levelPays(i+1);
+ levelPaid=levelPays(i+1);levelSeen=0;
  if(!levelPaid)toast(`這一關今天已通關 ${DAILY_REWARD_PLAYS} 次，再玩不掉落獎勵（仍可練習）`);
  levelIndex=i;combo=0;levelCorrect=0;levelAnswered=0;
  queue=buildQueue(i);
@@ -226,6 +227,7 @@ function checkTypeEn(){checkSpell()}
 function answer(ok,chosen){
  stopAnswerTimer();
  logAnswer(ok);
+ if(!current.answered){current.answered=true;if(++levelSeen===Math.ceil(levelTotal/2))countPlay(levelIndex+1)}
  let f=$("feedback");f.classList.remove("hidden");let w=current.w;
  if(isQuiz()&&!current.counted){current.counted=true;progress.seen=progress.seen||{};progress.seen[current.idx]=(progress.seen[current.idx]||0)+1}
  // track recent
@@ -276,10 +278,8 @@ function clearAnimHTML(i){
 /* 目前副本的主線關卡是否全部通過 */
 const allCleared=()=>Array.from({length:levelCount()},(_,i)=>i+1).every(no=>progress.cleared[no]);
 /* 寫入一個主線關卡的通關紀錄與獎勵 */
-function awardLevel(no,correct,total){
+function awardLevel(no,correct,total,paid){
  let stars=correct>=Math.ceil(total*10/12)?3:correct>=Math.ceil(total*7/12)?2:1;
- const paid=levelPays(no),counts=dailyClears(),key=`${SUBJECT.id}:${no}`;
- counts[key]=(counts[key]||0)+1;
  const replay=paid&&allCleared(),extra=replay?window.REPLAY_REWARD:{scoreRate:1,stars:0}; // 要在寫入本次紀錄前判斷
  let lucky=paid&&Math.random()<.25;
  let base=paid?25*stars:0;
@@ -295,7 +295,7 @@ function awardLevel(no,correct,total){
 }
 function finishLevel(){
  let no=levelIndex+1;
- const {stars,reward,lucky,replay,extra,paid}=awardLevel(no,levelCorrect,levelTotal);
+ const {stars,reward,lucky,replay,extra,paid}=awardLevel(no,levelCorrect,levelTotal,levelPaid);
 
  let enc=ENCOURAGE[levelIndex%5];
  let ov=$("clearOverlay");

@@ -194,7 +194,7 @@ if(lv==8)pool=LESSONS[L].q.map(a=>({en:a[1],zh:"",q:a[0],o:a[2]}));
 if(lv==7)pool=pool.filter(w=>w.en.endsWith(SUF)&&w.en.length>SUF.length);
 if(lv==3)pool=pool.filter(w=>/^[A-Za-z]{3,}$/.test(w.en));
 const pick=sh(pool).slice(0,10);
-G={L,lv,review,pool:all,q:pick.map(w=>({w,need:1,miss:false})),total:pick.length,first:0,done:0,combo:0,pts:0,lock:false,zombie:!!(arguments[1]===0)};
+G={L,lv,review,paid:review||!!(CQ&&CQ.dev)||(dayCounts()[L+":"+lv]||0)<3,seen:0,pool:all,q:pick.map(w=>({w,need:1,miss:false})),total:pick.length,first:0,done:0,combo:0,pts:0,lock:false,zombie:!!(arguments[1]===0)};
 G.zombie=S._z=false;ask()}
 function ask(){if(!G.q.length)return end();const it=G.q[0],w=it.w,lv=G.lv;G.lock=false;
 const pct=Math.round(G.done/G.total*100);
@@ -213,7 +213,9 @@ function tile(i){if(G.lock)return;const t=G.tl[i];if(t.u)return;t.u=1;G.fill.pus
 function undo(){if(G.lock||!G.fill.length)return;G.fill.pop().u=0;tiles()}
 document.addEventListener("keydown",e=>{if(G&&G.lv==3&&!G.lock&&$("#q")){if(e.key=="Backspace")return undo();const i=G.tl.findIndex(t=>!t.u&&t.c==e.key.toLowerCase());if(i>=0)tile(i)}});
 function pickOpt(b,ok){if(G.lock)return;G.lock=true;b.classList.add(ok?"ok":"no");if(!ok)document.querySelectorAll(".opts button").forEach(x=>{if(x.onclick.toString().includes(",1)"))x.classList.add("ok")});judge(!!ok)}
-function judge(ok){G.lock=true;const it=G.q.shift(),w=it.w;beep(ok);if(G.lv!=1)say(w.en);
+function judge(ok){G.lock=true;const it=G.q.shift(),w=it.w;
+if(!G.review&&!it.seen){it.seen=1;if(++G.seen==Math.ceil(G.total/2)){const n=dayCounts(),k=G.L+":"+G.lv;n[k]=(n[k]||0)+1;save()}}
+beep(ok);if(G.lv!=1)say(w.en);
 if(ok){if(!it.miss){G.first++;G.combo++;let p=10+(G.combo>=5?5:0);G.pts+=p}else G.combo=0;it.need--;
  if(S.wrong[w.en]){S.wrong[w.en]--;if(S.wrong[w.en]<=0)delete S.wrong[w.en]}}
 else{it.miss=true;it.need=2;G.combo=0;S.wrong[w.en]=2}
@@ -222,8 +224,9 @@ const fb=$("#fb");fb.innerHTML=ok?(it.miss?"答對了!再練一次就消滅它 �
 if(G.lv==7)fb.innerHTML+=`<br><span class="tag">${w.en.slice(0,-SUF.length)} + ${SUF} = ${w.en}</span>`;if(G.lv==6)fb.innerHTML+=`<br><span class="tag">${CAT[w.cat][0]} ${CAT[w.cat][1]}家族:${LESSONS[G.L].w.filter(x=>x.cat==w.cat).map(x=>x.en).join("、")}</span>`;say(w.en);
 setTimeout(ask,ok?900:1900)}
 function go(f){if(!(S.tk>0))return home();S.tk--;save();f()}
-function end(){const day=new Date().toDateString();if(!S.daily||S.daily.d!=day)S.daily={d:day,n:{}};
-const key=G.L+":"+G.lv,paid=G.review||!!(CQ&&CQ.dev)||(S.daily.n[key]||0)<3;if(!G.review)S.daily.n[key]=(S.daily.n[key]||0)+1;
+function dayCounts(){const day=new Date().toDateString();if(!S.daily||S.daily.d!=day)S.daily={d:day,n:{}};return S.daily.n}
+function end(){
+const paid=G.paid;
 if(paid)S.tk=(S.tk||0)+1;const acc=G.first/G.total,st=acc>=.9?3:acc>=.6?2:1,lucky=paid&&Math.random()<.25;const before=coins();let p=paid?Math.round(G.pts*LV_MULT[G.lv])*(lucky?2:1):0;S.pts+=p;
 const pr=S.prog[G.L]=S.prog[G.L]||{};pr[G.lv]=Math.max(pr[G.lv]||0,st);save();
 send({type:"level",lesson:G.L,level:G.lv,stars:st,first:G.first,total:G.total,pts:p,wrong:Object.keys(S.wrong).join("|")});
