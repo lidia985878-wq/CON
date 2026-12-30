@@ -118,6 +118,8 @@ function avatarAccessoryHTML(id){
   flower:`<span class="wearable side" aria-hidden="true">🌸</span>`,
   book:`<span class="wearable neck" aria-hidden="true">📖</span>`
  };
+ const a=ASSETS.acc[id];
+ if(a)return `<span class="wearable ${{head:"head",face:"face",neck:"neck",deco:"side"}[a.slot]}" aria-hidden="true"><img src="${a.src}" alt="" style="width:1.3em;height:1.3em;object-fit:contain"></span>`;
  return drawings[id]||"";
 }
 function petIconHTML(p,wear=wearOf(p.id),stage=petStageOf(p.id)){

@@ -1,59 +1,59 @@
 ﻿類別,內容,路徑,尺寸,KB,引用位置,更新方式
 主站小遊戲,池塘背景,assets/img/arc-pond.webp,640×880,40,css/pet.css,同檔名覆蓋
-單字宇宙-BOSS單字擂台,哥吉拉 ,assets/voc/games/boss/godzilla.webp,478×520,70,pages/voc.html,同檔名覆蓋
-單字宇宙-BOSS單字擂台,砲彈 fire,assets/voc/games/boss/shot-fire.webp,200×196,19,pages/voc.html,同檔名覆蓋
-單字宇宙-BOSS單字擂台,砲彈 ice,assets/voc/games/boss/shot-ice.webp,200×192,21,pages/voc.html,同檔名覆蓋
-單字宇宙-BOSS單字擂台,砲彈 plasma,assets/voc/games/boss/shot-plasma.webp,200×169,17,pages/voc.html,同檔名覆蓋
-單字宇宙-BOSS單字擂台,砲彈 rock,assets/voc/games/boss/shot-rock.webp,200×171,16,pages/voc.html,同檔名覆蓋
-單字宇宙-BOSS單字擂台,砲彈 thunder,assets/voc/games/boss/shot-thunder.webp,200×164,18,pages/voc.html,同檔名覆蓋
-單字宇宙-BOSS單字擂台,砲彈 water,assets/voc/games/boss/shot-water.webp,200×160,14,pages/voc.html,同檔名覆蓋
+單字宇宙-BOSS單字擂台,哥吉拉 ,assets/voc/games/boss/monsters/godzilla.webp,478×520,70,pages/voc.html,同檔名覆蓋
+單字宇宙-BOSS單字擂台,砲彈 fire,assets/voc/games/boss/shots/shot-fire.webp,200×196,19,pages/voc.html,同檔名覆蓋
+單字宇宙-BOSS單字擂台,砲彈 ice,assets/voc/games/boss/shots/shot-ice.webp,200×192,21,pages/voc.html,同檔名覆蓋
+單字宇宙-BOSS單字擂台,砲彈 plasma,assets/voc/games/boss/shots/shot-plasma.webp,200×169,17,pages/voc.html,同檔名覆蓋
+單字宇宙-BOSS單字擂台,砲彈 rock,assets/voc/games/boss/shots/shot-rock.webp,200×171,16,pages/voc.html,同檔名覆蓋
+單字宇宙-BOSS單字擂台,砲彈 thunder,assets/voc/games/boss/shots/shot-thunder.webp,200×164,18,pages/voc.html,同檔名覆蓋
+單字宇宙-BOSS單字擂台,砲彈 water,assets/voc/games/boss/shots/shot-water.webp,200×160,14,pages/voc.html,同檔名覆蓋
 單字宇宙-BOSS單字擂台,背景 ,assets/voc/games/boss/bg.webp,1280×1000,133,pages/voc.html,同檔名覆蓋
-單字宇宙-學習單,單字變形工廠 -ight 學習單,assets/voc/f7e1025c9a.webp,1000×884,101,pages/voc.html,同檔名覆蓋
-單字宇宙-學習單,單字變形工廠 ear 學習單,assets/voc/dcbb999314.webp,1000×558,79,pages/voc.html,同檔名覆蓋
-單字宇宙-拼字打地鼠,地鼠 ,assets/voc/games/mole/mole.webp,360×348,30,pages/voc.html,同檔名覆蓋
+單字宇宙-學習單,單字變形工廠 -ight 學習單,assets/voc/worksheets/ear.webp,1000×884,101,pages/voc.html,同檔名覆蓋
+單字宇宙-學習單,單字變形工廠 ear 學習單,assets/voc/worksheets/ight.webp,1000×558,79,pages/voc.html,同檔名覆蓋
+單字宇宙-拼字打地鼠,地鼠 ,assets/voc/games/mole/moles/mole.webp,360×348,30,pages/voc.html,同檔名覆蓋
 單字宇宙-拼字打地鼠,背景 ,assets/voc/games/mole/bg.webp,1100×675,96,pages/voc.html,同檔名覆蓋
 單字宇宙-撈魚大作戰,整頁背景 ,assets/voc/games/fish/page.webp,1280×800,108,pages/voc.html,同檔名覆蓋
-單字宇宙-撈魚大作戰,海星 ,assets/voc/games/fish/starfish.webp,310×320,20,pages/voc.html,同檔名覆蓋
-單字宇宙-撈魚大作戰,海馬 ,assets/voc/games/fish/seahorse.webp,180×320,19,pages/voc.html,同檔名覆蓋
-單字宇宙-撈魚大作戰,烏龜 ,assets/voc/games/fish/turtle.webp,320×218,17,pages/voc.html,同檔名覆蓋
-單字宇宙-撈魚大作戰,獨角海豚 ,assets/voc/games/fish/narwhal.webp,320×204,14,pages/voc.html,同檔名覆蓋
-單字宇宙-撈魚大作戰,章魚 ,assets/voc/games/fish/octopus.webp,320×293,26,pages/voc.html,同檔名覆蓋
-單字宇宙-撈魚大作戰,美人魚 ,assets/voc/games/fish/mermaid.webp,258×320,26,pages/voc.html,同檔名覆蓋
+單字宇宙-撈魚大作戰,海星 ,assets/voc/games/fish/creatures/starfish.webp,310×320,20,pages/voc.html,同檔名覆蓋
+單字宇宙-撈魚大作戰,海馬 ,assets/voc/games/fish/creatures/seahorse.webp,180×320,19,pages/voc.html,同檔名覆蓋
+單字宇宙-撈魚大作戰,烏龜 ,assets/voc/games/fish/creatures/turtle.webp,320×218,17,pages/voc.html,同檔名覆蓋
+單字宇宙-撈魚大作戰,獨角海豚 ,assets/voc/games/fish/creatures/narwhal.webp,320×204,14,pages/voc.html,同檔名覆蓋
+單字宇宙-撈魚大作戰,章魚 ,assets/voc/games/fish/creatures/octopus.webp,320×293,26,pages/voc.html,同檔名覆蓋
+單字宇宙-撈魚大作戰,美人魚 ,assets/voc/games/fish/creatures/mermaid.webp,258×320,26,pages/voc.html,同檔名覆蓋
 單字宇宙-撈魚大作戰,遊戲框背景 ,assets/voc/games/fish/board.webp,1280×1200,150,pages/voc.html,同檔名覆蓋
-單字宇宙-撈魚大作戰,金魚 1,assets/voc/games/fish/goldfish1.webp,320×269,28,pages/voc.html,同檔名覆蓋
-單字宇宙-撈魚大作戰,金魚 2,assets/voc/games/fish/goldfish2.webp,320×273,27,pages/voc.html,同檔名覆蓋
-單字宇宙-撈魚大作戰,金魚 3,assets/voc/games/fish/goldfish3.webp,320×287,27,pages/voc.html,同檔名覆蓋
-單字宇宙-氣球爆爆樂,氣球 1,assets/voc/games/balloons/balloon1.webp,219×300,15,pages/voc.html,同檔名覆蓋
-單字宇宙-氣球爆爆樂,氣球 2,assets/voc/games/balloons/balloon2.webp,230×300,15,pages/voc.html,同檔名覆蓋
-單字宇宙-氣球爆爆樂,氣球 3,assets/voc/games/balloons/balloon3.webp,175×300,14,pages/voc.html,同檔名覆蓋
-單字宇宙-氣球爆爆樂,氣球 4,assets/voc/games/balloons/balloon4.webp,199×300,13,pages/voc.html,同檔名覆蓋
-單字宇宙-氣球爆爆樂,氣球 5,assets/voc/games/balloons/balloon5.webp,300×263,15,pages/voc.html,同檔名覆蓋
-單字宇宙-氣球爆爆樂,氣球 6,assets/voc/games/balloons/balloon6.webp,210×300,13,pages/voc.html,同檔名覆蓋
-單字宇宙-氣球爆爆樂,氣球 7,assets/voc/games/balloons/balloon7.webp,278×286,9,pages/voc.html,同檔名覆蓋
-單字宇宙-氣球爆爆樂,氣球 8,assets/voc/games/balloons/balloon8.webp,237×300,16,pages/voc.html,同檔名覆蓋
+單字宇宙-撈魚大作戰,金魚 1,assets/voc/games/fish/creatures/goldfish1.webp,320×269,28,pages/voc.html,同檔名覆蓋
+單字宇宙-撈魚大作戰,金魚 2,assets/voc/games/fish/creatures/goldfish2.webp,320×273,27,pages/voc.html,同檔名覆蓋
+單字宇宙-撈魚大作戰,金魚 3,assets/voc/games/fish/creatures/goldfish3.webp,320×287,27,pages/voc.html,同檔名覆蓋
+單字宇宙-氣球爆爆樂,氣球 1,assets/voc/games/balloons/items/balloon1.webp,219×300,15,pages/voc.html,同檔名覆蓋
+單字宇宙-氣球爆爆樂,氣球 2,assets/voc/games/balloons/items/balloon2.webp,230×300,15,pages/voc.html,同檔名覆蓋
+單字宇宙-氣球爆爆樂,氣球 3,assets/voc/games/balloons/items/balloon3.webp,175×300,14,pages/voc.html,同檔名覆蓋
+單字宇宙-氣球爆爆樂,氣球 4,assets/voc/games/balloons/items/balloon4.webp,199×300,13,pages/voc.html,同檔名覆蓋
+單字宇宙-氣球爆爆樂,氣球 5,assets/voc/games/balloons/items/balloon5.webp,300×263,15,pages/voc.html,同檔名覆蓋
+單字宇宙-氣球爆爆樂,氣球 6,assets/voc/games/balloons/items/balloon6.webp,210×300,13,pages/voc.html,同檔名覆蓋
+單字宇宙-氣球爆爆樂,氣球 7,assets/voc/games/balloons/items/balloon7.webp,278×286,9,pages/voc.html,同檔名覆蓋
+單字宇宙-氣球爆爆樂,氣球 8,assets/voc/games/balloons/items/balloon8.webp,237×300,16,pages/voc.html,同檔名覆蓋
 單字宇宙-氣球爆爆樂,背景 ,assets/voc/games/balloons/bg.webp,1280×1200,49,pages/voc.html,同檔名覆蓋
-單字宇宙-角色/賽車,奶奶車,assets/voc/a1249e3571.webp,320×320,13,pages/voc.html,同檔名覆蓋
-單字宇宙-角色/賽車,奶奶車賽道相關圖,assets/voc/51b045d5e3.webp,720×252,4,pages/voc.html,同檔名覆蓋
-單字宇宙-角色/賽車,寵物角色（沮喪）,assets/voc/1480cf4b1f.webp,290×300,17,pages/voc.html,同檔名覆蓋
-單字宇宙-角色/賽車,寵物角色（開心）,assets/voc/6bec2d7f8b.webp,290×300,16,pages/voc.html,同檔名覆蓋
-單字宇宙-角色/賽車,恐龍車賽道相關圖,assets/voc/0eece0e56e.webp,720×252,16,pages/voc.html,同檔名覆蓋
-單字宇宙-角色/賽車,騎恐龍車,assets/voc/44a0e83f2d.webp,320×320,16,pages/voc.html,同檔名覆蓋
-單字宇宙-賽車,小貨車（行駛中）,assets/voc/cdab1f8116.webp,320×336,16,pages/voc.html,同檔名覆蓋
-單字宇宙-賽車,小貨車（賽道背景）,assets/voc/aaab047ad9.webp,540×600,33,pages/voc.html,同檔名覆蓋；地平線位置要相同
-單字宇宙-賽車,小貨車（選車圖）,assets/voc/c4a731d412.webp,150×151,7,pages/voc.html,同檔名覆蓋
-單字宇宙-賽車,極速賽車（行駛中）,assets/voc/2523fe0a21.webp,320×218,13,pages/voc.html,同檔名覆蓋
-單字宇宙-賽車,極速賽車（賽道背景）,assets/voc/0eacef3de9.webp,540×600,25,pages/voc.html,同檔名覆蓋；地平線位置要相同
-單字宇宙-賽車,極速賽車（選車圖）,assets/voc/ba20bc07a4.webp,150×155,6,pages/voc.html,同檔名覆蓋
-單字宇宙-賽車,紅色小車（行駛中）,assets/voc/0e2850b574.webp,320×317,17,pages/voc.html,同檔名覆蓋
-單字宇宙-賽車,紅色小車（賽道背景）,assets/voc/6760ea88c8.webp,540×600,34,pages/voc.html,同檔名覆蓋；地平線位置要相同
-單字宇宙-賽車,紅色小車（選車圖）,assets/voc/d127498197.webp,150×155,6,pages/voc.html,同檔名覆蓋
-單字宇宙-賽車,越野車（行駛中）,assets/voc/2dedda1edc.webp,320×359,19,pages/voc.html,同檔名覆蓋
-單字宇宙-賽車,越野車（賽道背景）,assets/voc/b36ec488f9.webp,540×600,37,pages/voc.html,同檔名覆蓋；地平線位置要相同
-單字宇宙-賽車,越野車（選車圖）,assets/voc/21667c8354.webp,150×152,6,pages/voc.html,同檔名覆蓋
-單字宇宙-賽車,騎恐龍（賽道背景）,assets/voc/9fd1aa6c46.webp,540×600,39,pages/voc.html,同檔名覆蓋；地平線位置要相同
-單字宇宙-賽車,黃色計程車（行駛中）,assets/voc/b1cfa34cdf.webp,320×306,14,pages/voc.html,同檔名覆蓋
-單字宇宙-賽車,黃色計程車（賽道背景）,assets/voc/758e2baa51.webp,540×600,29,pages/voc.html,同檔名覆蓋；地平線位置要相同
-單字宇宙-賽車,黃色計程車（選車圖）,assets/voc/1047403f26.webp,150×155,6,pages/voc.html,同檔名覆蓋
+單字宇宙-角色/賽車,奶奶車,assets/voc/race/granny-car.webp,320×320,13,pages/voc.html,同檔名覆蓋
+單字宇宙-角色/賽車,奶奶車賽道相關圖,assets/voc/race/granny-scene.webp,720×252,4,pages/voc.html,同檔名覆蓋
+單字宇宙-角色/賽車,寵物角色（沮喪）,assets/voc/characters/hf-sad.webp,290×300,17,pages/voc.html,同檔名覆蓋
+單字宇宙-角色/賽車,寵物角色（開心）,assets/voc/characters/hf-happy.webp,290×300,16,pages/voc.html,同檔名覆蓋
+單字宇宙-角色/賽車,恐龍車賽道相關圖,assets/voc/race/dino-scene.webp,720×252,16,pages/voc.html,同檔名覆蓋
+單字宇宙-角色/賽車,騎恐龍車,assets/voc/race/dino-car.webp,320×320,16,pages/voc.html,同檔名覆蓋
+單字宇宙-賽車,小貨車（行駛中）,assets/voc/race/truck-drive.webp,320×336,16,pages/voc.html,同檔名覆蓋
+單字宇宙-賽車,小貨車（賽道背景）,assets/voc/race/truck-road.webp,540×600,33,pages/voc.html,同檔名覆蓋；地平線位置要相同
+單字宇宙-賽車,小貨車（選車圖）,assets/voc/race/truck-select.webp,150×151,7,pages/voc.html,同檔名覆蓋
+單字宇宙-賽車,極速賽車（行駛中）,assets/voc/race/sport-drive.webp,320×218,13,pages/voc.html,同檔名覆蓋
+單字宇宙-賽車,極速賽車（賽道背景）,assets/voc/race/sport-road.webp,540×600,25,pages/voc.html,同檔名覆蓋；地平線位置要相同
+單字宇宙-賽車,極速賽車（選車圖）,assets/voc/race/sport-select.webp,150×155,6,pages/voc.html,同檔名覆蓋
+單字宇宙-賽車,紅色小車（行駛中）,assets/voc/race/sedan-drive.webp,320×317,17,pages/voc.html,同檔名覆蓋
+單字宇宙-賽車,紅色小車（賽道背景）,assets/voc/race/sedan-road.webp,540×600,34,pages/voc.html,同檔名覆蓋；地平線位置要相同
+單字宇宙-賽車,紅色小車（選車圖）,assets/voc/race/sedan-select.webp,150×155,6,pages/voc.html,同檔名覆蓋
+單字宇宙-賽車,越野車（行駛中）,assets/voc/race/suv-drive.webp,320×359,19,pages/voc.html,同檔名覆蓋
+單字宇宙-賽車,越野車（賽道背景）,assets/voc/race/suv-road.webp,540×600,37,pages/voc.html,同檔名覆蓋；地平線位置要相同
+單字宇宙-賽車,越野車（選車圖）,assets/voc/race/suv-select.webp,150×152,6,pages/voc.html,同檔名覆蓋
+單字宇宙-賽車,騎恐龍（賽道背景）,assets/voc/race/dino-road.webp,540×600,39,pages/voc.html,同檔名覆蓋；地平線位置要相同
+單字宇宙-賽車,黃色計程車（行駛中）,assets/voc/race/taxi-drive.webp,320×306,14,pages/voc.html,同檔名覆蓋
+單字宇宙-賽車,黃色計程車（賽道背景）,assets/voc/race/taxi-road.webp,540×600,29,pages/voc.html,同檔名覆蓋；地平線位置要相同
+單字宇宙-賽車,黃色計程車（選車圖）,assets/voc/race/taxi-select.webp,150×155,6,pages/voc.html,同檔名覆蓋
 地圖,社會 7a 地圖,subjects/social/social-map-7a.jpg,1344×756,674,subjects/subjects.json,同檔名覆蓋（1344×756）
 地圖,社會 7b 地圖,subjects/social/social-map-7b.jpg,1344×756,711,subjects/subjects.json,同檔名覆蓋（1344×756）
 地圖,社會 8a 地圖,subjects/social/social-map-8a.jpg,1344×756,711,subjects/subjects.json,同檔名覆蓋（1344×756）
@@ -61,57 +61,57 @@
 地圖,社會 9a 地圖,subjects/social/social-map-9a.jpg,1344×756,701,subjects/subjects.json,同檔名覆蓋（1344×756）
 地圖,社會 9b 地圖,subjects/social/social-map-9b.jpg,1344×756,720,subjects/subjects.json,同檔名覆蓋（1344×756）
 地圖,聖誕地圖（舊檔）,subjects/english/xmas-map.jpg,1280×720,580,目前程式未引用,確認後可刪
-地圖,聖誕村地圖,assets/xmas/1b421b8814.webp,1280×720,193,subjects/subjects.json、pages/xmas-tree.html,同檔名覆蓋；小屋位置改了要一起改座標
+地圖,聖誕村地圖,assets/xmas/village.webp,1280×720,193,subjects/subjects.json、pages/xmas-tree.html,同檔名覆蓋；小屋位置改了要一起改座標
 地圖,英文孔廟冒險島地圖,subjects/english/temple-map.png,1672×941,3411,index.html；關卡座標在 js/maps/medieval.js,同檔名覆蓋
 寵物,36 張（逐檔不列出）,assets/pets/,,2031,js/pet/catalog.js 自動讀取,放進資料夾即新增；換圖用同主檔名
 網站,分享連結預覽圖,assets/img/og-image.jpg,1200×630,733,index.html,同檔名覆蓋
-聖誕村,未使用的圖,assets/xmas/0a1bc85f9b.webp,200×200,11,目前程式未引用,確認後可刪
-聖誕村,未使用的圖,assets/xmas/18c0c1e901.webp,200×200,7,目前程式未引用,確認後可刪
-聖誕村,未使用的圖,assets/xmas/2ea22ea7c8.webp,200×200,9,目前程式未引用,確認後可刪
-聖誕村,未使用的圖,assets/xmas/30d60202b5.webp,200×200,10,目前程式未引用,確認後可刪
-聖誕村,未使用的圖,assets/xmas/39b027e998.webp,200×200,13,目前程式未引用,確認後可刪
-聖誕村,未使用的圖,assets/xmas/415b208a0d.webp,200×200,8,目前程式未引用,確認後可刪
-聖誕村,未使用的圖,assets/xmas/55ee531c31.webp,200×200,9,目前程式未引用,確認後可刪
-聖誕村,未使用的圖,assets/xmas/74a2267bcb.webp,200×200,8,目前程式未引用,確認後可刪
-聖誕村,未使用的圖,assets/xmas/822f0a8f2d.webp,200×200,9,目前程式未引用,確認後可刪
-聖誕村,未使用的圖,assets/xmas/88e665b540.webp,200×200,9,目前程式未引用,確認後可刪
-聖誕村,未使用的圖,assets/xmas/9203b545f5.webp,200×200,14,目前程式未引用,確認後可刪
-聖誕村,未使用的圖,assets/xmas/99ea514f79.webp,200×200,9,目前程式未引用,確認後可刪
-聖誕村,未使用的圖,assets/xmas/a21b2dc962.webp,200×200,10,目前程式未引用,確認後可刪
-聖誕村,未使用的圖,assets/xmas/a319528b87.webp,200×200,11,目前程式未引用,確認後可刪
-聖誕村,未使用的圖,assets/xmas/a620a9284e.webp,200×200,11,目前程式未引用,確認後可刪
-聖誕村,未使用的圖,assets/xmas/a8210c9315.webp,200×200,7,目前程式未引用,確認後可刪
-聖誕村,未使用的圖,assets/xmas/c0aba47150.webp,200×200,13,目前程式未引用,確認後可刪
-聖誕村,未使用的圖,assets/xmas/cb198a8734.webp,200×200,10,目前程式未引用,確認後可刪
-聖誕村-聖誕樹,aurora,assets/xmas/b0c384ad76.webp,483×640,98,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-聖誕樹,cream,assets/xmas/82d4d9fe86.webp,433×640,53,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-聖誕樹,crystal,assets/xmas/c8f87ece0f.webp,433×640,73,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-聖誕樹,gold,assets/xmas/245055ebf2.webp,464×640,90,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-聖誕樹,macaron,assets/xmas/5485951999.webp,421×640,65,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-聖誕樹,rainbow,assets/xmas/2625e8e506.webp,413×640,53,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-聖誕樹,red,assets/xmas/1c5c4f7de0.webp,451×640,80,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-聖誕樹,rose,assets/xmas/3e60174fd4.webp,443×640,75,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-聖誕樹,snow,assets/xmas/5249552862.webp,422×640,82,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-聖誕樹,sparkle,assets/xmas/1b8dfd6c3b.webp,455×640,82,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-聖誕樹,starry,assets/xmas/07774df8eb.webp,444×640,91,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-聖誕樹,寫實風聖誕樹,assets/xmas/3c303adeec.webp,832×1248,130,pages/xmas-tree.html,同檔名覆蓋
-聖誕村-聖誕樹,預設松綠樹（去背）,assets/xmas/6474ab47f0.webp,416×624,39,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-裝飾品,偷咬餅乾柴,assets/xmas/f3470307b3.webp,200×200,13,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-裝飾品,加班薑餅人,assets/xmas/914a4ff3ca.webp,200×200,10,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-裝飾品,厭世胖橘貓,assets/xmas/f4bef2317e.webp,200×200,9,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-裝飾品,墨鏡酷雪人,assets/xmas/c7acc00599.webp,200×200,9,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-裝飾品,拐杖糖,assets/xmas/ec1e9d7ec8.webp,200×200,12,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-裝飾品,松果紅果,assets/xmas/7ad094ab5c.webp,200×200,15,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-裝飾品,毛衣恐龍,assets/xmas/b704458151.webp,200×200,13,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-裝飾品,溫暖燭光,assets/xmas/972d4b9cb0.webp,200×200,8,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-裝飾品,發光小幽靈,assets/xmas/3a945a0c31.webp,200×200,13,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-裝飾品,禮物盒,assets/xmas/8b0fee8b6a.webp,200×200,12,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-裝飾品,紅金玻璃球,assets/xmas/0a816d4581.webp,200×200,8,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-裝飾品,絲絨紅緞帶,assets/xmas/a686bb1701.webp,200×200,13,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-裝飾品,翻白眼馴鹿,assets/xmas/1e05d52912.webp,200×200,14,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-裝飾品,薑餅人,assets/xmas/9d79901656.webp,200×200,11,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-裝飾品,迷你珍奶,assets/xmas/966851a05d.webp,200×200,8,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-裝飾品,金色雪花,assets/xmas/37c322508b.webp,200×200,20,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-裝飾品,飛天小豬,assets/xmas/c2a5a5b0e5.webp,200×200,12,js/events/xmas-tree-data.js,同檔名覆蓋
-聖誕村-裝飾品,香檳金星芒,assets/xmas/43ee3e70e7.webp,200×200,10,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村,未使用的圖,assets/xmas/unused/portrait-01.webp,200×200,11,目前程式未引用,確認後可刪
+聖誕村,未使用的圖,assets/xmas/unused/portrait-02.webp,200×200,7,目前程式未引用,確認後可刪
+聖誕村,未使用的圖,assets/xmas/unused/portrait-03.webp,200×200,9,目前程式未引用,確認後可刪
+聖誕村,未使用的圖,assets/xmas/unused/portrait-04.webp,200×200,10,目前程式未引用,確認後可刪
+聖誕村,未使用的圖,assets/xmas/unused/portrait-05.webp,200×200,13,目前程式未引用,確認後可刪
+聖誕村,未使用的圖,assets/xmas/unused/portrait-06.webp,200×200,8,目前程式未引用,確認後可刪
+聖誕村,未使用的圖,assets/xmas/unused/portrait-07.webp,200×200,9,目前程式未引用,確認後可刪
+聖誕村,未使用的圖,assets/xmas/unused/portrait-08.webp,200×200,8,目前程式未引用,確認後可刪
+聖誕村,未使用的圖,assets/xmas/unused/portrait-09.webp,200×200,9,目前程式未引用,確認後可刪
+聖誕村,未使用的圖,assets/xmas/unused/portrait-10.webp,200×200,9,目前程式未引用,確認後可刪
+聖誕村,未使用的圖,assets/xmas/unused/portrait-11.webp,200×200,14,目前程式未引用,確認後可刪
+聖誕村,未使用的圖,assets/xmas/unused/portrait-12.webp,200×200,9,目前程式未引用,確認後可刪
+聖誕村,未使用的圖,assets/xmas/unused/portrait-13.webp,200×200,10,目前程式未引用,確認後可刪
+聖誕村,未使用的圖,assets/xmas/unused/portrait-14.webp,200×200,11,目前程式未引用,確認後可刪
+聖誕村,未使用的圖,assets/xmas/unused/portrait-15.webp,200×200,11,目前程式未引用,確認後可刪
+聖誕村,未使用的圖,assets/xmas/unused/portrait-16.webp,200×200,7,目前程式未引用,確認後可刪
+聖誕村,未使用的圖,assets/xmas/unused/portrait-17.webp,200×200,13,目前程式未引用,確認後可刪
+聖誕村,未使用的圖,assets/xmas/unused/portrait-18.webp,200×200,10,目前程式未引用,確認後可刪
+聖誕村-聖誕樹,aurora,assets/xmas/trees/aurora.webp,483×640,98,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-聖誕樹,cream,assets/xmas/trees/cream.webp,433×640,53,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-聖誕樹,crystal,assets/xmas/trees/crystal.webp,433×640,73,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-聖誕樹,gold,assets/xmas/trees/gold.webp,464×640,90,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-聖誕樹,macaron,assets/xmas/trees/macaron.webp,421×640,65,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-聖誕樹,rainbow,assets/xmas/trees/rainbow.webp,413×640,53,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-聖誕樹,red,assets/xmas/trees/red.webp,451×640,80,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-聖誕樹,rose,assets/xmas/trees/rose.webp,443×640,75,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-聖誕樹,snow,assets/xmas/trees/snow.webp,422×640,82,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-聖誕樹,sparkle,assets/xmas/trees/sparkle.webp,455×640,82,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-聖誕樹,starry,assets/xmas/trees/starry.webp,444×640,91,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-聖誕樹,寫實風聖誕樹,assets/xmas/trees/realistic.webp,832×1248,130,pages/xmas-tree.html,同檔名覆蓋
+聖誕村-聖誕樹,預設松綠樹（去背）,assets/xmas/trees/pine.webp,416×624,39,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-裝飾品,偷咬餅乾柴,assets/xmas/ornaments/shiba.webp,200×200,13,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-裝飾品,加班薑餅人,assets/xmas/ornaments/office_ginger.webp,200×200,10,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-裝飾品,厭世胖橘貓,assets/xmas/ornaments/cat.webp,200×200,9,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-裝飾品,墨鏡酷雪人,assets/xmas/ornaments/snowman.webp,200×200,9,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-裝飾品,拐杖糖,assets/xmas/ornaments/candy.webp,200×200,12,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-裝飾品,松果紅果,assets/xmas/ornaments/wreath.webp,200×200,15,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-裝飾品,毛衣恐龍,assets/xmas/ornaments/stocking.webp,200×200,13,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-裝飾品,溫暖燭光,assets/xmas/ornaments/bell.webp,200×200,8,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-裝飾品,發光小幽靈,assets/xmas/ornaments/ghost.webp,200×200,13,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-裝飾品,禮物盒,assets/xmas/ornaments/gift.webp,200×200,12,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-裝飾品,紅金玻璃球,assets/xmas/ornaments/bauble_red.webp,200×200,8,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-裝飾品,絲絨紅緞帶,assets/xmas/ornaments/bow.webp,200×200,13,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-裝飾品,翻白眼馴鹿,assets/xmas/ornaments/reindeer.webp,200×200,14,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-裝飾品,薑餅人,assets/xmas/ornaments/gingerbread.webp,200×200,11,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-裝飾品,迷你珍奶,assets/xmas/ornaments/bauble_gold.webp,200×200,8,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-裝飾品,金色雪花,assets/xmas/ornaments/snowflake.webp,200×200,20,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-裝飾品,飛天小豬,assets/xmas/ornaments/pig.webp,200×200,12,js/events/xmas-tree-data.js,同檔名覆蓋
+聖誕村-裝飾品,香檳金星芒,assets/xmas/ornaments/star_light.webp,200×200,10,js/events/xmas-tree-data.js,同檔名覆蓋
 雜項,沒有內容的殘留檔,assets/img/arc-pond,,0,目前程式未引用,確認後可刪

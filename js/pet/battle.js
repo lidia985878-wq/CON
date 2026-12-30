@@ -489,13 +489,22 @@ function drawRoomAcc(ctx, id, at) {
   if (id === "maid_headband") { R(-15, top + 2, 30, 3, "#3e3440"); for (let x = -13; x < 12; x += 7) R(x, top - 3, 5, 5, "#fff"); return; }
   const spot = { hat: [0, top - 5, 18], crown: [0, top - 5, 17], bow: [13 * hw, top + 6, 13], flower: [13 * hw, top + 6, 13], glasses: [0, eye, 18 * hw], scarf: [0, neck, 15], book: [0, neck, 14], star: [18 * hw, top, 13] }[id];
   const a = ACC_CATALOG.find(x => x.id === id);
-  if (!spot || !a) return;
+  if (!a) return;
+  if (a.img) {
+    const im = drawRoomAcc.cache[id] || (drawRoomAcc.cache[id] = Object.assign(new Image(), { src: a.img }));
+    const [x, y, size] = spot || [0, top - 5, 18];
+    if (im.complete && im.naturalWidth) ctx.drawImage(im, x - size / 2, y - size / 2, size, size);
+    return;
+  }
+  if (!spot) return;
   ctx.fillStyle = "#000";
   ctx.font = spot[2] + "px serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(a.emoji, spot[0], spot[1]);
 }
+
+drawRoomAcc.cache = {};
 
 function spawnPrParticles(x, y, char, count) {
   for (let i = 0; i < count; i++) {

@@ -1,0 +1,67 @@
+{
+ "ornaments": {
+  "bauble_red": {
+   "name": "紅金玻璃球"
+  },
+  "bauble_gold": {
+   "name": "迷你珍奶"
+  },
+  "bow": {
+   "name": "絲絨紅緞帶"
+  },
+  "candy": {
+   "name": "拐杖糖"
+  },
+  "snowman": {
+   "name": "墨鏡酷雪人"
+  },
+  "gingerbread": {
+   "name": "薑餅人"
+  },
+  "bell": {
+   "name": "溫暖燭光"
+  },
+  "snowflake": {
+   "name": "金色雪花"
+  },
+  "star_light": {
+   "name": "香檳金星芒"
+  },
+  "gift": {
+   "name": "禮物盒"
+  },
+  "stocking": {
+   "name": "毛衣恐龍"
+  },
+  "wreath": {
+   "name": "松果紅果"
+  },
+  "office_ginger": {
+   "name": "加班薑餅人",
+   "rare": true
+  },
+  "shiba": {
+   "name": "偷咬餅乾柴",
+   "rare": true
+  },
+  "cat": {
+   "name": "厭世胖橘貓",
+   "rare": true
+  },
+  "reindeer": {
+   "name": "翻白眼馴鹿",
+   "rare": true
+  },
+  "pig": {
+   "name": "飛天小豬",
+   "rare": true
+  },
+  "ghost": {
+   "name": "發光小幽靈",
+   "rare": true
+  }
+ },
+ "doll": {},
+ "accessories": {},
+ "furniture": {}
+}

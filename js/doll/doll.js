@@ -64,6 +64,11 @@ const DOLL_SLOTS=[
  ["item","手持",[["none","空手",0],["scroll","竹簡",2],["lantern","燈籠",3],["brush","大毛筆",3],["sword","冒險之劍",6]]],
  ["bg","背景",[["sky","藍天",0],["temple","孔廟紅牆",4],["bamboo","竹林",4],["night","星空",6]]]
 ];
+/* 上傳 assets/doll/部位/代號.png 即可換掉內建畫法或新增款式（畫布 200×260） */
+DOLL_SLOTS.forEach(([slot,,list])=>Object.entries(ASSETS.doll[slot]||{}).forEach(([id,a])=>{if(!list.some(x=>x[0]===id))list.push([id,a.name,a.cost])}));
+/* 上傳 assets/accessories/位置/代號.png 即可換掉或新增配飾 */
+Object.entries(ASSETS.acc).forEach(([id,a])=>{const old=ACC_CATALOG.find(x=>x.id===id);if(old){old.img=a.src;return}
+ ACC_CATALOG.push({id,emoji:"🎁",name:a.name,img:a.src});WEAR_SLOTS.find(x=>x[0]===a.slot)[2].push(id)});
 const DOLL_DEFAULT=Object.fromEntries(DOLL_SLOTS.map(([k,,list])=>[k,list[0][0]]));
 const dollData=()=>{const d=progress.doll=progress.doll||{owned:[],wear:{}};d.owned=d.owned||[];d.wear={...DOLL_DEFAULT,...d.wear};return d};
 const dollColor=(slot,id)=>(DOLL_SLOTS.find(x=>x[0]===slot)[2].find(x=>x[0]===id)||DOLL_SLOTS.find(x=>x[0]===slot)[2][0])[3];
@@ -113,7 +118,9 @@ function dollSVG(wear,viewBox="0 0 200 260",cls="doll"){
   brush:LINE("M126 214L164 118","#8a5533",7)+P("M131 208Q112 226 114 244Q134 238 137 218Z","#2b2b33"),
   sword:P("M143 170L164 92L174 80L174 96L153 173Z","#d5deea",'stroke="#7b879a" stroke-width="2"')+LINE("M132 166L164 176","#d9a94f",7)+LINE("M144 176L139 192","#7a4a2a",7)}[w.item];
  const hands=w.item==="none"?"":w.top==="robe"?circ(144,180,8,skin):circ(141,176,8,skin);
- return `<svg class="${cls}" viewBox="${viewBox}" role="img" aria-label="我的角色">${bg}${back}${legs}${bottom}${shoe(77,shoeColor)}${shoe(101,shoeColor)}${top}${head}${face}${front}${hat}${item}${hands}</svg>`;
+ const up=(slot,drawn)=>{const a=ASSETS.doll[slot]?.[w[slot]];return a?`<image href="${a.src}" width="200" height="260"/>`:drawn};
+ const shoes=up("shoes",shoe(77,shoeColor)+shoe(101,shoeColor));
+ return `<svg class="${cls}" viewBox="${viewBox}" role="img" aria-label="我的角色">${up("bg",bg)}${ASSETS.doll.hair?.[w.hair]?"":back}${legs}${up("bottom",bottom)}${shoes}${up("top",top)}${head}${up("face",face)}${up("hair",front)}${up("hat",hat)}${up("item",item)}${hands}</svg>`;
 }
 
 let dollTab="me", dollFromRoom=false;

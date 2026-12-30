@@ -1,0 +1,33 @@
+name: 整理素材
+on:
+  push:
+    branches: [main]
+    paths: ["assets/**", "subjects/**", "config/asset-labels.json", "tools/assets.py"]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: assets
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: pip install pillow
+      - run: python3 tools/assets.py
+      - name: 提交整理結果
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A assets subjects
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "自動整理素材"
+          git pull --rebase
+          git push
+          # 機器人的提交不會自動發布網站，這裡手動要求重建
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "::warning::請到 Settings → Pages 確認網站是否已更新"

@@ -1,29 +1,11 @@
 /* 聖誕村（pages/xmas-tree.html）的聖誕樹圖片清單與村莊地圖上的畫法 */
 /* 路徑從網站根目錄起算 */
-const XM_TREE_SRC={"gold": "assets/xmas/245055ebf2.webp", "macaron": "assets/xmas/5485951999.webp", "aurora": "assets/xmas/b0c384ad76.webp", "cream": "assets/xmas/82d4d9fe86.webp", "snow": "assets/xmas/5249552862.webp", "red": "assets/xmas/1c5c4f7de0.webp", "rose": "assets/xmas/3e60174fd4.webp", "rainbow": "assets/xmas/2625e8e506.webp", "crystal": "assets/xmas/c8f87ece0f.webp", "sparkle": "assets/xmas/1b8dfd6c3b.webp", "starry": "assets/xmas/07774df8eb.webp"};
-const XM_TREE_CUT='assets/xmas/6474ab47f0.webp'; // 沒有專屬圖片的基底（經典松綠）
-const XM_ORNAMENTS=[
- ['bauble_red','紅金玻璃球','assets/xmas/0a816d4581.webp'],
- ['bauble_gold','迷你珍奶','assets/xmas/966851a05d.webp'],
- ['bow','絲絨紅緞帶','assets/xmas/a686bb1701.webp'],
- ['candy','拐杖糖','assets/xmas/ec1e9d7ec8.webp'],
- ['snowman','墨鏡酷雪人','assets/xmas/c7acc00599.webp'],
- ['gingerbread','薑餅人','assets/xmas/9d79901656.webp'],
- ['bell','溫暖燭光','assets/xmas/972d4b9cb0.webp'],
- ['snowflake','金色雪花','assets/xmas/37c322508b.webp'],
- ['star_light','香檳金星芒','assets/xmas/43ee3e70e7.webp'],
- ['gift','禮物盒','assets/xmas/8b0fee8b6a.webp'],
- ['stocking','毛衣恐龍','assets/xmas/b704458151.webp'],
- ['wreath','松果紅果','assets/xmas/7ad094ab5c.webp'],
- ['office_ginger','加班薑餅人','assets/xmas/914a4ff3ca.webp'],
- ['shiba','偷咬餅乾柴','assets/xmas/f3470307b3.webp'],
- ['cat','厭世胖橘貓','assets/xmas/f4bef2317e.webp'],
- ['reindeer','翻白眼馴鹿','assets/xmas/1e05d52912.webp'],
- ['pig','飛天小豬','assets/xmas/c2a5a5b0e5.webp'],
- ['ghost','發光小幽靈','assets/xmas/3a945a0c31.webp'],
-];
-/* 稀有裝飾（抽獎與加碼掉落用）。學生寵物不是聖誕樹裝飾品，請勿加進清單 */
-const XM_RARE=['office_ginger','shiba','cat','reindeer','pig','ghost'];
+const XM_TREE_SRC={"gold": "assets/xmas/trees/gold.webp", "macaron": "assets/xmas/trees/macaron.webp", "aurora": "assets/xmas/trees/aurora.webp", "cream": "assets/xmas/trees/cream.webp", "snow": "assets/xmas/trees/snow.webp", "red": "assets/xmas/trees/red.webp", "rose": "assets/xmas/trees/rose.webp", "rainbow": "assets/xmas/trees/rainbow.webp", "crystal": "assets/xmas/trees/crystal.webp", "sparkle": "assets/xmas/trees/sparkle.webp", "starry": "assets/xmas/trees/starry.webp"};
+const XM_TREE_CUT='assets/xmas/trees/pine.webp'; // 沒有專屬圖片的基底（經典松綠）
+/* 裝飾品清單由 assets/xmas/ornaments/ 自動產生；名稱與稀有度在 config/asset-labels.json */
+const XM_ORNAMENTS=ASSETS.ornaments.map(([id,name,src])=>[id,name,src]);
+/* 稀有裝飾（抽獎與加碼掉落用）。學生寵物不是聖誕樹裝飾品 */
+const XM_RARE=ASSETS.ornaments.filter(o=>o[3]).map(o=>o[0]);
 
 /* 在 400×460 的座標上畫樹；lit 為 false 時不畫燈串、光暈與光芒 */
 function xmPaintTree(cv, { base, cut, decorations, lit }, time) {

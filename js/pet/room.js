@@ -16,6 +16,12 @@ const PR_FURNITURE = [
   { id: "bowl", name: "美食飼料碗", icon: "🥣", cost: 2, x: 46, y: 186, w: 36, h: 20 },
   { id: "toy", name: "毛線球", icon: "🧶", cost: 3, x: 210, y: 192, w: 26, h: 22 }
 ];
+/* 上傳 assets/furniture/代號.png 即可換圖示或新增家具 */
+Object.entries(ASSETS.furniture).forEach(([id, a]) => {
+  const old = PR_FURNITURE.find(f => f.id === id);
+  if (old) old.img = a.src;
+  else PR_FURNITURE.push({ id, name: a.name, icon: "🎁", cost: a.cost, img: a.src });
+});
 
 let prState = {
   raf: null,
@@ -172,7 +178,7 @@ function renderDecoGrid() {
       const owned = pr.ownedFurn.includes(f.id);
       const placed = pr.placedFurn.includes(f.id);
       return `<button class="pr-deco-item ${placed ? "placed" : ""}" onclick="toggleOrBuyFurn('${f.id}')">
-        <div class="d-top"><span>${f.icon} ${f.name}</span><span>${placed ? "✓已擺放" : (owned ? "擺放" : "")}</span></div>
+        <div class="d-top"><span>${f.img ? `<img src="${f.img}" alt="" style="width:1.6em;height:1.6em;object-fit:contain;vertical-align:middle">` : f.icon} ${f.name}</span><span>${placed ? "✓已擺放" : (owned ? "擺放" : "")}</span></div>
         <div class="d-cost">${owned ? (placed ? "點擊收起" : "點擊擺上") : `需要 ${f.cost} ★ ${avail < f.cost ? "(不足)" : ""}`}</div>
         <div class="fx-tag">全隊：${fxText(FURN_FX[f.id])}</div>
       </button>`;
