@@ -36,7 +36,7 @@ function decorateBattle() {
   const b = battle, box = $("monMoves"), view = $("otherView"), row = view.querySelector(".mon-row");
   if (!b || !row || !box || !box.querySelector("[data-act]") && !b.over) return;
   const me = b.team[b.cur], t = monType(me.id), mult = monMult(t, monType(b.foe.id));
-  const tip = { atk: "普通攻擊：放心進攻", type: "屬性攻擊：留意相剋，可換人", charge: "蓄力中：用屬性技打斷！", burst: "重擊來了：防禦可反擊！", stunned: "對手暈眩：全力進攻" }[b.intent];
+  const tip = { atk: "普通攻擊：放心進攻", type: "屬性攻擊：留意相剋，可換人", charge: "蓄力中：用屬性技打斷！", burst: "重擊來了：防禦可反擊！", stunned: "對手暈眩：全力進攻", skill: "招式預告：看清楚名稱再應對" }[b.intent];
   view.querySelector(".bx-status")?.remove();
   row.insertAdjacentHTML("beforebegin", `<div class="bx-status" data-intent="${b.over ? "" : b.intent}">
     <span>回合 ${(b.turn || 0) + 1}</span><span class="bx-pips" aria-label="能量 ${b.energy}">${[0, 1, 2].map(i => `<i class="${i < b.energy ? "on" : ""}"></i>`).join("")}</span>

@@ -10,14 +10,17 @@ const MBTI_Q=[
  [["做決定時看重","合不合理","大家的感受"],["朋友煩惱時","幫忙分析","先陪伴安慰"],["比賽規則有爭議","照規則判","看情況體諒"]],
  [["寫作業習慣","先排計畫","有靈感再做"],["出門旅行","行程排好","走到哪玩到哪"],["書桌通常","固定歸位","亂中有序"]]];
 const traitLv=c=>progress?.trait?.[c]||0;
-function traitAtk(me,b){
-  let m=1+.02*traitLv("E");
-  if(Math.random()<.04*traitLv("S"))m*=1.3;
-  if(b.foeHp>b.foeMax*.7)m*=1+.02*traitLv("N");
-  if(b.foeHp>b.foeMax/2)m*=1+.02*traitLv("T");
-  if((me.hp??me.max)<me.max/2)m*=1+.03*traitLv("F");
-  return m*(1+(Math.random()*.05-.01)*traitLv("P"));
+/* lv＝特質等級表；enemy、self＝對方與自己的剩餘 HP 比例。玩家與野生寵物共用 */
+function traitMul(lv,enemy,self){
+  const n=c=>lv?.[c]||0;
+  let m=1+.02*n("E");
+  if(Math.random()<.04*n("S"))m*=1.3;
+  if(enemy>.7)m*=1+.02*n("N");
+  if(enemy>.5)m*=1+.02*n("T");
+  if(self<.5)m*=1+.03*n("F");
+  return m*(1+(Math.random()*.05-.01)*n("P"));
 }
+const traitAtk=(me,b)=>traitMul(progress?.trait,b.foeHp/b.foeMax,(me.hp??me.max)/me.max);
 const traitDef=()=>1-.02*(traitLv("I")+traitLv("J"));
 /* 答對率 80% 以上 +2、50% 以上 +1；只套用在自己的寵物，野生寵物不受影響 */
 function aptBonus(st,k){
