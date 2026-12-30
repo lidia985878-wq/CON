@@ -57,7 +57,7 @@ function swRound(){
    if(lock||!bonusActive||token!==swToken)return;
    const r=ar.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;
    swAt(ar,"slip",X,Y,SW_TOOL[m][0].map(p=>p[0]).join("")).style.fontSize=SW_TOOL[m][3];
-   if(word!==tgt.en){swCombo=0;swScore(-2);b.disabled=true;b.style.opacity=.35;swAt(ar,"fx",X,Y,"💫");return}
+   if(word!==tgt.en){swCombo=0;swScore(-2);b.disabled=true;b.style.opacity=.35;swAt(ar,"fx",X,Y,`💫 -${BONUS_PENALTY}秒`);bonusPenalty();return}
    lock=true;const pts=(swCombo>=3?15:10)*(star?2:1);swCombo++;swScore(pts,true);tryPetDrop(false);
    b.style.visibility="hidden";
    if(m==="roach")swAt(ar,Math.random()<.5?"splat":"rise",X,Y,"");

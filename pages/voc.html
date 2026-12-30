@@ -84,6 +84,7 @@ body.sea-bg .top,body.sea-bg .tag{background:var(--card);border-radius:12px;padd
 #pad .row{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 6px .8fr 1.2fr;gap:6px;align-items:end}
 #pad .row button{min-width:0;padding:0;height:92px;font-weight:900;line-height:1.3}
 #bl,#br{font-size:2rem}#pad .row #brk{height:70px;font-size:.9rem}#pad .row #gas{height:108px;font-size:1.15rem;border-radius:28px}
+@media(orientation:landscape) and (max-height:560px){#rw{display:grid;max-width:900px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:12px}#rw>.top{grid-column:1/-1}#rw #cv{grid-column:1;grid-row:2/6;height:100%!important;margin:0}#rw #pm,#rw #fb,#rw #co,#rw #pad{grid-column:2}#rw #pad{align-self:end}#rw #wh{visibility:hidden}#rw #pm{font-size:1.2rem!important}}
 </style></head><body><div id="app"></div>
 <script src="../assets/manifest.js"></script>
 <script>
@@ -186,14 +187,14 @@ ${Object.keys(CAT).map(k=>`<div class="card"><b>${CAT[k][0]} ${CAT[k][1]}</b><di
 
 /* ===== 關卡引擎 ===== */
 let G;
-function play(L,lv){useUnit(L);const all=lv==0?Object.values(LESSONS).flatMap(d=>d.mm?[]:d.w):LESSONS[L].w;let pool;
+function play(L,lv){useUnit(L);const all=lv==0?Object.values(LESSONS).flatMap(d=>d.mm?[]:d.w):LESSONS[L].w;const review=lv==0;let pool;
 if(lv==0){pool=all.filter(w=>S.wrong[w.en]);lv=1+Math.floor(Math.random()*2)}else pool=all;
 
 if(lv==8)pool=LESSONS[L].q.map(a=>({en:a[1],zh:"",q:a[0],o:a[2]}));
 if(lv==7)pool=pool.filter(w=>w.en.endsWith(SUF)&&w.en.length>SUF.length);
 if(lv==3)pool=pool.filter(w=>/^[A-Za-z]{3,}$/.test(w.en));
 const pick=sh(pool).slice(0,10);
-G={L,lv,pool:all,q:pick.map(w=>({w,need:1,miss:false})),total:pick.length,first:0,done:0,combo:0,pts:0,lock:false,zombie:!!(arguments[1]===0)};
+G={L,lv,review,paid:review||!!(CQ&&CQ.dev)||(dayCounts()[L+":"+lv]||0)<3,seen:0,pool:all,q:pick.map(w=>({w,need:1,miss:false})),total:pick.length,first:0,done:0,combo:0,pts:0,lock:false,zombie:!!(arguments[1]===0)};
 G.zombie=S._z=false;ask()}
 function ask(){if(!G.q.length)return end();const it=G.q[0],w=it.w,lv=G.lv;G.lock=false;
 const pct=Math.round(G.done/G.total*100);
@@ -212,7 +213,9 @@ function tile(i){if(G.lock)return;const t=G.tl[i];if(t.u)return;t.u=1;G.fill.pus
 function undo(){if(G.lock||!G.fill.length)return;G.fill.pop().u=0;tiles()}
 document.addEventListener("keydown",e=>{if(G&&G.lv==3&&!G.lock&&$("#q")){if(e.key=="Backspace")return undo();const i=G.tl.findIndex(t=>!t.u&&t.c==e.key.toLowerCase());if(i>=0)tile(i)}});
 function pickOpt(b,ok){if(G.lock)return;G.lock=true;b.classList.add(ok?"ok":"no");if(!ok)document.querySelectorAll(".opts button").forEach(x=>{if(x.onclick.toString().includes(",1)"))x.classList.add("ok")});judge(!!ok)}
-function judge(ok){G.lock=true;const it=G.q.shift(),w=it.w;beep(ok);if(G.lv!=1)say(w.en);
+function judge(ok){G.lock=true;const it=G.q.shift(),w=it.w;
+if(!G.review&&!it.seen){it.seen=1;if(++G.seen==Math.ceil(G.total/2)){const n=dayCounts(),k=G.L+":"+G.lv;n[k]=(n[k]||0)+1;save()}}
+beep(ok);if(G.lv!=1)say(w.en);
 if(ok){if(!it.miss){G.first++;G.combo++;let p=10+(G.combo>=5?5:0);G.pts+=p}else G.combo=0;it.need--;
  if(S.wrong[w.en]){S.wrong[w.en]--;if(S.wrong[w.en]<=0)delete S.wrong[w.en]}}
 else{it.miss=true;it.need=2;G.combo=0;S.wrong[w.en]=2}
@@ -221,10 +224,13 @@ const fb=$("#fb");fb.innerHTML=ok?(it.miss?"答對了!再練一次就消滅它 �
 if(G.lv==7)fb.innerHTML+=`<br><span class="tag">${w.en.slice(0,-SUF.length)} + ${SUF} = ${w.en}</span>`;if(G.lv==6)fb.innerHTML+=`<br><span class="tag">${CAT[w.cat][0]} ${CAT[w.cat][1]}家族:${LESSONS[G.L].w.filter(x=>x.cat==w.cat).map(x=>x.en).join("、")}</span>`;say(w.en);
 setTimeout(ask,ok?900:1900)}
 function go(f){if(!(S.tk>0))return home();S.tk--;save();f()}
-function end(){S.tk=(S.tk||0)+1;const acc=G.first/G.total,st=acc>=.9?3:acc>=.6?2:1,lucky=Math.random()<.25;const before=coins();let p=Math.round(G.pts*LV_MULT[G.lv])*(lucky?2:1);S.pts+=p;
+function dayCounts(){const day=new Date().toDateString();if(!S.daily||S.daily.d!=day)S.daily={d:day,n:{}};return S.daily.n}
+function end(){
+const paid=G.paid;
+if(paid)S.tk=(S.tk||0)+1;const acc=G.first/G.total,st=acc>=.9?3:acc>=.6?2:1,lucky=paid&&Math.random()<.25;const before=coins();let p=paid?Math.round(G.pts*LV_MULT[G.lv])*(lucky?2:1):0;S.pts+=p;
 const pr=S.prog[G.L]=S.prog[G.L]||{};pr[G.lv]=Math.max(pr[G.lv]||0,st);save();
 send({type:"level",lesson:G.L,level:G.lv,stars:st,first:G.first,total:G.total,pts:p,wrong:Object.keys(S.wrong).join("|")});
-app.innerHTML=`<div class="stars">${"⭐".repeat(st)}</div><h2 style="text-align:center">過關!</h2><div class="card" style="text-align:center">首次答對 ${G.first}/${G.total}<br>收集 <b>${p}</b> 金幣 🪙(本關 ×${LV_MULT[G.lv]})${newCars(before)}${lucky?"<br>🌟 幸運星星!金幣翻倍!":""}<br>${G.total} 個字全部學會<br>🎟️ 獲得 1 次加碼遊戲</div><button class="pri" style="width:100%" onclick="home()">回地圖</button>`;say("Great job")}
+app.innerHTML=`<div class="stars">${"⭐".repeat(st)}</div><h2 style="text-align:center">過關!</h2><div class="card" style="text-align:center">首次答對 ${G.first}/${G.total}<br>收集 <b>${p}</b> 金幣 🪙(本關 ×${LV_MULT[G.lv]})${newCars(before)}${lucky?"<br>🌟 幸運星星!金幣翻倍!":""}<br>${G.total} 個字全部學會<br>${paid?"🎟️ 獲得 1 次加碼遊戲":"今天這關已領滿 3 次，本次不掉落獎勵"}</div><button class="pri" style="width:100%" onclick="home()">回地圖</button>`;say("Great job")}
 
 /* ===== 小遊戲:氣球爆爆樂 ===== */
 function balloons(){const W=LESSONS[cur].w.filter(w=>w.en.length<12);let t=30,sc=0,tgt;
@@ -233,7 +239,7 @@ const ar=$("#arena");
 function round(){ar.innerHTML="";const set=sh(W).slice(0,5);tgt=set[0];say(tgt.en);const star=Math.random()<.25,img=sh(ASSETS.balloons);
 const q=document.createElement("div");q.className="sign";q.textContent=tgt.zh+(star?" ⭐×2":"");ar.appendChild(q);
 sh(set).forEach((w,i)=>{const b=document.createElement("button");b.className="spr bal";b.style.left=(i*19.4+.2)+"%";b.style.animationDelay=(i*.3)+"s";b.innerHTML=`<img src="../${img[i%img.length]}" alt=""><b>${w.en}</b>`;b.setAttribute("aria-label",w.en);
-b.onclick=e=>{const r=ar.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,ok=w==tgt;if(ok){sc+=star?20:10;beep(1)}else{beep(0);sc=Math.max(0,sc-2)}$("#sc").textContent="🎈 "+sc;round();fx(ar,x,y,ok?(star?"🌟✨":"💖✨"):"💦")};ar.appendChild(b)});
+b.onclick=e=>{const r=ar.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,ok=w==tgt;if(ok){sc+=star?20:10;beep(1)}else{beep(0);sc=Math.max(0,sc-2);t=Math.max(0,t-3);$("#t").textContent="⏱ "+t}$("#sc").textContent="🎈 "+sc;round();fx(ar,x,y,ok?(star?"🌟✨":"💖✨"):"💦 -3秒")};ar.appendChild(b)});
 clearTimeout(window._r);window._r=setTimeout(()=>{if($("#arena"))round()},5600)}
 round();const iv=setInterval(()=>{t--;if(!$("#t")){clearInterval(iv);return}$("#t").textContent="⏱ "+t;if(t<=0){clearInterval(iv);clearTimeout(window._r);gameEnd(sc,"balloon")}},1000)}
 
@@ -253,7 +259,7 @@ app.innerHTML=`<div class="top"><span id="t">⏱ 30</span><span id="sc">🎣 0</
 document.body.classList.add("sea-bg");const sea=$("#sea");
 function round(){sea.innerHTML=`<div class="sign"><button id="rp">🔊 再聽一次</button></div>`;$("#rp").onclick=()=>say(tgt.en);const set=sh(W).slice(0,4);tgt=set[0];say(tgt.en);const star=Math.random()<.25,img=sh(ASSETS.fish);
 sh(set).forEach((w,i)=>{const b=document.createElement("button");b.className="spr fish"+(star?" gold":"");b.style.top=(i*19+17)+"%";b.style.animationDelay=(i*.5)+"s";b.innerHTML=`<img src="../${img[i%img.length]}" alt=""><b>${w.en}</b>`;b.setAttribute("aria-label",w.en);
-b.onclick=e=>{const r=sea.getBoundingClientRect(),ok=w==tgt;if(ok){sc+=star?20:10;beep(1)}else{sc=Math.max(0,sc-2);beep(0)}$("#sc").textContent="🎣 "+sc;round();fx(sea,e.clientX-r.left,e.clientY-r.top,ok?"💖✨":"💦")};sea.appendChild(b)});
+b.onclick=e=>{const r=sea.getBoundingClientRect(),ok=w==tgt;if(ok){sc+=star?20:10;beep(1)}else{sc=Math.max(0,sc-2);beep(0);t=Math.max(0,t-3);$("#t").textContent="⏱ "+t}$("#sc").textContent="🎣 "+sc;round();fx(sea,e.clientX-r.left,e.clientY-r.top,ok?"💖✨":"💦 -3秒")};sea.appendChild(b)});
 clearTimeout(window._r);window._r=setTimeout(()=>{if($("#sea"))round()},7500)}
 round();const iv=setInterval(()=>{t--;if(!$("#t")){clearInterval(iv);return}$("#t").textContent="⏱ "+t;if(t<=0){clearInterval(iv);clearTimeout(window._r);gameEnd(sc,"fish")}},1000)}
 function boss(){const W=LESSONS[cur].w.filter(w=>w.en.length<12);let hp=6,hearts=3,sc=0,w,lock;const foe=sh(ASSETS.monsters)[0];
@@ -370,8 +376,8 @@ function newQ(){tg=q[i];toEn=true;spawn();star=Math.random()<.2;o=sh([tg,{en:tg.
 $("#pm").textContent=(star?"🌟 ":"")+(toEn?tg.zh:tg.en);$("#fb").textContent="";if(!toEn)say(tg.en);co.next();hud()}
 function resolve(){const l=cx<0?0:1,ok=o[l]==tg;rlane=l;rok=ok;rt=ok?1.4:1.2;ph="res";items=[];if(ok){tone(988,.15);tone(784,.3,"sine",.14,.13)}else{tone(140,.16,"square",.18);tone(95,.25,"square",.18,.17)}const mood=co.answer(ok);if(mood=="mile")em("spark",cxs(),300,40,320);if(mood=="calm")em("ring",cxs(),330,1,0);const fb=$("#fb");
 if(ok){const gn=(10+(co.state.combo>=3?5:0))*(star?2:1);sc+=gn;pop(gn);okn++;const n=co.state.combo;maxc=Math.max(maxc,n);pad=.6;confetti(W/2+(l-.5)*190,300);if(n>=2)nitro=Math.min(100,nitro+40*K.charge);if(n%3==0)shield=1;fb.textContent=(n>1?`🎉 漂亮漂移!連擊 x${n}!`:"🎉 太棒了!")+(shield?" 🛡️護盾啟動":"")+(star?" 🌟分數翻倍":"")}
-else{missed.push(tg);if(shield){shield=0;fb.innerHTML=`🛡️ 護盾擋下了!正確是:<b>${tg.en}</b> ${tg.zh}`}else{dmg++;S.wrong[tg.en]=2;save();shake=.5;fb.innerHTML=`💥 撞到了!正確是:<b>${tg.en}</b> ${tg.zh}`;if(dmg>=K.hp){ph="boom";rt=2.4;boom()}else{hit();cx=cl(cx+(l?-.35:.35),-1.2,1.2)}}}
-say(tg.en);hud()}
+else{missed.push(tg);t=Math.max(0,t-3);if(shield){shield=0;fb.innerHTML=`🛡️ 護盾擋下了!正確是:<b>${tg.en}</b> ${tg.zh}`}else{dmg++;S.wrong[tg.en]=2;save();shake=.5;fb.innerHTML=`💥 撞到了!正確是:<b>${tg.en}</b> ${tg.zh}`;if(dmg>=K.hp){ph="boom";rt=2.4;boom()}else{hit();cx=cl(cx+(l?-.35:.35),-1.2,1.2)}}}
+if(!ok)fb.innerHTML+="（-3 秒）";say(tg.en);hud()}
 function upd(dt){const m=K.v*(nt>0?1.8:pad>0?1.35:1),nb=$("#ni");nb&&nb.classList.toggle("rd",nitro>=100);nt-=dt;pad-=dt;extras(dt,m);dist+=v*m*dt;shake=Math.max(0,shake-dt*(ph=="play"));if(ph=="play"){t-=dt;if(t<=0)return fin(2);
 co.tick(dt);if(gas)v+=.4*dt;else if(brk)v-=.8*dt;else v+=(.22-v)*.8*dt;v=cl(v,.1,.6);
 cx=cl(cx+cl(wS+kr-kl,-1,1)*1.9*K.steer*dt,-1.2,1.2);z+=v*m*dt;if(z>=1){z=1;resolve()}}
@@ -498,10 +504,10 @@ $("#ni").onpointerdown=e=>{e.preventDefault();boost()};const mu=$("#mu"),sm=()=>
 newQ();requestAnimationFrame(tick)}
 
 function whack(){const W=LESSONS[cur].w.filter(w=>w.en.length<12&&w.zh.length<9);let t=30,sc=0,tgt;
-app.innerHTML=`<div class="top"><span id="t">⏱ 30</span><span id="sc">🔨 0</span></div><div class="big" id="tg" style="font-size:1.6rem;background:#fff3a8;color:#4a2c5a;border:3px solid #5b3a6b;border-radius:20px 14px 22px 12px;padding:8px"></div><div id="holes" class="mem" style="grid-template-columns:repeat(3,1fr)"></div><p class="tag" style="text-align:center">打中符合中文的英文地鼠!答錯扣 2 分</p>`;
+app.innerHTML=`<div class="top"><span id="t">⏱ 30</span><span id="sc">🔨 0</span></div><div class="big" id="tg" style="font-size:1.6rem;background:#fff3a8;color:#4a2c5a;border:3px solid #5b3a6b;border-radius:20px 14px 22px 12px;padding:8px"></div><div id="holes" class="mem" style="grid-template-columns:repeat(3,1fr)"></div><p class="tag" style="text-align:center">打中符合中文的英文地鼠!答錯扣 2 分、扣 3 秒</p>`;
 function round(){const a=sh(W);tgt=a[0];const set=[tgt,...a.slice(1).filter(x=>!dup(x,tgt)).slice(0,3)],pos=sh([0,1,2,3,4,5,6,7,8]).slice(0,set.length);$("#tg").textContent=tgt.zh;say(tgt.en);let h="";
 for(let k=0;k<9;k++){const m=pos.indexOf(k);h+=m<0?`<button disabled style="min-height:84px;background:#c9a26b;opacity:.6">🕳️</button>`:`<button class="mole" style="min-height:84px;background:#ffe3c2" data-i="${m}">🐹<div class="tag">${set[m].en}</div></button>`}
-$("#holes").innerHTML=h;document.querySelectorAll(".mole").forEach(b=>b.onclick=()=>{const ok=set[+b.dataset.i]==tgt;if(ok){sc+=10;beep(1)}else{sc=Math.max(0,sc-2);beep(0)}$("#sc").textContent="🔨 "+sc;round()});
+$("#holes").innerHTML=h;document.querySelectorAll(".mole").forEach(b=>b.onclick=()=>{const ok=set[+b.dataset.i]==tgt;if(ok){sc+=10;beep(1)}else{sc=Math.max(0,sc-2);beep(0);t=Math.max(0,t-3);$("#t").textContent="⏱ "+t}$("#sc").textContent="🔨 "+sc;round()});
 clearTimeout(window._r);window._r=setTimeout(()=>{if($("#holes"))round()},3500)}
 round();const iv=setInterval(()=>{t--;if(!$("#t")){clearInterval(iv);return}$("#t").textContent="⏱ "+t;if(t<=0){clearInterval(iv);clearTimeout(window._r);gameEnd(sc,"whack")}},1000)}
 const HF_URI="../assets/voc/characters/hf-happy.webp",HF2_URI="../assets/voc/characters/hf-sad.webp",DINO_URI="../assets/voc/race/dino-car.webp",GRAN_URI="../assets/voc/race/granny-car.webp",BGD_URI="../assets/voc/race/dino-scene.webp",BGG_URI="../assets/voc/race/granny-scene.webp";

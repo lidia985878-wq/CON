@@ -52,7 +52,16 @@ function buildQueue(levelIdx){
  return queue;
 }
 
+/* 同一主線關卡每天只有前幾次有獎勵；答完一半題目就算一次 */
+const DAILY_REWARD_PLAYS=3;
+function dailyClears(){const d=new Date().toDateString();if(progress.daily?.d!==d)progress.daily={d,n:{}};return progress.daily.n}
+const levelPays=no=>isDev()||(dailyClears()[`${SUBJECT.id}:${no}`]||0)<DAILY_REWARD_PLAYS;
+let levelPaid=true,levelSeen=0;
+function countPlay(no){const counts=dailyClears(),key=`${SUBJECT.id}:${no}`;counts[key]=(counts[key]||0)+1}
+
 function startLevel(i){
+ levelPaid=levelPays(i+1);levelSeen=0;
+ if(!levelPaid)toast(`這一關今天已通關 ${DAILY_REWARD_PLAYS} 次，再玩不掉落獎勵（仍可練習）`);
  levelIndex=i;combo=0;levelCorrect=0;levelAnswered=0;
  queue=buildQueue(i);
  levelTotal=queue.length||12;
@@ -218,6 +227,7 @@ function checkTypeEn(){checkSpell()}
 function answer(ok,chosen){
  stopAnswerTimer();
  logAnswer(ok);
+ if(!current.answered){current.answered=true;if(++levelSeen===Math.ceil(levelTotal/2))countPlay(levelIndex+1)}
  let f=$("feedback");f.classList.remove("hidden");let w=current.w;
  if(isQuiz()&&!current.counted){current.counted=true;progress.seen=progress.seen||{};progress.seen[current.idx]=(progress.seen[current.idx]||0)+1}
  // track recent
@@ -229,8 +239,8 @@ function answer(ok,chosen){
  }catch(e){}
 
  if(ok){
-  combo++;petTrain();if(!current.isRetry)levelCorrect++;
-  let pts=10+Math.max(0,combo-4)*2;progress.main+=pts;
+  combo++;if(levelPaid)petTrain();if(!current.isRetry)levelCorrect++;
+  let pts=levelPaid?10+Math.max(0,combo-4)*2:0;progress.main+=pts;
   current.need=Math.max(0,current.need-1);
   if(current.need>0){
    current.isRetry=true;
@@ -241,7 +251,7 @@ function answer(ok,chosen){
    delete progress.wrong[current.idx];
   }
   f.innerHTML=`<b style="color:#38865a">✓ Correct! +${pts} 分</b><br>${w.en} — ${w.zh}`;
-  if(combo===5){f.innerHTML+=`<br>🔥 5 COMBO！連擊獎勵！`;progress.main+=15}
+  if(combo===5&&levelPaid){f.innerHTML+=`<br>🔥 5 COMBO！連擊獎勵！`;progress.main+=15}
   if(combo>progress.bestCombo)progress.bestCombo=combo;
  }else{
   combo=0;current.need=2;current.isRetry=true;progress.wrong[current.idx]={need:2};
@@ -268,24 +278,24 @@ function clearAnimHTML(i){
 /* 目前副本的主線關卡是否全部通過 */
 const allCleared=()=>Array.from({length:levelCount()},(_,i)=>i+1).every(no=>progress.cleared[no]);
 /* 寫入一個主線關卡的通關紀錄與獎勵 */
-function awardLevel(no,correct,total){
+function awardLevel(no,correct,total,paid){
  let stars=correct>=Math.ceil(total*10/12)?3:correct>=Math.ceil(total*7/12)?2:1;
- const replay=allCleared(),extra=replay?window.REPLAY_REWARD:{scoreRate:1,stars:0}; // 要在寫入本次紀錄前判斷
- let lucky=Math.random()<.25;
- let base=25*stars;
+ const replay=paid&&allCleared(),extra=replay?window.REPLAY_REWARD:{scoreRate:1,stars:0}; // 要在寫入本次紀錄前判斷
+ let lucky=paid&&Math.random()<.25;
+ let base=paid?25*stars:0;
  let reward=Math.round((lucky?base*2:base)*extra.scoreRate);
  progress.main+=reward;
- progress.stars+=stars+extra.stars;
+ if(paid)progress.stars+=stars+extra.stars;
  progress.cleared[no]=Math.max(progress.cleared[no]||0,stars);
- bonusTickets()[no]=1; // 每次通關給 1 次加碼，用掉才需重新通關
+ if(paid)bonusTickets()[no]=1; // 每次通關給 1 次加碼，用掉才需重新通關
  progress.unlocked=Math.max(progress.unlocked,no+1);
  if(!progress.bonusCleared)progress.bonusCleared={};
  save();
- return {stars,reward,lucky,replay,extra};
+ return {stars,reward,lucky,replay,extra,paid};
 }
 function finishLevel(){
  let no=levelIndex+1;
- const {stars,reward,lucky,replay,extra}=awardLevel(no,levelCorrect,levelTotal);
+ const {stars,reward,lucky,replay,extra,paid}=awardLevel(no,levelCorrect,levelTotal,levelPaid);
 
  let enc=ENCOURAGE[levelIndex%5];
  let ov=$("clearOverlay");
@@ -295,7 +305,7 @@ function finishLevel(){
    <div class="clear-anim">${clearAnimHTML(levelIndex%5)}</div>
    <div class="clear-stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div>
    <h2>第 ${no} 關完成！</h2>
-   <p>通關獎勵：${lucky?"🌟 幸運星加倍！":""} +${reward} 分 · 本關有效答對 ${levelCorrect} 次</p>
+   <p>${paid?`通關獎勵：${lucky?"🌟 幸運星加倍！":""} +${reward} 分`:`今天這關的獎勵已領滿 ${DAILY_REWARD_PLAYS} 次，本次不掉落獎勵`} · 本關有效答對 ${levelCorrect} 次</p>
    ${replay?`<p>🏆 全破再挑戰獎勵：分數 ×${extra.scoreRate}、可用星星再 +${extra.stars} ★</p>`:""}
    <div class="encourage">
     <b>“${enc.en}”</b>
@@ -303,7 +313,7 @@ function finishLevel(){
     <div class="inspire-note">※ 孔子思想啟發的原創鼓勵語（非古籍原文）</div>
    </div>
    <div class="actions" style="justify-content:center;margin-top:8px">
-    <button class="gold" id="goBonusBtn">開始 ${bonusSeconds()} 秒加碼：${BONUS_TITLES[levelIndex%5].replace(/^.. /,"")}或撈魚大作戰</button>
+    <button class="gold" id="goBonusBtn" ${paid?"":"hidden"}>開始 ${bonusSeconds()} 秒加碼：${BONUS_TITLES[levelIndex%5].replace(/^.. /,"")}或撈魚大作戰</button>
     <button class="secondary" id="skipBonusBtn">返回地圖</button>
    </div>
   </div>`;

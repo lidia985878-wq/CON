@@ -188,4 +188,10 @@ button:focus-visible,.node:focus-visible{outline:3px solid #e8b64d;outline-offse
 .feedback{color:#1a202c;font-size:15px;border:2px solid #e2e8f0}
 #levelTitle{color:#1a2744}
 .muted{color:#4a5568!important}
-
+/* ===== 各種螢幕 ===== */
+.clear-overlay{overflow-y:auto;align-items:flex-start}
+.clear-card{margin:auto;flex-shrink:0}
+@media(max-height:520px){.clear-anim{display:none}.clear-card{padding:12px 16px}}
+@media(max-width:760px){.wrap{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));padding-bottom:max(12px,env(safe-area-inset-bottom))}}
+.arc-mute{min-width:44px;min-height:44px}
+@media(max-height:560px){.arc-stage.arc-stage{height:90vh;height:90dvh;min-height:280px}.swat-arena.swat-arena{height:max(260px,80vh)}}

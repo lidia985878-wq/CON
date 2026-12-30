@@ -169,7 +169,8 @@ function arcadeHit(o){
  arcSfx("splash");
  if(!o.ok){
   o.el.classList.add("miss");o.flee=performance.now()+900;o.dir*=-1;o.vx*=-1;
-  arcSfx("miss");arcadeFx("arc-pop bad",o.x,o.y,"沒中！",700);
+  arcSfx("miss");arcadeFx("arc-pop bad",o.x,o.y,`沒中！-${BONUS_PENALTY} 秒`,900);
+  bonusPenalty();
   return;
  }
  arc.lock=true;o.dead=true;
@@ -241,6 +242,14 @@ function pickBonusReplay(){
  }
  html+=`</div><button class="secondary" onclick="backHome()">返回</button>`;
  $("otherView").innerHTML=html;show("otherView");
+}
+const BONUS_PENALTY=3; // 加碼答錯扣秒數
+/* 回傳 true 表示時間已扣完、本場結束 */
+function bonusPenalty(){
+ bonusRemaining=Math.max(0,bonusRemaining-BONUS_PENALTY);
+ $("timer").textContent=bonusRemaining;
+ if(bonusRemaining>0)return false;
+ finishBonus();return true;
 }
 function endBonusEarly(){finishBonus()}
 function finishBonus(){

@@ -32,18 +32,21 @@ function xmasBridge(){
   },
   /* 出過次數少的單字優先，整間小屋的字出完一輪才重複 */
   pick(id){
+   xmHut=id;
    const out=[],seen=progress.seen||{};
    shuffle(WORDS.map((w,idx)=>({en:w.en,zh:w.zh,alt:w.alt,lv:w.lv,idx})).filter(w=>w.lv===id))
     .sort((a,b)=>(seen[a.idx]||0)-(seen[b.idx]||0))
     .forEach(w=>{if(out.length<XM_PER_MODE&&!out.some(x=>x.en===w.en||x.zh===w.zh))out.push(w)});
    return out;
   },
+  paid:id=>xmRound(id).paid,
+  noReward(){delete progress.xmRounds?.[`${SUBJECT.id}:${xmHut}`];toast(`這間小屋今天已通關 ${DAILY_REWARD_PLAYS} 次，本次不掉落獎勵`)},
   answer(idx,ok,first){
    if(!alive())return;
    logAnswer(ok);
    if(ok){
     progress.seen=progress.seen||{};progress.seen[idx]=(progress.seen[idx]||0)+1;
-    combo++;petTrain();progress.main+=10;
+    combo++;if(xmAnswered(xmHut)){petTrain();progress.main+=10}
     if(combo>progress.bestCombo)progress.bestCombo=combo;
     if(first)delete progress.wrong[idx];
    }else{
@@ -53,7 +56,8 @@ function xmasBridge(){
   },
   clear(id,correct,total){
    if(!alive())return "";
-   const r=awardLevel(id,correct,total);
+   const r=awardLevel(id,correct,total,xmRound(id).paid);
+   delete progress.xmRounds[`${SUBJECT.id}:${id}`];
    return `${"★".repeat(r.stars)} +${r.reward} 分${r.replay?`（全破再挑戰：分數 ×${r.extra.scoreRate}、星星再 +${r.extra.stars}）`:""}`;
   },
   buddy(){
@@ -66,7 +70,19 @@ function xmasBridge(){
   }
  };
 }
-let xmFrame=null,xmToken=0;
+let xmFrame=null,xmToken=0,xmHut=0;
+const XM_ROUND=XM_PER_MODE*4; // 一間小屋一輪的題數（4 種模式）
+function xmRound(id){
+ const key=`${SUBJECT.id}:${id}`,all=progress.xmRounds=progress.xmRounds||{};
+ return all[key]||(all[key]={n:0,paid:levelPays(id)});
+}
+/* 答完一題：滿一半就算玩一次；回傳這一輪是否有獎勵 */
+function xmAnswered(id){
+ let r=xmRound(id);
+ if(r.n>=XM_ROUND){delete progress.xmRounds[`${SUBJECT.id}:${id}`];r=xmRound(id)} // 重複練同一模式，滿一輪後另起一輪
+ if(++r.n===XM_ROUND/2)countPlay(id);
+ return r.paid;
+}
 function openVillage(){
  show("xmasTreeView");
  if(xmFrame&&xmFrame.owner===progress&&xmFrame.isConnected)return;
