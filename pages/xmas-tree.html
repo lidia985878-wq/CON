@@ -239,7 +239,7 @@
           <!-- 背景圖 (優先載入 warm-cozy-christmas-village_2.jpg，失敗時自動嘗試舊檔名與日韓漫畫夕照備援 SVG) -->
           <img
             id="village-bg-img"
-            src="../assets/xmas/1b421b8814.webp"
+            src="../assets/xmas/village.webp"
             alt="暖心日韓漫畫風聖誕村地圖"
             class="absolute inset-0 w-full h-full object-cover z-[1]"
           />
@@ -537,6 +537,7 @@
   <!-- ==========================================
        JavaScript 核心邏輯
   =========================================== -->
+  <script src="../assets/manifest.js"></script>
   <script src="../js/events/xmas-tree-data.js"></script>
   <script>
     /***********************************************************
@@ -593,7 +594,7 @@
       const TREE_SRC = Object.fromEntries(Object.entries(XM_TREE_SRC).map(([id, src]) => [id, '../' + src]));
       TREE_BASES.forEach(b => { if (TREE_SRC[b.id]) { b.src = TREE_SRC[b.id]; b.img = new Image(); b.img.src = b.src; } });
 
-    const REALISTIC_TREE_SRC = "../assets/xmas/3c303adeec.webp";
+    const REALISTIC_TREE_SRC = "../assets/xmas/trees/realistic.webp";
     let realisticTreeImg = null;
     function loadRealisticTree(cb) {
       if (realisticTreeImg && realisticTreeImg.complete) { if (cb) cb(); return; }

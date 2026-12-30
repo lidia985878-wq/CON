@@ -118,6 +118,8 @@ function avatarAccessoryHTML(id){
   flower:`<span class="wearable side" aria-hidden="true">🌸</span>`,
   book:`<span class="wearable neck" aria-hidden="true">📖</span>`
  };
+ const a=ASSETS.acc[id];
+ if(a)return `<span class="wearable ${{head:"head",face:"face",neck:"neck",deco:"side"}[a.slot]}" aria-hidden="true"><img src="${a.src}" alt="" style="width:1.3em;height:1.3em;object-fit:contain"></span>`;
  return drawings[id]||"";
 }
 function petIconHTML(p,wear=wearOf(p.id),stage=petStageOf(p.id)){
@@ -184,7 +186,7 @@ function showDrop(msg){
  setTimeout(()=>d.remove(),2200);
 }
 const EGG_CHANCE=0.25, EGG_MIN_HITS=3, EGG_STAR_COST=3;
-const STUDENT_NAME=/^(\d{3}[\s_-]*[\u4e00-\u9fff·]{2,5}|[\u4e00-\u9fff][A-Z]{1,2})$/; // 班級+姓名，或 姓氏+拼音首字母
+const STUDENT_NAME=/^(\d{3}[\s_-]*[\u4e00-\u9fff·]{2,5}|[\u4e00-\u9fff][A-Z]{1,3}\d?)$/; // 班級+姓名，或 姓氏+拼音首字母
 const isRare=id=>PET_STATS[id]?.rare??[id,PET_CATALOG.find(p=>p.id===id)?.name].some(n=>STUDENT_NAME.test(n||""));
 function tryEggDrop(){
  if(bonusHits<EGG_MIN_HITS||Math.random()>EGG_CHANCE)return;

@@ -1,32 +1,33 @@
 name: 整理素材
 on:
   push:
-    paths: ["上傳區/**", "assets/pets/**", "tools/**", ".github/workflows/assets.yml"]
+    branches: [main]
+    paths: ["assets/**", "subjects/**", "config/asset-labels.json", "tools/assets.py"]
   workflow_dispatch:
 permissions:
   contents: write
   pages: write
 concurrency:
-  group: assets-${{ github.ref }}
+  group: assets
 jobs:
-  assets:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
-      - run: pip install pillow==11.0.0 pypinyin==0.53.0
-      - run: python tools/rename_once.py && python tools/assets.py
-      - name: 寫回儲存庫
+          ref: main
+      - run: pip install pillow pypinyin==0.53.0
+      - run: python3 tools/assets.py
+      - name: 提交整理結果
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          git add -A assets subjects
+          git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git diff --cached --quiet && exit 0
           git commit -m "自動整理素材"
-          git pull --rebase && git push
-          if [ "${{ github.ref_name }}" = "main" ]; then
-            gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "請到 Actions 手動重新部署網站"
-          fi
+          git pull --rebase
+          git push
+          # 機器人的提交不會自動發布網站，這裡手動要求重建
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "::warning::請到 Settings → Pages 確認網站是否已更新"
