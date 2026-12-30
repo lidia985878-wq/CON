@@ -153,7 +153,13 @@ window.ASSETS={
   "shoes": {},
   "hat": {},
   "item": {},
-  "bg": {}
+  "bg": {
+   "bg-01": {
+    "src": "assets/doll/bg/bg-01.webp",
+    "name": "bg-01",
+    "cost": 2
+   }
+  }
  },
  "acc": {},
  "furniture": {}
