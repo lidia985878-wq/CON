@@ -221,7 +221,93 @@ window.ASSETS={
   "face": {},
   "top": {},
   "bottom": {},
-  "shoes": {},
+  "shoes": {
+   "shoes-01": {
+    "src": "assets/doll/shoes/shoes-01.webp",
+    "name": "shoes-01",
+    "cost": 2
+   },
+   "shoes-02": {
+    "src": "assets/doll/shoes/shoes-02.webp",
+    "name": "shoes-02",
+    "cost": 2
+   },
+   "shoes-03": {
+    "src": "assets/doll/shoes/shoes-03.webp",
+    "name": "shoes-03",
+    "cost": 2
+   },
+   "shoes-04": {
+    "src": "assets/doll/shoes/shoes-04.webp",
+    "name": "shoes-04",
+    "cost": 2
+   },
+   "shoes-05": {
+    "src": "assets/doll/shoes/shoes-05.webp",
+    "name": "shoes-05",
+    "cost": 2
+   },
+   "shoes-06": {
+    "src": "assets/doll/shoes/shoes-06.webp",
+    "name": "shoes-06",
+    "cost": 2
+   },
+   "shoes-07": {
+    "src": "assets/doll/shoes/shoes-07.webp",
+    "name": "shoes-07",
+    "cost": 2
+   },
+   "shoes-08": {
+    "src": "assets/doll/shoes/shoes-08.webp",
+    "name": "shoes-08",
+    "cost": 2
+   },
+   "shoes-09": {
+    "src": "assets/doll/shoes/shoes-09.webp",
+    "name": "shoes-09",
+    "cost": 2
+   },
+   "shoes-10": {
+    "src": "assets/doll/shoes/shoes-10.webp",
+    "name": "shoes-10",
+    "cost": 2
+   },
+   "shoes-11": {
+    "src": "assets/doll/shoes/shoes-11.webp",
+    "name": "shoes-11",
+    "cost": 2
+   },
+   "shoes-12": {
+    "src": "assets/doll/shoes/shoes-12.webp",
+    "name": "shoes-12",
+    "cost": 2
+   },
+   "shoes-13": {
+    "src": "assets/doll/shoes/shoes-13.webp",
+    "name": "shoes-13",
+    "cost": 2
+   },
+   "shoes-14": {
+    "src": "assets/doll/shoes/shoes-14.webp",
+    "name": "shoes-14",
+    "cost": 2
+   },
+   "shoes-15": {
+    "src": "assets/doll/shoes/shoes-15.webp",
+    "name": "shoes-15",
+    "cost": 2
+   },
+   "shoes-16": {
+    "src": "assets/doll/shoes/shoes-16.webp",
+    "name": "shoes-16",
+    "cost": 2
+   },
+   "shoes-17": {
+    "src": "assets/doll/shoes/shoes-17.webp",
+    "name": "shoes-17",
+    "cost": 2
+   }
+  },
   "hat": {},
   "item": {},
   "bg": {
