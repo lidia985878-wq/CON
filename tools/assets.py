@@ -31,7 +31,8 @@ GENERIC = re.compile(
     r"^((img|dsc|dscn|pxl|mvimg|image|images|photo|screenshot|screen shot|untitled|unnamed|download)(?![a-z]).*"
     r"|(chatgpt image|gemini_generated|dall.?e|未命名|截圖|螢幕快照|螢幕擷取畫面|下載|圖片).*"
     r"|[0-9a-f]{8,}|[0-9a-f]{8}-[0-9a-f-]{27}|[\d\s_\-()]+)$", re.I)
-FULL_NAME = re.compile(r"^\d{3}[\s_\-]*([\u4e00-\u9fff])[\u4e00-\u9fff·]{1,4}$")
+# 座號／班級＋姓名（可再加寵物暱稱、進化階段）；沒有數字開頭的檔名不動
+FULL_NAME = re.compile(r"^\d+[\s_\-.號]*([\u4e00-\u9fff])([\u4e00-\u9fff]{1,3})(?:\s+([\u4e00-\u9fff]{1,3}))?((?:_stage[23])?)$")
 log = lambda *a: print(*a, flush=True)
 
 def images(folder):
@@ -45,8 +46,16 @@ def free(folder, make):
         n += 1
     return make(n)
 
-def letters(n):
-    return chr(64 + n) if n <= 26 else chr(64 + (n - 1) // 26) + chr(65 + (n - 1) % 26)
+def initial(py):
+    """漢語拼音音節 → 威妥瑪首字母（與現有寵物代號一致）。"""
+    if py.startswith(("zh", "ch")):
+        return "C"
+    return {"b": "P", "d": "T", "g": "K", "j": "C", "q": "C", "x": "H",
+            "r": "J", "z": "T", "c": "T"}.get(py[0], py[0].upper())
+
+def pet_code(surname, given, nickname):
+    from pypinyin import lazy_pinyin
+    return surname + "".join(initial(x) for x in lazy_pinyin(given)) + (nickname or "")
 
 def save(src, dst, limit, cut=False):
     im = ImageOps.exif_transpose(Image.open(src))
@@ -68,19 +77,30 @@ def save(src, dst, limit, cut=False):
         im.save(dst, "WEBP", quality=86, method=6)
     if src != dst:
         src.unlink()
-    log(f"  {src.relative_to(ROOT)} → {dst.name}")
+    # 公開紀錄不印出學生全名
+    name = "（學生寵物圖）" if FULL_NAME.match(src.stem.strip()) else src.relative_to(ROOT)
+    log(f"  {name} → {dst.name}")
 
 def normalize_folders():
     for folder, (limit, prefix) in FOLDERS.items():
         # 新上傳的非 WebP 檔最後處理，才能蓋過同名舊檔
-        for p in sorted(images(folder), key=lambda p: p.suffix.lower() != ".webp"):
+        codes = {}  # 同一批的本體與進化圖用同一個代號
+        for p in sorted(images(folder), key=lambda p: (p.suffix.lower() != ".webp", "_stage" in p.stem)):
             if p.suffix.lower() == ".gif":
                 continue
             stem = p.stem.strip()
             pet = folder == "assets/pets"
             m = FULL_NAME.match(stem) if pet else None
-            if m:  # 不公開學生全名：改成「姓＋代號」
-                stem = free(folder, lambda n: m[1] + letters(n))
+            if m:  # 不公開學生全名：改成「姓＋拼音首字母」
+                key, stage = m.group(1, 2, 3), m[4]
+                if key not in codes:
+                    code = pet_code(*key)
+                    # 可能是不同學生撞代號：本體圖不覆蓋舊的，改加數字
+                    if not stage and code in {q.stem for q in images(folder)}:
+                        code = free(folder, lambda n: f"{pet_code(*key)}{n + 1}")
+                        log(f"::warning::代號 {pet_code(*key)} 已存在，新圖存為 {code}；若是同一人換圖，請用 {pet_code(*key)} 當檔名重傳")
+                    codes[key] = code
+                stem = codes[key] + stage
             elif GENERIC.match(stem):
                 stem = free(folder, lambda n: f"{prefix}{'' if pet else '-'}{n:02d}")
             dst = p.with_name(stem + ".webp")
