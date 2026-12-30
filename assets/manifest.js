@@ -308,7 +308,48 @@ window.ASSETS={
     "cost": 2
    }
   },
-  "hat": {},
+  "hat": {
+   "hat-01": {
+    "src": "assets/doll/hat/hat-01.webp",
+    "name": "hat-01",
+    "cost": 2
+   },
+   "hat-02": {
+    "src": "assets/doll/hat/hat-02.webp",
+    "name": "hat-02",
+    "cost": 2
+   },
+   "hat-03": {
+    "src": "assets/doll/hat/hat-03.webp",
+    "name": "hat-03",
+    "cost": 2
+   },
+   "hat-04": {
+    "src": "assets/doll/hat/hat-04.webp",
+    "name": "hat-04",
+    "cost": 2
+   },
+   "hat-05": {
+    "src": "assets/doll/hat/hat-05.webp",
+    "name": "hat-05",
+    "cost": 2
+   },
+   "hat-06": {
+    "src": "assets/doll/hat/hat-06.webp",
+    "name": "hat-06",
+    "cost": 2
+   },
+   "hat-07": {
+    "src": "assets/doll/hat/hat-07.webp",
+    "name": "hat-07",
+    "cost": 2
+   },
+   "hat-08": {
+    "src": "assets/doll/hat/hat-08.webp",
+    "name": "hat-08",
+    "cost": 2
+   }
+  },
   "item": {},
   "bg": {
    "bg-01": {
