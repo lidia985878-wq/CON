@@ -32,18 +32,21 @@ function xmasBridge(){
   },
   /* 出過次數少的單字優先，整間小屋的字出完一輪才重複 */
   pick(id){
+   xmHut=id;
    const out=[],seen=progress.seen||{};
    shuffle(WORDS.map((w,idx)=>({en:w.en,zh:w.zh,alt:w.alt,lv:w.lv,idx})).filter(w=>w.lv===id))
     .sort((a,b)=>(seen[a.idx]||0)-(seen[b.idx]||0))
     .forEach(w=>{if(out.length<XM_PER_MODE&&!out.some(x=>x.en===w.en||x.zh===w.zh))out.push(w)});
    return out;
   },
+  paid:id=>levelPays(id),
+  noReward(){toast(`這間小屋今天已通關 ${DAILY_REWARD_PLAYS} 次，本次不掉落獎勵`)},
   answer(idx,ok,first){
    if(!alive())return;
    logAnswer(ok);
    if(ok){
     progress.seen=progress.seen||{};progress.seen[idx]=(progress.seen[idx]||0)+1;
-    combo++;petTrain();progress.main+=10;
+    combo++;if(levelPays(xmHut)){petTrain();progress.main+=10}
     if(combo>progress.bestCombo)progress.bestCombo=combo;
     if(first)delete progress.wrong[idx];
    }else{
@@ -66,7 +69,7 @@ function xmasBridge(){
   }
  };
 }
-let xmFrame=null,xmToken=0;
+let xmFrame=null,xmToken=0,xmHut=0;
 function openVillage(){
  show("xmasTreeView");
  if(xmFrame&&xmFrame.owner===progress&&xmFrame.isConnected)return;

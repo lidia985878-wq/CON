@@ -175,7 +175,7 @@ function renderPetPanelHTML(){
    ${eggHTML()}
   <p style="font-weight:800;margin:12px 0 4px">配飾 ${accs.length}/${ACC_CATALOG.length}</p>
   <div class="pet-grid">${accSlots}</div>
-  <div class="actions" style="margin-top:10px"><button class="gold" onclick="openPetRoom()">🏠 進入 8-bit 寵物房間</button><button class="secondary" onclick="openTeam()">⚔️ 隊伍編輯</button><button class="secondary" onclick="openDoll()">👕 紙娃娃換裝</button><button class="secondary" onclick="clearPet()">收起寵物</button></div>
+  <div class="actions" style="margin-top:10px"><button class="secondary" onclick="openTeam()">⚔️ 隊伍編輯</button><button class="secondary" onclick="clearPet()">收起寵物</button></div>
  </div>`;
 }
 function selectPet(id){if(!(progress.pets||[]).includes(id))return;progress.activePet=id;save();petSfx("select");toast("已選擇寵物！");renderStats()}

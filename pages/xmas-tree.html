@@ -2264,6 +2264,9 @@
     t.ok+=answered.size-[...missed].filter(i=>answered.has(i)).length;
     t.total+=activeLevel.words.length;
     const cleared=ALL_MODES.every(m=>done.has(m.id));
+    if(cleared&&!host.paid(id)){ // 今日獎勵已領滿：不掉落掛飾、不開加碼
+      delete state.tally[id];state.levelModes[id]=[];saveState();updateTopStats();switchScreen('map');host.noReward();return;
+    }
     result=cleared?host.clear(id,t.ok,t.total):null;
     if(cleared) delete state.tally[id];
     finish();
