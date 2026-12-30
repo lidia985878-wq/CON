@@ -146,7 +146,78 @@ window.ASSETS={
   ]
  ],
  "doll": {
-  "hair": {},
+  "hair": {
+   "hair-01": {
+    "src": "assets/doll/hair/hair-01.webp",
+    "name": "hair-01",
+    "cost": 2
+   },
+   "hair-02": {
+    "src": "assets/doll/hair/hair-02.webp",
+    "name": "hair-02",
+    "cost": 2
+   },
+   "hair-03": {
+    "src": "assets/doll/hair/hair-03.webp",
+    "name": "hair-03",
+    "cost": 2
+   },
+   "hair-04": {
+    "src": "assets/doll/hair/hair-04.webp",
+    "name": "hair-04",
+    "cost": 2
+   },
+   "hair-05": {
+    "src": "assets/doll/hair/hair-05.webp",
+    "name": "hair-05",
+    "cost": 2
+   },
+   "hair-06": {
+    "src": "assets/doll/hair/hair-06.webp",
+    "name": "hair-06",
+    "cost": 2
+   },
+   "hair-07": {
+    "src": "assets/doll/hair/hair-07.webp",
+    "name": "hair-07",
+    "cost": 2
+   },
+   "hair-08": {
+    "src": "assets/doll/hair/hair-08.webp",
+    "name": "hair-08",
+    "cost": 2
+   },
+   "hair-09": {
+    "src": "assets/doll/hair/hair-09.webp",
+    "name": "hair-09",
+    "cost": 2
+   },
+   "hair-10": {
+    "src": "assets/doll/hair/hair-10.webp",
+    "name": "hair-10",
+    "cost": 2
+   },
+   "hair-11": {
+    "src": "assets/doll/hair/hair-11.webp",
+    "name": "hair-11",
+    "cost": 2
+   },
+   "hair-12": {
+    "src": "assets/doll/hair/hair-12.webp",
+    "name": "hair-12",
+    "cost": 2
+   },
+   "hair-13": {
+    "src": "assets/doll/hair/hair-13.webp",
+    "name": "hair-13",
+    "cost": 2
+   },
+   "hair-14": {
+    "src": "assets/doll/hair/hair-14.webp",
+    "name": "hair-14",
+    "cost": 2
+   }
+  },
   "face": {},
   "top": {},
   "bottom": {},
