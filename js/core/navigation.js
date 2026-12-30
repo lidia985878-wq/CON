@@ -25,11 +25,23 @@ function goHub(){
  renderAssessCard();
  show("hubView");
 }
+/* 社會科：前一冊副本的關卡全部通過，才開放下一冊。回傳擋住它的副本，沒被擋則回傳 null */
+function lockedBy(id){
+ if(isDev())return null;
+ const list=GROUPS.find(g=>g.id==="social")?.courses||[],i=list.findIndex(c=>c.id===id);
+ return list.slice(0,Math.max(0,i)).find(c=>{
+  const cleared=((progress.subject||"english")===c.id?progress:(progress.subjects||{})[c.id])?.cleared||{};
+  return !Array.from({length:c.map?.places?.length||5},(_,n)=>n+1).every(no=>cleared[no]);
+ })||null;
+}
+const lockMsg=c=>`先通過「${c.name}」的全部關卡`;
 function goDungeons(groupId){
  if(!progress||switching)return;
  const g=GROUPS.find(x=>x.id===(groupId||curGroup))||GROUPS[0];curGroup=g.id;
  $("dungeonTitle").textContent=`${g.icon} ${g.name}・選擇副本`;
  fillCards($("dungeonCards"),g.courses.map(c=>{
+  const lock=lockedBy(c.id);
+  if(lock)return {icon:"🔒",title:c.name,sub:lockMsg(lock),off:true};
   const cur=(progress.subject||"english")===c.id,d=cur?progress:(progress.subjects||{})[c.id]||{};
   return {icon:c.icon,title:c.name,sub:`${c.desc?c.desc+"｜":""}已通過 ${Object.keys(d.cleared||{}).length} 關`,go:()=>enterDungeon(c.id)};
  }).concat(g.id==="english"?[{icon:"🚀",title:"單字宇宙",sub:"各課單字闖關｜金幣可換通用星星",go:openVoc}]:[],{icon:"🔒",title:"更多副本",sub:"敬請期待",off:true}));
@@ -44,6 +56,7 @@ function fillCards(host,items){
  });
 }
 async function enterDungeon(id){
+ const lock=lockedBy(id);if(lock){toast(lockMsg(lock));return}
  await setSubject(id,true);
  if(!progress||SUBJECT.id!==id)return;
  const g=GROUPS.find(x=>x.id===SUBJECT.group);curGroup=g.id;

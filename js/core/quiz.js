@@ -60,6 +60,7 @@ let levelPaid=true,levelSeen=0;
 function countPlay(no){const counts=dailyClears(),key=`${SUBJECT.id}:${no}`;counts[key]=(counts[key]||0)+1}
 
 function startLevel(i){
+ const lock=lockedBy(SUBJECT.id);if(lock){toast(lockMsg(lock));goDungeons(SUBJECT.group);return}
  levelPaid=levelPays(i+1);levelSeen=0;
  if(!levelPaid)toast(`這一關今天已通關 ${DAILY_REWARD_PLAYS} 次，再玩不掉落獎勵（仍可練習）`);
  levelIndex=i;combo=0;levelCorrect=0;levelAnswered=0;
