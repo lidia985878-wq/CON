@@ -133,7 +133,7 @@ const FX_ICON = { hit: "💥", pierce: "🔨", fire: "🔥", water: "💧", gras
 
 const hpTone = (hp, max) => hp / max > .5 ? "high" : hp / max > .2 ? "mid" : "low";
 function monCardHTML(side, p, lv, type, hp, max, extra) {
-  return `<div class="mon" data-side="${side}"><div class="face">${monFace(p, monStage(lv), side === "me" ? wearOf(p.id) : {})}</div><b>${p.name}</b><div>Lv.${lv}｜${monStageName(lv)}｜${MON_TYPES[type]}</div>
+  return `<div class="mon" data-side="${side}" data-type="${type}"><div class="face">${monFace(p, monStage(lv), side === "me" ? wearOf(p.id) : {})}</div><b>${p.name}</b><div>Lv.${lv}｜${monStageName(lv)}｜${MON_TYPES[type]}</div>
     <div class="pr-bar-track"><div class="pr-bar-fill" data-hp="${hpTone(hp, max)}" style="width:${Math.round(hp / max * 100)}%"></div></div><small>HP <span class="hpn">${hp}</span>/${max}${extra}</small></div>`;
 }
 const myCardHTML = (m, hp) => monCardHTML("me", monInfo(m.id), m.st.lv, monType(m.id), hp, m.max,
@@ -176,6 +176,8 @@ async function playBattleFx(b, events, stage) {
   stage.scrollIntoView({ block: "nearest", behavior: "smooth" });
 
   for (const ev of events) {
+    if (!alive()) return;
+    if (window.BattleFX) await window.BattleFX.play(ev, stage);
     if (!alive()) return;
     if (ev.t === "atk") {
       const from = ev.side, to = from === "me" ? "foe" : "me", a = center(from), z = center(to);
