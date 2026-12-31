@@ -109,6 +109,17 @@ def normalize_folders():
             if dst != p or max(Image.open(p).size) > limit:
                 save(p, dst, limit, cut=pet)
 
+def trim_accessories():
+    for s in ACC:
+        for p in images(f"assets/accessories/{s}"):
+            if p.suffix.lower() == ".gif":
+                continue
+            im = Image.open(p).convert("RGBA")
+            box = im.getchannel("A").point(lambda v: 255 if v > 30 else 0).getbbox()
+            if box and (box[2] - box[0] < im.width - 4 or box[3] - box[1] < im.height - 4):
+                im.crop(box).save(p)  # 保持原格式，之後再一起轉檔縮圖
+                log(f"  裁掉透明邊：{p.relative_to(ROOT)}")
+
 def normalize_slots():
     for folder in SLOTS:
         files = images(folder)
@@ -237,6 +248,17 @@ def fit_shoes(a):
         parts.append(part((l, t, r - l, b - t), ankle - center * s, GROUND - (b - t) * s, s))
     return parts, "split"
 
+def fit_front(a, tune):
+    """斜放重疊的一雙：取前面那隻（tune["front"] 是它的外框），左腳照用、右腳鏡像。"""
+    mask = Image.new("1", (a.shape[1], a.shape[0]))
+    ImageDraw.Draw(mask).polygon([tuple(p) for p in tune["front"]], fill=1)
+    x0, y0, x1, y1 = bbox(a & numpy.asarray(mask))
+    ax = tune.get("ankle", [(x0 + x1) / 2])[0]
+    s = min(32 / (x1 - x0), 52 / (y1 - y0))
+    crop = (x0, y0, x1 - x0, y1 - y0)
+    y = GROUND - (y1 - y0) * s
+    return [part(crop, ANKLES[0] - (ax - x0) * s, y, s), part(crop, ANKLES[1] - (x1 - ax) * s, y, s)]
+
 def fit_box(a, slot):
     x0, y0, x1, y1 = bbox(a)
     w, h = x1 - x0, y1 - y0
@@ -267,10 +289,15 @@ def doll_fit(path, slot, tune):
     if slot == "bg":
         return {}
     a = numpy.asarray(im.getchannel("A")) > 60
+    if "cut" in tune:  # 這一列以下不畫（例如多出來的鬢角線）
+        a = a.copy()
+        a[tune["cut"]:] = False
     if slot == "hair":
         parts, kind = fit_hair(a)
     elif slot == "hat":
         parts, kind = fit_hat(a)
+    elif slot == "shoes" and "front" in tune:
+        parts, kind = fit_front(a, tune), "front"
     elif slot == "shoes":
         parts, kind = fit_shoes(a)
     else:
@@ -284,6 +311,8 @@ def doll_fit(path, slot, tune):
     kind = tune.get("kind", kind)
     if kind:
         out["kind"] = kind
+    if "front" in tune:
+        out["poly"] = tune["front"]
     return out
 
 def check_bg():
@@ -291,6 +320,15 @@ def check_bg():
         a = Image.open(p).convert("RGBA").getchannel("A")
         if sum(a.histogram()[:128]) > a.width * a.height * .2:
             log(f"::warning::{p.relative_to(ROOT)} 有大片透明，不像背景圖；如果是衣服或配件，請移到對應的部位資料夾")
+
+def check_duplicates():
+    for slot in DOLL:
+        seen = {}
+        for p in images(f"assets/doll/{slot}"):
+            key = Image.open(p).convert("RGBA").resize((64, 64)).tobytes()
+            if key in seen:
+                log(f"::warning::{p.relative_to(ROOT)} 和 {seen[key]} 是同一張圖，可以刪掉一張")
+            seen.setdefault(key, p.name)
 
 def manifest():
     labels = json.loads((ROOT / "config/asset-labels.json").read_text(encoding="utf-8"))
@@ -319,6 +357,7 @@ def manifest():
     if empty:
         sys.exit(f"::error::這些素材資料夾是空的：{', '.join(empty)}")
     check_bg()
+    check_duplicates()
     text = ("// 由 tools/assets.py 自動產生，請勿手改\nwindow.ASSETS=" +
             json.dumps(out, ensure_ascii=False, indent=1) + ";\n")
     (ROOT / "assets/manifest.js").write_text(text, encoding="utf-8")
@@ -326,6 +365,7 @@ def manifest():
     (ROOT / "assets/pets/pets.json").write_text(json.dumps(pets, ensure_ascii=False, indent=1), encoding="utf-8")
 
 if __name__ == "__main__":
+    trim_accessories()  # 要在縮圖前裁，圖才不會變太小
     normalize_folders()
     normalize_slots()
     manifest()

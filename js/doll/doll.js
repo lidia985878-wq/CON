@@ -82,7 +82,11 @@ const HEAD_FIT='transform="translate(100 88) scale(.74) translate(-100 -78)"';
 const HAIR_FIT='transform="translate(100 82) scale(.78) translate(-100 -78)"';
 let dollClipNo=0;
 function dollImage(a){
- return a.parts.map(([cx,cy,cw,ch,x,y,wd,h])=>`<svg x="${x}" y="${y}" width="${wd}" height="${h}" viewBox="${cx} ${cy} ${cw} ${ch}" preserveAspectRatio="none" overflow="hidden"><image href="${a.src}" width="${a.size[0]}" height="${a.size[1]}"/></svg>`).join("");
+ return a.parts.map(([cx,cy,cw,ch,x,y,wd,h],i)=>{
+  const id=a.poly?"dollclip"+(++dollClipNo):"", clip=a.poly?`<clipPath id="${id}"><polygon points="${a.poly.join(" ")}"/></clipPath>`:"";
+  const img=`<svg x="${x}" y="${y}" width="${wd}" height="${h}" viewBox="${cx} ${cy} ${cw} ${ch}" preserveAspectRatio="none" overflow="hidden">${clip}<image href="${a.src}" width="${a.size[0]}" height="${a.size[1]}"${a.poly?` clip-path="url(#${id})"`:""}/></svg>`;
+  return a.kind==="front"&&i===1?`<g transform="translate(${2*x+wd} 0) scale(-1 1)">${img}</g>`:img; // 右腳用左腳鏡像
+ }).join("");
 }
 function dollBody(skin){
  const c=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${skin}"/>`;
