@@ -151,7 +151,7 @@ function renderPetBadge(){
  if(!player||!progress)return;
  $("userBadge").textContent=`${player.c}｜${player.s}號｜${player.n}`;
  let w=$("welcomeName");
- if(w) w.innerHTML=`${player.n}${progress.doll?dollSVG(progress.doll.wear,"44 0 112 126","doll-mini"):""}${petLogoHTML()}`;
+ if(w) w.innerHTML=`${player.n}${progress.doll?dollSVG(progress.doll.wear,"38 -4 124 140","doll-mini"):""}${petLogoHTML()}`;
 }
 function renderStats(){$("bonusSec").textContent=bonusSeconds();
  if(!progress)return;
