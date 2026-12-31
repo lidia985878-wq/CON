@@ -75,7 +75,8 @@ const dollColor=(slot,id)=>(DOLL_SLOTS.find(x=>x[0]===slot)[2].find(x=>x[0]===id
 /* ===== 素體與圖層 =====
    上傳圖的位置由 tools/assets.py 算好（ASSETS.doll[部位][代號].parts）；
    定位點：頭頂 y50、臉寬 62、肩 y122、腰 y172、腳踝 x84/116、鞋底 y245。
-   圖層（下→上）：背景、後髮、素體、下身、鞋子、上衣、頭、表情、頭髮、帽子、手持、手 */
+   圖層（下→上）：背景、後髮、素體、鞋襪、下身、上衣、頭、表情、前髮、透出的五官、帽子、手持、手
+   鞋襪在下身之下：裙褲蓋住襪口，長褲蓋住靴筒 */
 const DOLL_VIEW="0 -24 200 284";
 /* 內建向量五官、髮型原本畫在較大的頭上，用這個換算到素體的頭 */
 const HEAD_FIT='transform="translate(100 88) scale(.74) translate(-100 -78)"';
@@ -91,7 +92,7 @@ function dollImage(a){
 function dollBody(skin){
  const c=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${skin}"/>`;
  const limb=(d,wd)=>`<path d="${d}" fill="none" stroke="${skin}" stroke-width="${wd}" stroke-linecap="round" stroke-linejoin="round"/>`;
- return P("M76 172H98L96 205L89 236H80L77 205Z",skin)+P("M102 172H124L123 205L120 236H111L104 205Z",skin)
+ return `<rect x="93" y="106" width="14" height="18" fill="${skin}"/>`+P("M76 172H98L96 205L89 236H80L77 205Z",skin)+P("M102 172H124L123 205L120 236H111L104 205Z",skin)
   +limb("M80 130L66 153L59 174",12)+limb("M120 130L134 153L141 174",12)+c(59,176,8)+c(141,176,8)
   +P("M78 124Q100 116 122 124L118 154L124 180H76L82 154Z",skin)
   +P("M80 130Q100 138 120 130L118 154L120 166H80L82 154Z","#fff")+P("M76 168H124L126 184H104L100 178L96 184H74Z","#e8ecf3");
@@ -113,12 +114,12 @@ function dollSVG(wear,viewBox=DOLL_VIEW,cls="doll"){
   pony:P("M136 56C176 58 178 116 158 150C160 116 150 92 134 84Z",hc),
   buns:circ(62,42,18,hc)+circ(138,42,18,hc)}[w.hair]||"";
  const bottom={navy:P("M74 176H126L124 230H104L100 196L96 230H76Z","#2f4670"),
-  shorts:P("M74 176H126L125 208H103L100 194L97 208H75Z","#b99a66"),
-  skirt:P("M76 176H124L138 210H62Z","#7b4a78")+LINE("M88 180L82 208M100 180V208M112 180L118 208","#5d3459",2),
+  shorts:P("M74 176H126L125 200H103L100 190L97 200H75Z","#b99a66"),
+  skirt:P("M76 176H124L135 200H65Z","#7b4a78")+LINE("M88 180L83 198M100 180V198M112 180L117 198","#5d3459",2),
   jeans:P("M74 176H126L124 230H104L100 196L96 230H76Z","#5b86b8")+LINE("M84 182L86 226M116 182L114 226","#3f6794",1.5)}[w.bottom];
  const shoe=(x,f)=>w.shoes==="boots"?rect(x,218,22,26,f,6)+rect(x-1,218,24,6,"#d9a94f",2):rect(x-1,232,24,12,f,5)+(w.shoes==="sneaker"?rect(x-1,241,24,3,"#fff"):"");
  const shoeColor={black:"#2b2b33",sneaker:"#d9483b",boots:"#7a4a2a"}[w.shoes];
- const arms=c=>P("M76 126L54 170L66 176L84 146Z",c)+P("M124 126L146 170L134 176L116 146Z",c)+circ(59,176,8,skin)+circ(141,176,8,skin);
+ const arms=c=>P("M76 126L54 170L66 176L84 146Z",c,`stroke="${c}" stroke-width="4" stroke-linejoin="round"`)+P("M124 126L146 170L134 176L116 146Z",c,`stroke="${c}" stroke-width="4" stroke-linejoin="round"`)+circ(59,176,8,skin)+circ(141,176,8,skin);
  const torso=c=>P("M76 122Q100 114 124 122L128 180H72Z",c);
  const top={tee:arms("#f4f6fb")+torso("#f4f6fb")+LINE("M88 121L100 136L112 121","#2f4670")+rect(108,142,10,10,"#2f4670",2),
   sport:arms("#2f8f6b")+torso("#2f8f6b")+LINE("M100 124V180","#fff")+LINE("M78 130L62 170M122 130L138 170","#fff",2),
@@ -143,7 +144,7 @@ function dollSVG(wear,viewBox=DOLL_VIEW,cls="doll"){
   lantern:LINE("M141 176V188","#3a2414")+`<ellipse cx="141" cy="204" rx="17" ry="18" fill="#d62828"/>`+rect(132,184,18,6,"#f6c84d")+rect(132,220,18,6,"#f6c84d")+LINE("M141 226V238","#f6c84d",4),
   brush:LINE("M126 214L164 118","#8a5533",7)+P("M131 208Q112 226 114 244Q134 238 137 218Z","#2b2b33"),
   sword:P("M143 170L164 92L174 80L174 96L153 173Z","#d5deea",'stroke="#7b879a" stroke-width="2"')+LINE("M132 166L164 176","#d9a94f",7)+LINE("M144 176L139 192","#7a4a2a",7)}[w.item];
- const head=rect(93,106,14,18,skin)+circ(69,93,6,skin)+circ(131,93,6,skin)+P("M69 82C69 40 131 40 131 82C131 105 118 121 100 121C82 121 69 105 69 82Z",skin);
+ const head=circ(69,93,6,skin)+circ(131,93,6,skin)+P("M69 82C69 40 131 40 131 82C131 105 118 121 100 121C82 121 69 105 69 82Z",skin);
  const g=(t,inner)=>inner?`<g ${t}>${inner}</g>`:"";
  const hairArt=art("hair"), hatArt=art("hat"), faceArt=art("face"), bgArt=art("bg");
  const hatOn=w.hat!=="none";
@@ -152,13 +153,21 @@ function dollSVG(wear,viewBox=DOLL_VIEW,cls="doll"){
   const id="dollclip"+(++dollClipNo), cut=hatArt?hatArt.parts[0][5]+hatArt.parts[0][7]*.55:50;
   hairLayer=`<clipPath id="${id}"><rect x="-50" y="${cut}" width="300" height="300"/></clipPath><g clip-path="url(#${id})">${hairLayer}</g>`;
  }
+ /* 假髮是一整張圖：完整畫一次在身體後面，前面那層挖掉胸口，垂在胸前的內層髮絲就退到衣服後面 */
+ let hairBack="";
+ if(hairArt){
+  const id="dollclip"+(++dollClipNo);
+  hairBack=hairLayer;
+  hairLayer=`<clipPath id="${id}"><path clip-rule="evenodd" d="M-50 -60H250V320H-50ZM87 119Q100 114 113 119L117 180H83Z"/></clipPath><g clip-path="url(#${id})">${hairLayer}</g>`;
+ }
  const hatLayer=hatArt?dollImage(hatArt):g(hairArt?'transform="translate(0 2)"':HAIR_FIT,hat);
  const faceLayer=faceArt?g(HEAD_FIT,blush)+dollImage(faceArt):g(HEAD_FIT,face);
+ const over=!hairArt?"":faceArt?`<g opacity=".4">${dollImage(faceArt)}</g>`:g(HEAD_FIT,w.face==="cool"?face.slice(blush.length):`<g opacity=".4">${face.slice(blush.length)}</g>`);
  const bgLayer=bgArt?`<image href="${bgArt.src}" x="0" y="-24" width="200" height="284" preserveAspectRatio="xMidYMid slice"/>`:bg;
  const hands=w.item==="none"?"":w.top==="robe"?circ(144,180,8,skin):circ(141,176,8,skin);
  const up=(slot,drawn)=>art(slot)?dollImage(art(slot)):drawn;
  const shoes=up("shoes",shoe(73,shoeColor)+shoe(105,shoeColor));
- return `<svg class="${cls}" viewBox="${viewBox}" role="img" aria-label="我的角色">${bgLayer}${hairArt?"":g(HAIR_FIT,back)}${dollBody(skin)}${up("bottom",bottom)}${shoes}${up("top",top)}${head}${faceLayer}${hairLayer}${hatLayer}${up("item",item)}${hands}</svg>`;
+ return `<svg class="${cls}" viewBox="${viewBox}" role="img" aria-label="我的角色">${bgLayer}${hairArt?hairBack:g(HAIR_FIT,back)}${dollBody(skin)}${shoes}${up("bottom",bottom)}${up("top",top)}${head}${faceLayer}${hairLayer}${over}${hatLayer}${up("item",item)}${hands}</svg>`;
 }
 
 let dollTab="me", dollFromRoom=false;

@@ -245,7 +245,8 @@ def fit_shoes(a):
     for (l, t, r, b), ankle in zip(boxes, ANKLES):
         sock = a[t:t + max((b - t) // 12, 1), l:r].nonzero()[1]  # 襪口中心對準腳踝
         center = (sock.min() + sock.max()) / 2
-        parts.append(part((l, t, r - l, b - t), ankle - center * s, GROUND - (b - t) * s, s))
+        sy = min(s, 48 / (b - t))  # 長襪略壓短，襪口才不會被裙褲蓋住
+        parts.append(part((l, t, r - l, b - t), ankle - center * s, GROUND - (b - t) * sy, s, sy))
     return parts, "split"
 
 def fit_front(a, tune):
@@ -271,7 +272,7 @@ def fit_box(a, slot):
         x, y = 100 - W / 2, 119
     elif slot == "bottom":
         W = 54 if ar >= 1.2 else 68
-        W, H, y = W, min(max(W * ar, 30), 68), 170
+        W, H, y = W, min(max(W * ar, 30), 64), 170
         x = 100 - W / 2
     elif slot == "face":
         s = min(44 / w, 34 / h)
