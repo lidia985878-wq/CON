@@ -55,7 +55,7 @@ function selectMapPoint(i,p,open,done,rerender=true){
  btn.textContent=open?(done?"再次挑戰":"開啟挑戰"):("尚未解鎖 🔒");
  btn.onclick=()=>{if(open)startLevel(i);else toast(`請先完成第 ${no-1} 關！`)};
 }
-function backHomeToMap(){arcadeStop();bonusActive=false;clearInterval(bonusTimer);if(isVillage()){renderStats();openVillage();return}show("homeView");renderCrumb();renderStats();renderMap()}
+function backHomeToMap(){arcadeStop();bonusActive=false;clearInterval(bonusTimer);if(lockedBy(SUBJECT.id)){goDungeons(SUBJECT.group);return}if(isVillage()){renderStats();openVillage();return}show("homeView");renderCrumb();renderStats();renderMap()}
 /* 「返回」回到進入前的那一層 */
 function backHome(){if(NAV==="hub")goHub();else if(NAV==="dungeon")goDungeons();else backHomeToMap()}
 function renderLevelScene(i){

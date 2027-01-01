@@ -25,16 +25,19 @@ function goHub(){
  renderAssessCard();
  show("hubView");
 }
+/* 暫時鎖住的副本（社會七下～九下），測試帳號不受限。要開放時把代號從這裡拿掉 */
+const CLOSED_DUNGEONS=["social.7b","social.8a","social.8b","social.9a","social.9b"];
 /* 社會科：前一冊副本的關卡全部通過，才開放下一冊。回傳擋住它的副本，沒被擋則回傳 null */
 function lockedBy(id){
  if(isDev())return null;
+ if(CLOSED_DUNGEONS.includes(id))return {closed:true};
  const list=GROUPS.find(g=>g.id==="social")?.courses||[],i=list.findIndex(c=>c.id===id);
  return list.slice(0,Math.max(0,i)).find(c=>{
   const cleared=((progress.subject||"english")===c.id?progress:(progress.subjects||{})[c.id])?.cleared||{};
   return !Array.from({length:c.map?.places?.length||5},(_,n)=>n+1).every(no=>cleared[no]);
  })||null;
 }
-const lockMsg=c=>`先通過「${c.name}」的全部關卡`;
+const lockMsg=c=>c.closed?"暫未開放":`先通過「${c.name}」的全部關卡`;
 function goDungeons(groupId){
  if(!progress||switching)return;
  const g=GROUPS.find(x=>x.id===(groupId||curGroup))||GROUPS[0];curGroup=g.id;
