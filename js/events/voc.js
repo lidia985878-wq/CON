@@ -28,7 +28,7 @@ function vocBridge(){
 function openVoc(){
  if(!progress){toast("請先登入冒險島！");return}
  show("vocView");
- const f=document.createElement("iframe");f.title="單字宇宙大冒險";f.src="pages/voc.html";
+ const f=document.createElement("iframe");f.title="單字宇宙大冒險";f.allow="gyroscope; accelerometer";f.src="pages/voc.html";
  $("vocHost").replaceChildren(f);
 }
 /* 離開頁面就移除，避免遊戲計時器和聲音在背景繼續跑 */

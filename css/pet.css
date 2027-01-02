@@ -307,7 +307,7 @@
 .arc-tool svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(8px 12px 6px #0006)}
 .arc-tool.on{opacity:1}.arc-tool.swing{animation:arcSwing .22s ease-out}
 @keyframes arcSwing{0%{transform:rotate(26deg) scale(1.25)}60%{transform:rotate(-7deg) scale(.9)}100%{transform:none}}
-.arc-pond{background-image:url(../"../assets/img/arc-pond.webp")}
+.arc-pond{background-image:url(../assets/img/arc-pond.webp)}
 .rare-tag{display:inline-block;margin-top:2px;padding:0 6px;border-radius:8px;background:linear-gradient(90deg,#ffd23f,#ff9f1a);color:#5c3a0e;font-size:10px;font-weight:900}.pet-slot.owned .rare-tag{box-shadow:0 0 6px #ffb300}
 .arc-fish .arc-body svg *{transform-box:view-box}
 .arc-fish .fsw{transform-origin:140px 66px;animation:fSway 1.5s ease-in-out infinite alternate}

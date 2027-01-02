@@ -314,7 +314,7 @@ function finishLevel(){
     <div class="inspire-note">※ 孔子思想啟發的原創鼓勵語（非古籍原文）</div>
    </div>
    <div class="actions" style="justify-content:center;margin-top:8px">
-    <button class="gold" id="goBonusBtn" ${paid?"":"hidden"}>開始 ${bonusSeconds()} 秒加碼：${BONUS_TITLES[levelIndex%5].replace(/^.. /,"")}或撈魚大作戰</button>
+    <button class="gold" id="goBonusBtn" ${paid?"":"hidden"}>開始 ${bonusSeconds()} 秒加碼：${bonusTitle(levelIndex).replace(/^.. /,"")}或撈魚大作戰</button>
     <button class="secondary" id="skipBonusBtn">返回地圖</button>
    </div>
   </div>`;

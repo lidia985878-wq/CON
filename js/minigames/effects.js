@@ -191,7 +191,7 @@ function arcadeChooser(lv){
  arcadeStop();clearInterval(bonusTimer);bonusActive=false;
  $("otherView").innerHTML=`<h2>🎮 第 ${lv+1} 關加碼：選一個挑戰</h2><p class="muted">選定後就會用掉這次加碼。拼字地鼠以每個字母 3 秒、3 顆心計算，其他為 ${bonusSeconds()} 秒。</p>
   <div class="options">
-   <button class="option" id="pickLevel">${BONUS_TITLES[lv%5]}<br><small>本關專屬玩法</small></button>
+   <button class="option" id="pickLevel">${bonusTitle(lv)}<br><small>本關專屬玩法</small></button>
    <button class="option" id="pickFish">🎣 撈魚大作戰<br><small>聽發音，撈起游過的正確那條魚</small></button>
   </div><button class="secondary" onclick="backHome()">返回地圖</button>`;
  show("otherView");
@@ -218,10 +218,10 @@ function startLevelBonus(lv,style){
  bonusActive=true;bonusLocked=false;
  bonusLevel=lv;bonusRemaining=bonusSeconds();bonusPoints=0;bonusHits=0;bonusMode="level";
  show("bonusView");
- $("bonusTitle").textContent=style==="fish"?"🎣 撈魚大作戰":BONUS_TITLES[lv%5];
+ $("bonusTitle").textContent=style==="fish"?"🎣 撈魚大作戰":bonusTitle(lv);
  $("bonusMeta").textContent=`BONUS · 第 ${lv+1} 關加碼 · ${bonusSeconds()} SECONDS`;
  $("bonusLive").textContent=0;$("hits").textContent=0;$("timer").textContent=bonusRemaining;
- $("bonusHint").textContent=["🩴 看中文，用拖鞋拍對的蟑螂！⭐金蟑雙倍＋機會掉寵物","🐹 看中文，拍對的老鼠！","🔊 聽音後拍對的蟲子","📚 看句子，拍對的書蟲","🫧 戳正確英文泡泡，有機會掉配飾"][lv%5];
+ $("bonusHint").textContent=["🩴 看中文，用拖鞋拍對的蟑螂！⭐金蟑雙倍＋機會掉寵物","🐹 看中文，拍對的老鼠！","🔊 聽音後拍對的蟲子","📚 看句子，拍對的書蟲","🫧 戳正確英文泡泡，有機會掉配飾"][bonusKind(lv)];
  $("bonusArea").className="gamearea";
  clearInterval(bonusTimer);
  bonusTimer=setInterval(()=>{
@@ -236,9 +236,12 @@ function pickBonusReplay(){
  if(!open.length){toast("請先完成至少一關");return}
  let html=`<h2>選擇加碼關卡</h2><p class="muted">每關通關後可玩 1 次 ${bonusSeconds()} 秒加碼；用掉後，重新通關該關才能再玩。</p><div class="options">`;
  const T=bonusTickets();
- for(const i of open){
-  html+=T[i+1]?`<button class="option" onclick="startLevelBonus(${i})">${BONUS_TITLES[i%5]}</button>`
-   :`<button class="option" disabled style="opacity:.5">${BONUS_TITLES[i%5]}<br><small>✅ 加碼已使用（重新通關可再玩）</small></button>`;
+ /* 十個關卡只有五種玩法：同一種玩法合併成一顆按鈕，按一次用掉其中最前面一關的加碼 */
+ const kinds=new Map();
+ for(const i of open){const k=bonusKind(i);if(!kinds.has(k))kinds.set(k,[]);if(T[i+1])kinds.get(k).push(i)}
+ for(const [k,ready] of [...kinds].sort((a,b)=>a[0]-b[0])){
+  html+=ready.length?`<button class="option" onclick="startLevelBonus(${ready[0]})">${BONUS_TITLES[k]}<br><small>可玩 ${ready.length} 次</small></button>`
+   :`<button class="option" disabled style="opacity:.5">${BONUS_TITLES[k]}<br><small>✅ 加碼已使用（重新通關可再玩）</small></button>`;
  }
  html+=`</div><button class="secondary" onclick="backHome()">返回</button>`;
  $("otherView").innerHTML=html;show("otherView");

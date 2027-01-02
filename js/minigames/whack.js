@@ -13,7 +13,10 @@ const SW_MODES=["roach","mouse","listen","book","bubble"];
 const SW_HINT=["🩴 看中文，用拖鞋拍對的蟑螂！","👟 看中文，踩對的老鼠！","🏸 聽發音，電對的蚊子！","🔨 看中文，依序敲出拼字地鼠！每個字母 3 秒，共 3 顆心","🪡 看中文，戳破對的泡泡！"];
 let swToken=0,swCombo=0;
 const swSpellable=()=>WORDS.filter(w=>/^[A-Za-z]{3,8}$/.test(w.en));
-function swMode(){const m=SW_MODES[bonusLevel%5];return m==="book"&&!swSpellable().length?"bubble":m}
+/* 題庫沒有英文單字(社會科)時,拼字關改玩戳泡泡;標題與按鈕也要跟著改,才不會同一種遊戲出現兩個名字 */
+const bonusKind=lv=>{const k=lv%5;return SW_MODES[k]==="book"&&!swSpellable().length?SW_MODES.indexOf("bubble"):k};
+const bonusTitle=lv=>BONUS_TITLES[bonusKind(lv)];
+function swMode(){return SW_MODES[bonusKind(bonusLevel)]}
 function swAt(ar,cls,x,y,text){const e=document.createElement("div");e.className=cls;e.textContent=text||"";e.style.left=x+"px";e.style.top=y+"px";ar.appendChild(e);setTimeout(()=>e.remove(),1400);return e}
 function swArena(m){
  const grid=$("bonusGrid");grid.className="swat-host";grid.innerHTML="";
