@@ -17,11 +17,17 @@ function buildCourses(list){
  SUBJECTS=GROUPS.flatMap(g=>g.courses);
 }
 
+/* 不走題庫地圖的副本（獨立頁面）。科目按鈕上的副本數和副本列表都用這份清單 */
+const EXTRA_DUNGEONS={english:[
+ {icon:"🚀",title:"單字宇宙",sub:"各課單字闖關｜金幣可換通用星星",go:()=>openVoc()},
+ {icon:"🧩",title:"句型排列大挑戰",sub:"國一／國二句子重組｜限時作答＋錯題練習",go:()=>openSentence()}
+]};
+const dungeonCount=g=>g.courses.length+(EXTRA_DUNGEONS[g.id]||[]).length;
 function goHub(){
  if(!progress||switching)return;
  arcadeStop();bonusActive=false;clearInterval(bonusTimer);
  $("welcomeHub").textContent=player.n;
- fillCards($("subjectCards"),GROUPS.map(g=>({icon:g.icon,title:g.name,sub:`${g.courses.length} 個副本`,go:()=>goDungeons(g.id)})));
+ fillCards($("subjectCards"),GROUPS.map(g=>({icon:g.icon,title:g.name,sub:`${dungeonCount(g)} 個副本`,go:()=>goDungeons(g.id)})));
  renderAssessCard();
  show("hubView");
 }
@@ -47,7 +53,7 @@ function goDungeons(groupId){
   if(lock)return {icon:"🔒",title:c.name,sub:lockMsg(lock),off:true};
   const cur=(progress.subject||"english")===c.id,d=cur?progress:(progress.subjects||{})[c.id]||{};
   return {icon:c.icon,title:c.name,sub:`${c.desc?c.desc+"｜":""}已通過 ${Object.keys(d.cleared||{}).length} 關`,go:()=>enterDungeon(c.id)};
- }).concat(g.id==="english"?[{icon:"🚀",title:"單字宇宙",sub:"各課單字闖關｜金幣可換通用星星",go:openVoc}]:[],{icon:"🔒",title:"更多副本",sub:"敬請期待",off:true}));
+ }).concat(EXTRA_DUNGEONS[g.id]||[],{icon:"🔒",title:"更多副本",sub:"敬請期待",off:true}));
  show("dungeonView");
 }
 function fillCards(host,items){

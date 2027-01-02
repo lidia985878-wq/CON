@@ -25,11 +25,21 @@ function vocBridge(){
   }
  };
 }
-function openVoc(){
+function openFrame(title,src,allow){
  if(!progress){toast("請先登入冒險島！");return}
  show("vocView");
- const f=document.createElement("iframe");f.title="單字宇宙大冒險";f.allow="gyroscope; accelerometer";f.src="pages/voc.html";
+ const f=document.createElement("iframe");f.title=title;if(allow)f.allow=allow;f.src=src;
  $("vocHost").replaceChildren(f);
 }
+function openVoc(){openFrame("單字宇宙大冒險","pages/voc.html","gyroscope; accelerometer")}
+/* ===== 句型排列：錯題跟著玩家帳號 ===== */
+function openSentence(){openFrame("英文句型排列大挑戰","pages/sentence.html")}
+function sentenceBridge(){
+ const owner=progress;
+ return {
+  load:()=>Array.isArray(owner.sentenceWrong)?owner.sentenceWrong.slice():[],
+  save(list){if(progress!==owner)return;owner.sentenceWrong=list.slice();save()}
+ };
+}
 /* 離開頁面就移除，避免遊戲計時器和聲音在背景繼續跑 */
-function closeVoc(){const h=$("vocHost");if(h&&h.firstChild){vocFlush();h.replaceChildren()}}
+function closeVoc(){const h=$("vocHost");if(h&&h.firstChild){vocFlush();try{h.firstChild.contentWindow.speechSynthesis.cancel()}catch(e){}h.replaceChildren()}}

@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>英文句型排列大挑戰｜國一／國二分級純淨版</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --g7: #0284c7;
+      --g7-bg: #f0f9ff;
+      --g8: #7c3aed;
+      --g8-bg: #f5f3ff;
+      --accent: #f59e0b;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; font-family: "Microsoft JhengHei", "PingFang TC", system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .app {
+      width: 100%;
+      max-width: 840px;
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      padding: 24px;
+      margin-top: 8px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: var(--primary); color: #fff; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .brand h1 { margin: 0; font-size: 20px; color: var(--text); }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      position: relative;
+      z-index: 2;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 15px;
+      min-height: 40px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-audio { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
+    .btn-audio:hover { background: #bae6fd; }
+    .btn-audio.is-speaking { background: #0284c7; color: #fff; border-color: #0369a1; }
+    .btn-warn { background: #fef3c7; color: #92400e; }
+    .btn-warn:hover { background: #fde68a; }
+    .btn-danger { background: #fee2e2; color: #991b1b; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Section Headings */
+    .grade-section { margin-bottom: 18px; }
+    .grade-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0 0 10px;
+    }
+    .grade-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .grade-pill.g7 { background: var(--g7); }
+    .grade-pill.g8 { background: var(--g8); }
+
+    /* Menu */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .unit-card {
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 15px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: #f8fafc;
+    }
+    .unit-card.g7 { border-color: #bae6fd; background: var(--g7-bg); }
+    .unit-card.g7:hover { border-color: var(--g7); transform: translateY(-2px); }
+    .unit-card.g7-review { border-color: #0284c7; background: #e0f2fe; }
+    .unit-card.g7-review:hover { border-color: #0369a1; transform: translateY(-2px); }
+    .unit-card.g8 { border-color: #ddd6fe; background: var(--g8-bg); }
+    .unit-card.g8:hover { border-color: var(--g8); transform: translateY(-2px); }
+    .unit-card.g8-review { border-color: #7c3aed; background: #ede9fe; }
+    .unit-card.g8-review:hover { border-color: #5b21b6; transform: translateY(-2px); }
+    .unit-card h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--text); }
+    .unit-card p { margin: 0; font-size: 12.5px; color: var(--muted); }
+
+    .options-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 18px;
+      align-items: center;
+      font-size: 14px;
+    }
+    .options-box label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-wrap: wrap;
+    }
+    select {
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      background: #fff;
+      max-width: 240px;
+    }
+
+    /* Stats bar */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 600px) {
+      .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+    .stat-value { font-size: 18px; font-weight: 800; color: var(--text); }
+    .stat-timer-urgent { color: var(--danger) !important; animation: pulse 0.8s infinite; }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .countdown-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .countdown-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--success);
+      transition: width 0.25s linear, background-color 0.25s ease;
+    }
+
+    /* Question */
+    .badge-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .badge-g8 { background: #ede9fe; color: #5b21b6; }
+.badge-distractor { background: #fee2e2; color: #991b1b; }
+    .zh-prompt {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 8px 0 14px;
+      line-height: 1.5;
+      color: #0f172a;
+    }
+    .zone-label { font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .answer-zone {
+      min-height: 74px;
+      border: 2px dashed #94a3b8;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: #f8fafc;
+      margin-bottom: 16px;
+    }
+    .word-bank {
+      min-height: 74px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #eff6ff;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .chip {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.06);
+      user-select: none;
+      touch-action: manipulation;
+      transition: all 0.12s ease;
+    }
+    .chip:hover { border-color: var(--primary); color: var(--primary-dark); transform: translateY(-1px); }
+    .chip.in-answer { background: #2563eb; border-color: #1d4ed8; color: #fff; }
+    .chip.in-answer:hover { background: #1d4ed8; color: #fff; }
+
+    .controls-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .status-box {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      display: none;
+    }
+    .status-box.show { display: block; }
+    .status-box.info { background: #e0f2fe; color: #0c4a6e; border: 1px solid #bae6fd; }
+    .status-box.warn { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .status-box.error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .status-box.ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      display: none;
+      line-height: 1.5;
+    }
+    .feedback.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .feedback.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .feedback .ans-text { display: block; margin-top: 6px; font-weight: 800; color: #0f172a; }
+    .feedback .trap-text { display: block; margin-top: 4px; font-size: 13px; color: #92400e; }
+
+    /* Summary */
+    #gameView, #summaryView { display: flex; flex-direction: column; width: 100%; }
+    .summary-card { text-align: center; align-items: center; }
+    .summary-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">Aa</div>
+        <div>
+          <h1>英文句型排列大挑戰</h1>
+          <p>選擇單元後立即開始 · 倒數計時 · 干擾字 · 錯題練習區</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="soundToggle" class="btn btn-secondary">🔊 自動朗讀開</button>
+        <button type="button" id="menuBtn" class="btn btn-secondary hidden">☰ 選單</button>
+      </div>
+    </header>
+
+    <!-- Menu View -->
+    <section id="menuView">
+      <div class="status-box info show" style="margin:0 0 16px;">👆 點選任一單元即開始作答，作答中可隨時按右上角「選單」返回。答錯或逾時的題目會自動收進「錯題練習區」。</div>
+
+      <div class="grade-section">
+        <h2 class="grade-title"><span class="grade-pill" style="background:#dc2626;">錯題</span> 錯題練習區</h2>
+        <div class="menu-grid">
+          <div class="unit-card" id="bankCard" style="border-color:#fca5a5;background:#fef2f2;">
+            <h3>🔁 錯題練習區</h3>
+            <p id="bankCardText">目前 0 題</p>
+          </div>
+        </div>
+        <div style="margin-top:8px;"><button type="button" id="clearBankBtn" class="btn btn-secondary" style="min-height:32px;font-size:12px;">清空錯題</button></div>
+      </div>
+
+      <!-- 國一 -->
+      <div class="grade-section">
+        <h2 class="grade-title"><span class="grade-pill g7">國一</span> 七年級單元與總複習</h2>
+        <div class="menu-grid">
+          <div class="unit-card g7" data-unit="lesson5">
+            <h3>💬 Lesson 5 團體談話篇</h3>
+            <p>國一｜Nick & Bella｜共 9 句</p>
+          </div>
+          <div class="unit-card g7" data-unit="reading">
+            <h3>🌍 Lesson 5 Reading 重點句</h3>
+            <p>國一｜What Are My Friends Doing?｜共 5 句</p>
+          </div>
+          <div class="unit-card g7" data-unit="readup">
+            <h3>📖 Read Up 延伸閱讀</h3>
+            <p>國一｜Andy 與除夕夜晚餐｜共 3 句</p>
+          </div>
+          <div class="unit-card g7" data-unit="grammar1">
+            <h3>📘 Grammar 1 現在進行式</h3>
+            <p>國一｜Yes/No 與 Wh- 問答｜共 6 句</p>
+          </div>
+          <div class="unit-card g7" data-unit="grammar2">
+            <h3>⏰ Grammar 2 時間與星期</h3>
+            <p>國一｜at / on 與活動時間｜共 6 句</p>
+          </div>
+          <div class="unit-card g7" data-unit="grammar_l6">
+            <h3>🏫 Lesson 6 文法句型</h3>
+            <p>國一｜There is / There are 肯定、否定、疑問｜共 12 句</p>
+          </div>
+          <div class="unit-card g7" data-unit="reading_l6">
+            <h3>✉️ Lesson 6 Reading 重點句</h3>
+            <p>國一｜Brian 寫給媽媽的 e-mail｜共 5 句</p>
+          </div>
+          <div class="unit-card g7" data-unit="dialogue_l6">
+            <h3>🗣️ Lesson 6 課文對話</h3>
+            <p>國一｜Min-Ho、Brian 與 Ann 的校園對話｜共 9 句</p>
+          </div>
+          <div class="unit-card g7-review" data-unit="review_g7">
+            <h3>🔥 國一句型總複習</h3>
+            <p>合併上述 8 個國一單元｜共 55 句</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 國二 -->
+      <div class="grade-section">
+        <h2 class="grade-title"><span class="grade-pill g8">國二</span> 八年級單元與總複習</h2>
+        <div class="menu-grid">
+          <div class="unit-card g8" data-unit="store">
+            <h3>🛒 Lesson 5 課文對話</h3>
+            <p>國二｜Alicia & Nina｜共 7 句</p>
+          </div>
+          <div class="unit-card g8" data-unit="g8_l5_reading">
+            <h3>🌏 Lesson 5 Reading 重點句</h3>
+            <p>國二｜Why Do Foreigners Love Taiwan?｜共 6 句</p>
+          </div>
+          <div class="unit-card g8" data-unit="g8_l5_grammar_a">
+            <h3>⏳ L5 Grammar A spend</h3>
+            <p>國二｜花時間、花錢｜共 10 句</p>
+          </div>
+          <div class="unit-card g8" data-unit="g8_l5_grammar_b">
+            <h3>🚲 L5 Grammar B take</h3>
+            <p>國二｜It takes + 人 + 時間 + to V｜共 4 句</p>
+          </div>
+          <div class="unit-card g8" data-unit="g8_l5_grammar_c">
+            <h3>💰 L5 Grammar C cost</h3>
+            <p>國二｜物品 + cost + 人 + 金額｜共 5 句</p>
+          </div>
+          <div class="unit-card g8" data-unit="g8_l5_grammar_d">
+            <h3>💳 L5 Grammar D pay</h3>
+            <p>國二｜pay + 金額 + for｜共 4 句</p>
+          </div>
+          <div class="unit-card g8" data-unit="g8_l6_dialogue">
+            <h3>🎤 Lesson 6 課文對話</h3>
+            <p>國二｜Ella 與 Alice 聊 AI 寫歌｜共 5 句</p>
+          </div>
+          <div class="unit-card g8" data-unit="g8_l6_reading">
+            <h3>💡 Lesson 6 Reading 重點句</h3>
+            <p>國二｜黃仁勳與 NVIDIA｜共 9 句</p>
+          </div>
+          <div class="unit-card g8" data-unit="g8_l6_grammar_a">
+            <h3>🔮 L6 Grammar A 未來式 will</h3>
+            <p>國二｜will / won't 問答｜共 3 句</p>
+          </div>
+          <div class="unit-card g8" data-unit="g8_l6_grammar_b">
+            <h3>🗓️ L6 Grammar B be going to</h3>
+            <p>國二｜What…going to 問答｜共 4 句</p>
+          </div>
+          <div class="unit-card g8" data-unit="g8_l6_grammar_c">
+            <h3>🪞 L6 Grammar C 反身代名詞</h3>
+            <p>國二｜oneself / by oneself｜共 5 句</p>
+          </div>
+          <div class="unit-card g8-review" data-unit="review_g8">
+            <h3>🔥 國二句型總複習</h3>
+            <p>國二全部句型綜合測驗｜共 62 句</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="options-box">
+        <label>
+          ⏱️ 每題倒數秒數：
+          <select id="timeLimitSelect">
+            <option value="20">20 秒（高手）</option>
+            <option value="30" selected>30 秒（標準）</option>
+            <option value="45">45 秒（寬裕）</option>
+            <option value="0">不限時</option>
+          </select>
+        </label>
+        <label>
+          <input type="checkbox" id="distractorToggle" checked />
+          ⚡ 加入「同類型干擾字詞」
+        </label>
+        <label>
+          干擾字數量：
+          <select id="distractorCountSelect">
+            <option value="1">1 個</option>
+            <option value="2" selected>2 個</option>
+            <option value="3">3 個</option>
+          </select>
+        </label>
+        <label>
+          💡 每句提示次數：
+          <select id="hintLimitSelect">
+            <option value="1">1 次</option>
+            <option value="2" selected>2 次</option>
+            <option value="3">3 次</option>
+            <option value="0">不限次數</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="options-box">
+        <label>
+          🗣️ 英文語音：
+          <select id="voiceSelect">
+            <option value="">自動挑選英文語音</option>
+          </select>
+        </label>
+        <button type="button" id="testVoiceBtn" class="btn btn-audio">🔊 測試發音</button>
+        <span id="voiceSupportLabel" style="font-size:12.5px;color:#64748b;">偵測語音中…</span>
+      </div>
+      <div id="menuAudioStatus" class="status-box"></div>
+    </section>
+
+    <!-- Game View -->
+    <section id="gameView" class="hidden">
+      <div class="stats-bar">
+        <div class="stat-box">
+          <div class="stat-label">進度</div>
+          <div class="stat-value" id="progressText">1 / 7</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">積分 / 連擊</div>
+          <div class="stat-value"><span id="scoreText">0</span> <small style="font-size:12px;color:#d97706;" id="comboText"></small></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">本題倒數</div>
+          <div class="stat-value" id="qTimerText">30s</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">過關總秒數</div>
+          <div class="stat-value" id="totalTimerText">00:00</div>
+        </div>
+      </div>
+
+      <div class="countdown-track" id="countdownTrack">
+        <div class="countdown-fill" id="countdownFill"></div>
+      </div>
+
+      <div class="badge-row">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <span class="badge" id="unitBadge">單元名稱</span>
+        </div>
+        <span class="badge badge-distractor hidden" id="distractorBadge">含干擾字詞</span>
+      </div>
+
+      <div class="zh-prompt" id="zhPrompt">中文題目</div>
+
+      <div class="zone-label">請依序點擊下方單字卡排列成正確句子（點已選卡片可退回）：</div>
+      <div class="answer-zone" id="answerZone"></div>
+
+      <div class="zone-label">單字卡庫：</div>
+      <div class="word-bank" id="wordBank"></div>
+
+      <div class="controls-row">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="clearBtn" class="btn btn-secondary">清除重排</button>
+          <button type="button" id="hintBtn" class="btn btn-warn">💡 提示一字</button>
+          <button type="button" id="speakBtn" class="btn btn-audio">🔈 聽發音</button>
+          <button type="button" id="slowSpeakBtn" class="btn btn-audio">🐢 慢速</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="submitBtn" class="btn btn-primary">送出答案</button>
+          <button type="button" id="nextBtn" class="btn btn-success hidden">下一題 ➜</button>
+        </div>
+      </div>
+
+      <div id="audioStatus" class="status-box"></div>
+      <div id="feedbackBox" class="feedback"></div>
+    </section>
+
+    <!-- Summary View -->
+    <section id="summaryView" class="hidden summary-card">
+      <h2 style="margin:0 0 6px;color:#1e3a5f;">🎉 挑戰完成！</h2>
+      <p style="margin:0;color:#64748b;" id="summarySubtitle">答錯的題目已收進錯題練習區，可立即進入重練</p>
+
+      <div class="summary-grid">
+        <div class="stat-box">
+          <div class="stat-label">總積分</div>
+          <div class="stat-value" id="sumScore">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">錯題數量</div>
+          <div class="stat-value" id="sumWrongCount" style="color:#dc2626;">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">答對 / 總題數</div>
+          <div class="stat-value" id="sumCorrect">0 / 0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">正確率</div>
+          <div class="stat-value" id="sumAcc">0%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">過關總秒數</div>
+          <div class="stat-value" id="sumTotalTime">0 秒</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
+        <button type="button" id="retryWrongBtn" class="btn btn-danger hidden">🔁 只練習答錯的題目</button>
+        <button type="button" id="playAgainBtn" class="btn btn-primary">再玩一次</button>
+        <button type="button" id="backMenuBtn" class="btn btn-secondary">回選單</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+
+    const DATA = {
+      // 國一
+      lesson5: {
+        grade: "國一",
+        name: "Lesson 5 團體談話篇",
+        items: [
+          { zh: "該上學了。", en: "Time for school.", distractors: ["to", "at", "bed", "class"] },
+          { zh: "媽媽，現在幾點了？", en: "Mom, what time is it?", distractors: ["day", "are", "when", "they"] },
+          { zh: "七點二十分。", en: "It's seven twenty.", distractors: ["twelve", "thirty", "six", "in"] },
+          { zh: "噢，順帶一提，今晚我可以參加學校的團體談話嗎？", en: "Oh, by the way, can I join the group chat at school tonight?", distractors: ["in", "on", "joined", "tomorrow", "today"] },
+          { zh: "是的，這是和美國學生進行的一場會議。", en: "Yes, it's a meeting with students from the USA.", distractors: ["student", "at", "for", "of", "party"] },
+          { zh: "今天是星期幾？", en: "What day is today?", distractors: ["time", "date", "tonight", "was"] },
+          { zh: "星期四。", en: "It's Thursday.", distractors: ["Tuesday", "Friday", "Monday", "on"] },
+          { zh: "團體談話在今晚九點鐘。", en: "It's at 9 o'clock in the evening.", distractors: ["on", "morning", "8", "afternoon"] },
+          { zh: "現在紐約市是早上八點鐘。我們一起向我們的朋友們說早安吧。", en: "It's 8 a.m. in New York City. Let's say good morning to our friends.", distractors: ["p.m.", "at", "evening", "friend", "for"] }
+        ]
+      },
+      reading: {
+        grade: "國一",
+        name: "Lesson 5 Reading 重點句",
+        items: [
+          { zh: "快起床。", en: "Rise and shine.", distractors: ["Sleep", "Rose", "up", "shines"] },
+          { zh: "現在臺北是早上七點鐘。", en: "It's seven o'clock in the morning in Taipei.", distractors: ["at", "evening", "on", "eight"] },
+          { zh: "在紐約市，Daniel 正在和他的家人做晚餐。", en: "In New York City, Daniel is making dinner with his family.", distractors: ["make", "breakfast", "at", "her"] },
+          { zh: "巴黎現在才晚上十二點鐘。", en: "It's only 12 a.m. in Paris.", distractors: ["p.m.", "at", "Tokyo", "10"] },
+          { zh: "她正在上學的路上。", en: "She is on her way to school.", distractors: ["in", "his", "at", "He"] }
+        ]
+      },
+      readup: {
+        grade: "國一",
+        name: "Read Up 延伸閱讀",
+        items: [
+          { zh: "我的兒子 Andy 正在組裝他的生日禮物——機器人。", en: "My son, Andy, is assembling a robot, his birthday gift.", distractors: ["assemble", "her", "are", "card"] },
+          { zh: "他正在幫忙 Andy。", en: "He is helping Andy.", distractors: ["help", "helps", "She", "are"] },
+          { zh: "我們現在正在準備除夕夜的晚餐。", en: "We are making New Year's Eve dinner now.", distractors: ["is", "make", "breakfast", "yesterday"] }
+        ]
+      },
+      grammar1: {
+        grade: "國一",
+        name: "Grammar 1 現在進行式",
+        items: [
+          { zh: "那些女孩正在做飯嗎？不，她們沒有。（她們正在寫卡片。）", en: "Are the girls cooking? No, they aren't. They are writing cards.", distractors: ["Is", "cook", "write", "isn't"] },
+          { zh: "Jenny 正在拍照嗎？是的，她正在拍照。", en: "Is Jenny taking photos? Yes, she is. She is taking photos.", distractors: ["Are", "take", "takes", "he"] },
+          { zh: "Emma 正在閱讀嗎？不，她沒有。（她正在跑步。）", en: "Is Emma reading? No, she isn't. She is running.", distractors: ["Are", "runing", "read", "aren't"] },
+          { zh: "他們正在做什麼？他們正在吃東西。", en: "What are they doing? They are eating.", distractors: ["is", "eat", "do", "We"] },
+          { zh: "Kevin 正在做什麼？他正在睡覺。", en: "What is Kevin doing? He is sleeping.", distractors: ["are", "sleep", "She", "do"] },
+          { zh: "那些年輕的男孩們正在做什麼？他們正在跳舞。", en: "What are the young boys doing? They are dancing.", distractors: ["is", "dance", "danceing", "He"] }
+        ]
+      },
+      grammar2: {
+        grade: "國一",
+        name: "Grammar 2 時間與星期",
+        items: [
+          { zh: "現在幾點了？現在十二點二十分。", en: "What time is it? It's twelve twenty.", distractors: ["day", "at", "thirty", "on"] },
+          { zh: "今天星期幾？今天星期三。", en: "What day is it? It's Wednesday.", distractors: ["time", "Tuesday", "Thursday", "on"] },
+          { zh: "數學課在幾點？在早上八點。", en: "What time is the math class? It's at eight a.m.", distractors: ["on", "in", "day", "p.m."] },
+          { zh: "籃球賽在幾點？在下午六點三十分。", en: "What time is the basketball game? It's at six thirty p.m.", distractors: ["on", "in", "a.m.", "day"] },
+          { zh: "籃球賽在星期幾？在星期二。", en: "What day is the basketball game? It's on Tuesday.", distractors: ["at", "in", "Thursday", "time"] },
+          { zh: "生日派對在星期幾？在星期日。", en: "What day is the birthday party? It's on Sunday.", distractors: ["at", "Saturday", "Monday", "time"] }
+        ]
+      },
+      grammar_l6: {
+        grade: "國一",
+        name: "Lesson 6 文法句型 There is / are",
+        items: [
+          { zh: "操場上有一個蹺蹺板。", en: "There is a seesaw in the playground.", distractors: ["are", "an", "any", "on"] },
+          { zh: "操場上有兩個溜滑梯。", en: "There are two slides in the playground.", distractors: ["is", "a", "any", "at"] },
+          { zh: "操場上沒有蹺蹺板。", en: "There isn't a seesaw in the playground.", distractors: ["aren't", "any", "an", "on"] },
+          { zh: "操場上沒有任何溜滑梯。", en: "There aren't any slides in the playground.", distractors: ["isn't", "some", "a", "at"] },
+          { zh: "校門口附近有操場嗎？是的，有。", en: "Is there a playground near the school gate? Yes, there is.", distractors: ["Are", "any", "are", "beside"] },
+          { zh: "學校旁邊有體育館嗎？不，沒有。", en: "Is there a gym beside the school? No, there isn't.", distractors: ["Are", "any", "near", "aren't"] },
+          { zh: "蹺蹺板上有任何小孩嗎？是的，有。", en: "Are there any children on the seesaw? Yes, there are.", distractors: ["Is", "a", "in", "is"] },
+          { zh: "紅綠燈旁邊有老師嗎？是的，有。", en: "Is there a teacher next to the traffic lights? Yes, there is.", distractors: ["Are", "any", "behind", "are"] },
+          { zh: "滑梯後面有運動場嗎？不，沒有。", en: "Is there a sports field behind the slide? No, there isn't.", distractors: ["Are", "any", "under", "aren't"] },
+          { zh: "校車上有任何學生嗎？不，沒有。", en: "Are there any students on the school bus? No, there aren't.", distractors: ["Is", "a", "in", "isn't"] },
+          { zh: "樹上有任何鳥嗎？是的，有。", en: "Are there any birds in the tree? Yes, there are.", distractors: ["Is", "a", "on", "is"] },
+          { zh: "有樹耶！不，沒有任何樹。", en: "There are trees! No, there aren't any trees.", distractors: ["is", "a", "some", "isn't"] }
+        ]
+      },
+      reading_l6: {
+        grade: "國一",
+        name: "Lesson 6 Reading 重點句",
+        items: [
+          { zh: "你在英國過得如何？", en: "How are you doing in the UK?", distractors: ["do", "is", "at", "Taiwan"] },
+          { zh: "學校每個人真地都對我很好。", en: "Everyone at school is really nice to me.", distractors: ["are", "very", "for", "Everybody"] },
+          { zh: "然而，有一個學生。", en: "However, there is one student.", distractors: ["are", "students", "But", "a"] },
+          { zh: "他的名字是 Min-Ho，他來自南韓。", en: "His name is Min-Ho, and he is from South Korea.", distractors: ["Her", "she", "are", "in"] },
+          { zh: "我該怎麼辦？", en: "What can I do?", distractors: ["does", "should", "you", "make"] }
+        ]
+      },
+      dialogue_l6: {
+        grade: "國一",
+        name: "Lesson 6 課文對話",
+        items: [
+          { zh: "我可以帶你們參觀學校。", en: "I can show you around the school.", distractors: ["shows", "walk", "to", "them"] },
+          { zh: "太棒了。我放學後可以在那裡鍛鍊身體。", en: "Great. I can work out there after school.", distractors: ["works", "here", "before", "in"] },
+          { zh: "這裡沒有（自助餐廳）。", en: "There isn't one.", distractors: ["aren't", "any", "is", "a"] },
+          { zh: "在南韓的學校有大型的自助餐廳。", en: "There are large cafeterias in South Korean schools.", distractors: ["is", "a", "small", "on"] },
+          { zh: "別擔心。", en: "Don't worry.", distractors: ["Doesn't", "worried", "Please", "wear"] },
+          { zh: "我還在適應新環境。", en: "I'm still finding my feet!", distractors: ["am", "foot", "found", "He's"] },
+          { zh: "你在找什麼？", en: "What are you looking for?", distractors: ["is", "look", "at", "Where"] },
+          { zh: "我的午餐。我到處都找不到它。", en: "My lunch. I can't find it anywhere.", distractors: ["Your", "everywhere", "found", "them"] },
+          { zh: "嗯……我今天吃三明治和一個蘋果當午餐。", en: "Well… I have sandwiches and an apple for lunch today.", distractors: ["has", "a", "sandwich", "at"] }
+        ]
+      },
+      // 國二
+      store: {
+        grade: "國二",
+        name: "Lesson 5 課文對話",
+        items: [
+          { zh: "我正在列印我們的照片。", en: "I'm printing our photos.", distractors: ["print", "their", "your", "sending"] },
+          { zh: "這些照片要多少錢？", en: "How much did they cost?", distractors: ["do", "many", "costs", "spent"] },
+          { zh: "例如，我們可以寄包裹、取票，甚至繳費帳單。", en: "For example, we can send packages, get tickets, and even pay bills.", distractors: ["sent", "pays", "coins", "but", "letter"] },
+          { zh: "妳想買一些嗎？它們價格低廉，所以我們不用花太多的錢。", en: "Would you like to get some? The prices are low, so we don't have to spend a lot of money.", distractors: ["high", "because", "spent", "cheap", "many"] },
+          { zh: "大約 2 美元 50 分。", en: "They're about two dollars and 50 cents.", distractors: ["dollar", "cent", "We're", "15"] },
+          { zh: "別擔心。我們可以在這裡買雨傘。", en: "No worries. We can get umbrellas here.", distractors: ["worry", "umbrella", "there", "must"] },
+          { zh: "走過去大約兩分鐘。", en: "It takes about two minutes.", distractors: ["take", "hours", "They", "three"] }
+        ]
+      },
+      g8_l5_reading: {
+        grade: "國二",
+        name: "Lesson 5 Reading 重點句",
+        items: [
+          { zh: "當人們想到澳洲時，腦海中常會浮現無尾熊。", en: "When people think of Australia, koalas often come to mind.", distractors: ["thinks", "comes", "in", "koala"] },
+          { zh: "還有什麼吸引遊客來到臺灣呢？", en: "What else draws visitors to Taiwan?", distractors: ["draw", "other", "visit", "at"] },
+          { zh: "在像臺北或高雄這樣的大城市，他們可以搭乘快速又舒適的捷運，幾乎可以到達任何地方。", en: "In big cities like Taipei and Kaohsiung, they can get almost anywhere on the fast and comfortable metro.", distractors: ["city", "by", "most", "somewhere"] },
+          { zh: "此外，在臺灣旅行也非常安全。", en: "What's more, traveling in Taiwan is very safe.", distractors: ["travel", "most", "are", "safely"] },
+          { zh: "即使是深夜，遊客走在街上也不用太擔心。", en: "Visitors have little to worry about when they walk on the streets, even late at night.", distractors: ["few", "has", "lately", "worried"] },
+          { zh: "身為臺灣人，我們應該為自己的國家感到驕傲。", en: "As Taiwanese, we should be proud of our country.", distractors: ["pride", "for", "are", "us"] }
+        ]
+      },
+      g8_l5_grammar_a: {
+        grade: "國二",
+        name: "L5 Grammar A spend",
+        items: [
+          { zh: "Tony 花七個小時在早餐店工作。", en: "Tony spends seven hours working at the breakfast shop.", distractors: ["work", "spend", "takes", "to"] },
+          { zh: "Tony 花一個小時吃午餐。", en: "Tony spends one hour having lunch.", distractors: ["have", "spend", "takes", "to"] },
+          { zh: "Tony 花三個小時打掃街道。", en: "Tony spends three hours cleaning the streets.", distractors: ["clean", "spend", "costs", "to"] },
+          { zh: "Tony 每個平日花四個小時讀夜校。", en: "Tony spends four hours studying at a night school every weekday.", distractors: ["study", "spend", "takes", "weekend"] },
+          { zh: "Tony 花五個半小時睡覺。", en: "Tony spends five and a half hours sleeping.", distractors: ["sleep", "spend", "takes", "an"] },
+          { zh: "你花了多少錢買水？我花了六十元買水。", en: "How much did you spend on the water? I spent sixty dollars on the water.", distractors: ["many", "spends", "for", "paid"] },
+          { zh: "你花了多少錢買奶茶？我花了八十元買奶茶。", en: "How much did you spend on the milk tea? I spent eighty dollars on the milk tea.", distractors: ["many", "spends", "for", "eighteen"] },
+          { zh: "你花了多少錢買牛奶？我花了四十元買牛奶。", en: "How much did you spend on the milk? I spent forty dollars on the milk.", distractors: ["many", "spends", "for", "fourteen"] },
+          { zh: "你花了多少錢買香蕉蛋糕？我花了一百二十元。", en: "How much did you spend on the banana cake? I spent one hundred and twenty dollars on the banana cake.", distractors: ["many", "cost", "for", "twelve"] },
+          { zh: "你花了多少錢買餅乾？我花了一百五十元。", en: "How much did you spend on the cookies? I spent one hundred and fifty dollars on the cookies.", distractors: ["many", "cost", "for", "fifteen"] }
+        ]
+      },
+      g8_l5_grammar_b: {
+        grade: "國二",
+        name: "L5 Grammar B take",
+        items: [
+          { zh: "看《可可夜總會》要花多久時間？要花一小時四十九分鐘。", en: "How long does it take to watch Coco? It takes one hour and forty-nine minutes.", distractors: ["taking", "spends", "watching", "much"] },
+          { zh: "Sandy 寫完她的功課要花多久時間？要花她一個半小時。", en: "How long does it take Sandy to finish her homework? It takes her one and a half hours.", distractors: ["finishing", "spends", "she", "much"] },
+          { zh: "Hank 從臺北騎腳踏車到高雄花了多久時間？花了他四天。", en: "How long did it take Hank to ride a bike from Taipei to Kaohsiung? It took him four days.", distractors: ["riding", "takes", "he", "does"] },
+          { zh: "Jim 和 Ann 找到新房子花了多久時間？花了他們六個月。", en: "How long did it take Jim and Ann to find a new house? It took them six months to find a new house.", distractors: ["finding", "spent", "they", "does"] }
+        ]
+      },
+      g8_l5_grammar_c: {
+        grade: "國二",
+        name: "L5 Grammar C cost",
+        items: [
+          { zh: "這雙鞋子多少錢？一千六百元。", en: "How much does this pair of shoes cost? It costs one thousand and six hundred dollars.", distractors: ["do", "spends", "many", "They"] },
+          { zh: "這個漢堡多少錢？一百二十五元。", en: "How much does this hamburger cost? It costs one hundred and twenty-five dollars.", distractors: ["do", "spends", "many", "They"] },
+          { zh: "這些水果和蔬菜花了你奶奶多少錢？花了她一千元。", en: "How much did the fruit and vegetables cost your grandma? They cost her one thousand dollars.", distractors: ["does", "costs", "she", "spent"] },
+          { zh: "這個杯子蛋糕多少錢？七十元。", en: "How much does the cupcake cost? It costs seventy dollars.", distractors: ["do", "spends", "many", "seventeen"] },
+          { zh: "這些書花了你多少錢？花了我四百元。", en: "How much did the books cost you? They cost me four hundred dollars.", distractors: ["does", "costs", "I", "spent"] }
+        ]
+      },
+      g8_l5_grammar_d: {
+        grade: "國二",
+        name: "L5 Grammar D pay",
+        items: [
+          { zh: "Jack 花多少錢買電影票？他花了五百元買票。", en: "How much did Jack pay for the movie tickets? He paid five hundred dollars for them.", distractors: ["paying", "on", "it", "spent"] },
+          { zh: "Jane 的爸爸花多少錢買牛奶？他花了五十元。", en: "How much did Jane's dad pay for the milk? He paid fifty dollars for it.", distractors: ["pays", "on", "them", "spent"] },
+          { zh: "你花多少錢買手機？我花了一萬元。", en: "How much did you pay for the cellphone? I paid ten thousand dollars for it.", distractors: ["pays", "on", "them", "cost"] },
+          { zh: "Sara 花多少錢吃這頓餐？她花了一千元。", en: "How much did Sara pay for the meal? She paid one thousand dollars for it.", distractors: ["pays", "on", "them", "cost"] }
+        ]
+      },
+      g8_l6_dialogue: {
+        grade: "國二", name: "Lesson 6 課文對話",
+        items: [
+          { zh: "它可以自己製作音樂。", en: "It can make music by itself.", distractors: ["myself", "themselves", "makes", "with"] },
+          { zh: "事實上，我的夢想是在未來創造我自己的虛擬歌手。", en: "Actually, it's my dream to create my own virtual singer in the future.", distractors: ["creating", "me", "at", "its"] },
+          { zh: "對，它會像一個數位明星。", en: "Yeah, it would be like a digital star.", distractors: ["will", "likes", "an", "is"] },
+          { zh: "你打算什麼時候開始做呢？", en: "When are you going to start working on it?", distractors: ["is", "work", "What", "will"] },
+          { zh: "我叔叔今天從美國回來，我們打算晚餐吃披薩和漢堡。", en: "My uncle is coming back from the US today, and we are going to have pizza and hamburgers for dinner.", distractors: ["come", "will", "has", "lunch"] }
+        ]
+      },
+      g8_l6_reading: {
+        grade: "國二", name: "Lesson 6 Reading 重點句",
+        items: [
+          { zh: "他出生於臺灣，小時候移民美國。", en: "He was born in Taiwan and moved to the USA when he was a kid.", distractors: ["is", "move", "bear", "at"] },
+          { zh: "在年幼時，黃仁勳對電腦和科技很好奇，並在大學主修電機工程學。", en: "At a young age, Jensen was curious about computers and technology, and he studied E.E. in college.", distractors: ["In", "of", "study", "were"] },
+          { zh: "憑藉著他們的努力，NVIDIA 變得非常成功。", en: "With their hard work, NVIDIA became very successful.", distractors: ["By", "there", "success", "become"] },
+          { zh: "他們賺了很多錢，但他們也經歷了一些困難時期。", en: "They made a lot of money, but they also had some difficult times.", distractors: ["make", "because", "lots", "have"] },
+          { zh: "在 1995 年，NVIDIA 差點倒閉，因為未能完成一筆來自日本公司 SEGA 的大訂單。", en: "In 1995, NVIDIA almost closed because it failed to complete a large order for SEGA, a Japanese company.", distractors: ["On", "so", "completing", "Japan"] },
+          { zh: "SEGA 的領導者 Shoichiro Irimajiri 及時幫助了黃仁勳。", en: "Shoichiro Irimajiri, SEGA's leader, helped Jensen just in time.", distractors: ["help", "leaders", "on", "times"] },
+          { zh: "在黃仁勳心中，他一直沒忘記這份友善的幫助。", en: "In Jensen's heart, he never forgets this kind help.", distractors: ["forget", "ever", "On", "these"] },
+          { zh: "他從這次事件中學到了重要的教訓，並從那時起變得非常小心謹慎。", en: "He learned an important lesson from this case and became very careful from then on.", distractors: ["a", "learns", "care", "since"] },
+          { zh: "多虧了 GPU 的強大運算能力，現代的 AI 汽車可以自動駕駛。", en: "Thanks to the power of GPUs, modern AI cars can drive by themselves.", distractors: ["Thank", "drives", "itself", "for"] }
+        ]
+      },
+      g8_l6_grammar_a: {
+        grade: "國二", name: "L6 Grammar A 未來式 will",
+        items: [
+          { zh: "颱風明天會侵襲臺灣嗎？是的，會。它明天會侵襲臺灣。", en: "Will the typhoon hit Taiwan tomorrow? Yes, it will. It'll hit Taiwan tomorrow.", distractors: ["hits", "Is", "won't", "yesterday"] },
+          { zh: "Martin 明天會彈吉他嗎？是的，他會。他明天會彈吉他。", en: "Will Martin play the guitar tomorrow? Yes, he will. He'll play the guitar tomorrow.", distractors: ["plays", "Does", "She'll", "playing"] },
+          { zh: "你們下星期日會去看電影嗎？不，我們不會。我們下星期日不會去看電影。", en: "Will you go to the movies next Sunday? No, we won't. We won't go to the movies next Sunday.", distractors: ["going", "Are", "don't", "last"] }
+        ]
+      },
+      g8_l6_grammar_b: {
+        grade: "國二", name: "L6 Grammar B be going to",
+        items: [
+          { zh: "你這週末打算做什麼？我打算這週末去山上露營。", en: "What are you going to do this weekend? I am going to camp in the mountains this weekend.", distractors: ["is", "will", "camping", "doing"] },
+          { zh: "你媽媽後天打算做什麼？她打算後天在公園跳舞。", en: "What is your mother going to do the day after tomorrow? She is going to dance in the park the day after tomorrow.", distractors: ["are", "does", "dancing", "before"] },
+          { zh: "你們今天早餐打算吃什麼？我們打算今天早餐吃麵包。", en: "What are you going to have for breakfast this morning? We are going to have bread for breakfast this morning.", distractors: ["is", "has", "having", "dinner"] },
+          { zh: "Tim 等一下打算做什麼？他打算等一下聽音樂。", en: "What is Tim going to do later? He is going to listen to music later.", distractors: ["are", "listening", "will", "late"] }
+        ]
+      },
+      g8_l6_grammar_c: {
+        grade: "國二", name: "L6 Grammar C 反身代名詞",
+        items: [
+          { zh: "Lisa，請小心。別傷到妳自己。", en: "Lisa, please be careful. Don't hurt yourself.", distractors: ["you", "your", "Doesn't", "herself"] },
+          { zh: "我在派對上會玩得很開心。", en: "I will enjoy myself at the party.", distractors: ["me", "my", "enjoying", "mine"] },
+          { zh: "Lucas 總是自己完成他的作業。", en: "Lucas always finishes his homework by himself.", distractors: ["him", "finish", "hers", "herself"] },
+          { zh: "孩子們自己把玩具放回去。", en: "The kids put the toys back by themselves.", distractors: ["them", "their", "puts", "himself"] },
+          { zh: "Abby 獨自走在路上時，常常自言自語。", en: "Abby often talks to herself when she walks on the road by herself.", distractors: ["her", "talk", "walk", "himself"] }
+        ]
+      }
+    };
+
+    const UNIT_META = {
+      review_g7: { grade: "國一", name: "國一句型總複習", keys: ["lesson5", "reading", "readup", "grammar1", "grammar2", "grammar_l6", "reading_l6", "dialogue_l6"] },
+      review_g8: { grade: "國二", name: "國二句型總複習", keys: ["store", "g8_l5_reading", "g8_l5_grammar_a", "g8_l5_grammar_b", "g8_l5_grammar_c", "g8_l5_grammar_d", "g8_l6_dialogue", "g8_l6_reading", "g8_l6_grammar_a", "g8_l6_grammar_b", "g8_l6_grammar_c"] }
+    };
+
+    // Game state
+    let currentUnitKey = "lesson5";
+    let isRetryMode = false;
+    let questionPool = [];
+    let currentIndex = 0;
+    let score = 0;
+    let combo = 0;
+    let wrongList = [];
+    let answered = false;
+    let autoSoundOn = true;
+    let usedHint = false;
+    let hintsLeft = 0;
+
+    let timeLimitPerQ = 30;
+    let qRemaining = 30;
+    let qTimerInterval = null;
+    let totalElapsedSec = 0;
+    let totalTimerInterval = null;
+
+    let targetTokens = [];
+    let bankTokens = [];
+    let selectedTokens = [];
+
+    // Audio / TTS state
+    let availableVoices = [];
+    let activeUtterance = null;
+    let activeTriggerBtn = null;
+    let speakSessionId = 0;
+    let speakStartWatchdog = null;
+    let speakSafetyTimer = null;
+    let isCurrentlySpeaking = false;
+
+    // DOM
+    const menuView = document.getElementById("menuView");
+    const gameView = document.getElementById("gameView");
+    const summaryView = document.getElementById("summaryView");
+    const soundToggle = document.getElementById("soundToggle");
+    const menuBtn = document.getElementById("menuBtn");
+const progressText = document.getElementById("progressText");
+    const scoreText = document.getElementById("scoreText");
+    const comboText = document.getElementById("comboText");
+    const qTimerText = document.getElementById("qTimerText");
+    const totalTimerText = document.getElementById("totalTimerText");
+    const countdownTrack = document.getElementById("countdownTrack");
+    const countdownFill = document.getElementById("countdownFill");
+
+    const unitBadge = document.getElementById("unitBadge");
+    const distractorBadge = document.getElementById("distractorBadge");
+    const zhPrompt = document.getElementById("zhPrompt");
+    const answerZone = document.getElementById("answerZone");
+    const wordBank = document.getElementById("wordBank");
+    const feedbackBox = document.getElementById("feedbackBox");
+
+    const submitBtn = document.getElementById("submitBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const hintBtn = document.getElementById("hintBtn");
+    const speakBtn = document.getElementById("speakBtn");
+    const slowSpeakBtn = document.getElementById("slowSpeakBtn");
+    const testVoiceBtn = document.getElementById("testVoiceBtn");
+    const voiceSelect = document.getElementById("voiceSelect");
+    const voiceSupportLabel = document.getElementById("voiceSupportLabel");
+    const audioStatus = document.getElementById("audioStatus");
+    const menuAudioStatus = document.getElementById("menuAudioStatus");
+
+    const BTN_DEFAULT_LABELS = new Map([
+      [speakBtn, "🔈 聽發音"],
+      [slowSpeakBtn, "🐢 慢速"],
+      [testVoiceBtn, "🔊 測試發音"]
+    ]);
+
+    // 錯題庫（存在瀏覽器 localStorage，不可用時僅保留於本次）
+    const BANK_KEY = "sentence_wrong_bank_v1";
+    let wrongBank = [];
+    // 在冒險島裡開啟時，錯題跟著登入的玩家；單獨開啟時存在瀏覽器
+    let HOST = null;
+    try { HOST = parent !== window && parent.sentenceBridge ? parent.sentenceBridge() : null; } catch (e) {}
+    try { wrongBank = (HOST ? HOST.load() : JSON.parse(localStorage.getItem(BANK_KEY) || "[]")); } catch (e) { wrongBank = []; }
+    if (!Array.isArray(wrongBank)) wrongBank = [];
+    function saveBank() { try { if (HOST) HOST.save(wrongBank); else localStorage.setItem(BANK_KEY, JSON.stringify(wrongBank)); } catch (e) {} }
+    function addWrong(item) {
+      if (!wrongBank.some((x) => x.en === item.en)) { wrongBank.push(item); saveBank(); }
+    }
+    function removeWrong(item) {
+      const n = wrongBank.length;
+      wrongBank = wrongBank.filter((x) => x.en !== item.en);
+      if (wrongBank.length !== n) saveBank();
+    }
+    function renderBankCard() {
+      document.getElementById("bankCardText").textContent = wrongBank.length
+        ? `目前收錄 ${wrongBank.length} 題，點擊開始重練（答對即移出）`
+        : "目前沒有錯題，繼續保持！";
+    }
+    function startBankPractice() {
+      if (!wrongBank.length) { setStatus(menuAudioStatus, "目前沒有錯題可練習。", "info"); return; }
+      startGame("wrongbank", [...wrongBank]);
+    }
+
+    function getUnitInfo(unitKey) {
+      if (unitKey === "wrongbank") return { grade: "綜合", name: "錯題練習區" };
+      if (UNIT_META[unitKey]) {
+        return { grade: UNIT_META[unitKey].grade, name: UNIT_META[unitKey].name };
+      }
+      return { grade: DATA[unitKey].grade, name: DATA[unitKey].name };
+    }
+
+    function setStatus(el, msg, type = "info") {
+      if (!el) return;
+      if (!msg) {
+        el.className = "status-box";
+        el.textContent = "";
+        return;
+      }
+      el.className = `status-box show ${type}`;
+      el.textContent = msg;
+    }
+
+    // TTS helpers
+    function getSynth() {
+      try {
+        if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined" && window.speechSynthesis) {
+          return window.speechSynthesis;
+        }
+      } catch (e) {
+        return null;
+      }
+      return null;
+    }
+
+    function resetSpeakButtonUI(btn) {
+      if (!btn) return;
+      btn.classList.remove("is-speaking");
+      if (BTN_DEFAULT_LABELS.has(btn)) {
+        btn.textContent = BTN_DEFAULT_LABELS.get(btn);
+      }
+    }
+
+    function clearSpeakTimers() {
+      if (speakStartWatchdog) {
+        clearTimeout(speakStartWatchdog);
+        speakStartWatchdog = null;
+      }
+      if (speakSafetyTimer) {
+        clearTimeout(speakSafetyTimer);
+        speakSafetyTimer = null;
+      }
+    }
+
+    function rankEnglishVoice(v) {
+      const lang = (v.lang || "").toLowerCase();
+      const name = (v.name || "").toLowerCase();
+      let score = 0;
+      if (lang === "en-us") score += 100;
+      else if (lang.startsWith("en-us")) score += 90;
+      else if (lang === "en-gb") score += 80;
+      else if (lang.startsWith("en")) score += 60;
+      else return -1;
+
+      if (name.includes("natural") || name.includes("google us english")) score += 25;
+      if (name.includes("samantha") || name.includes("aria") || name.includes("jenny") || name.includes("zira") || name.includes("david") || name.includes("daniel") || name.includes("alex")) score += 15;
+      if (v.localService) score += 5;
+      return score;
+    }
+
+    function refreshVoices() {
+      const synth = getSynth();
+      if (!synth) {
+        voiceSupportLabel.textContent = "⚠️ 此瀏覽器不支援網頁發音，請改用 Chrome / Safari 開啟正式網址";
+        voiceSupportLabel.style.color = "#b91c1c";
+        return;
+      }
+      try {
+        availableVoices = synth.getVoices() || [];
+      } catch (e) {
+        availableVoices = [];
+      }
+      const enVoices = availableVoices
+        .filter((v) => rankEnglishVoice(v) >= 0)
+        .sort((a, b) => rankEnglishVoice(b) - rankEnglishVoice(a));
+
+      const prevValue = voiceSelect.value;
+      voiceSelect.innerHTML = `<option value="">自動挑選最佳英文語音</option>`;
+      enVoices.forEach((v) => {
+        const opt = document.createElement("option");
+        opt.value = v.voiceURI || v.name;
+        opt.textContent = `${v.name} (${v.lang})`;
+        voiceSelect.appendChild(opt);
+      });
+      if (prevValue && enVoices.some((v) => (v.voiceURI || v.name) === prevValue)) {
+        voiceSelect.value = prevValue;
+      }
+
+      if (enVoices.length > 0) {
+        voiceSupportLabel.textContent = `✅ 已偵測到 ${enVoices.length} 個英文語音`;
+        voiceSupportLabel.style.color = "#15803d";
+      } else {
+        voiceSupportLabel.textContent = "ℹ️ 暫無獨立英文語音清單（仍會以 en-US 嘗試朗讀）";
+        voiceSupportLabel.style.color = "#92400e";
+      }
+    }
+
+    function pickSelectedVoice() {
+      const synth = getSynth();
+      if (!synth) return null;
+      if (!availableVoices.length) {
+        try { availableVoices = synth.getVoices() || []; } catch (e) { availableVoices = []; }
+      }
+      const selectedKey = voiceSelect.value;
+      if (selectedKey) {
+        const exact = availableVoices.find((v) => (v.voiceURI || v.name) === selectedKey);
+        if (exact) return exact;
+      }
+      const enVoices = availableVoices
+        .filter((v) => rankEnglishVoice(v) >= 0)
+        .sort((a, b) => rankEnglishVoice(b) - rankEnglishVoice(a));
+      return enVoices[0] || null;
+    }
+
+    function stopSpeech(clearStatus = false) {
+      speakSessionId++;
+      clearSpeakTimers();
+      isCurrentlySpeaking = false;
+      activeUtterance = null;
+      if (activeTriggerBtn) {
+        resetSpeakButtonUI(activeTriggerBtn);
+        activeTriggerBtn = null;
+      }
+      const synth = getSynth();
+      if (synth) {
+        try { synth.cancel(); } catch (e) {}
+      }
+      if (clearStatus) {
+        setStatus(audioStatus, "");
+        setStatus(menuAudioStatus, "");
+      }
+    }
+
+    function speakText(text, options = {}) {
+      const {
+        rate = 0.92,
+        manual = false,
+        triggerBtn = null,
+        statusEl = audioStatus
+      } = options;
+
+      if (!manual && !autoSoundOn) return;
+
+      const synth = getSynth();
+      if (!synth) {
+        setStatus(
+          statusEl,
+          "⚠️ 目前的瀏覽器或預覽視窗不支援網頁語音發音。請改用 Chrome／Safari 開啟正式 Netlify 網址。",
+          "error"
+        );
+        return;
+      }
+
+      if (manual && isCurrentlySpeaking && triggerBtn && activeTriggerBtn === triggerBtn) {
+        stopSpeech(false);
+        setStatus(statusEl, "⏹ 已停止朗讀。", "info");
+        return;
+      }
+
+      const wasBusy = (() => {
+        try { return synth.speaking || synth.pending; } catch (e) { return false; }
+      })();
+
+      stopSpeech(false);
+      const myId = speakSessionId;
+      activeTriggerBtn = triggerBtn;
+      isCurrentlySpeaking = true;
+
+      if (triggerBtn) {
+        triggerBtn.classList.add("is-speaking");
+        triggerBtn.textContent = "⏹ 停止播放";
+      }
+      setStatus(statusEl, "🔊 正在啟動語音朗讀…", "info");
+
+      const doSpeak = () => {
+        if (myId !== speakSessionId) return;
+        try {
+          if (synth.paused) synth.resume();
+          const u = new SpeechSynthesisUtterance(text);
+          const chosenVoice = pickSelectedVoice();
+          u.lang = (chosenVoice && chosenVoice.lang) ? chosenVoice.lang : "en-US";
+          if (chosenVoice) u.voice = chosenVoice;
+          u.rate = rate;
+          u.pitch = 1;
+          u.volume = 1;
+
+          let started = false;
+
+          u.onstart = () => {
+            if (myId !== speakSessionId) return;
+            started = true;
+            if (speakStartWatchdog) {
+              clearTimeout(speakStartWatchdog);
+              speakStartWatchdog = null;
+            }
+            const vName = chosenVoice ? chosenVoice.name : "系統預設 en-US";
+            setStatus(statusEl, `🔊 正在朗讀（${rate < 0.8 ? "慢速" : "正常"}｜${vName}）`, "info");
+          };
+
+          u.onend = () => {
+            if (myId !== speakSessionId) return;
+            clearSpeakTimers();
+            isCurrentlySpeaking = false;
+            activeUtterance = null;
+            if (activeTriggerBtn) {
+              resetSpeakButtonUI(activeTriggerBtn);
+              activeTriggerBtn = null;
+            }
+            setStatus(statusEl, "✅ 朗讀完成。", "ok");
+          };
+
+          u.onerror = (ev) => {
+            if (myId !== speakSessionId) return;
+            const errCode = ev && ev.error ? ev.error : "unknown";
+            clearSpeakTimers();
+            isCurrentlySpeaking = false;
+            activeUtterance = null;
+            if (activeTriggerBtn) {
+              resetSpeakButtonUI(activeTriggerBtn);
+              activeTriggerBtn = null;
+            }
+            if (errCode === "canceled" || errCode === "interrupted") return;
+            const tips = {
+              "not-allowed": "瀏覽器阻擋了語音播放，請再手動點擊一次「聽發音」，或改用外部瀏覽器開啟。",
+              "language-unavailable": "此裝置尚未安裝英文（en-US）語音套件。",
+              "voice-unavailable": "所選英文語音無法使用，請在選單切換其他語音。",
+              "audio-busy": "裝置音訊通道忙碌中，請稍候再按一次。"
+            };
+            const detail = tips[errCode] || `錯誤代碼：${errCode}。請改用 Chrome／Safari 外部視窗開啟再試一次。`;
+            setStatus(statusEl, `⚠️ 無法發音：${detail}`, "error");
+          };
+
+          activeUtterance = u;
+          synth.speak(u);
+
+          speakStartWatchdog = setTimeout(() => {
+            if (myId !== speakSessionId || started) return;
+            setStatus(
+              statusEl,
+              "⚠️ 沒有聽到聲音嗎？請檢查：① 不要在 LINE／內嵌預覽視窗開啟（改用 Chrome 或 Safari） ② iPhone 請關閉側邊靜音鍵並調高媒體音量。",
+              "warn"
+            );
+          }, 1800);
+
+          speakSafetyTimer = setTimeout(() => {
+            if (myId !== speakSessionId) return;
+            isCurrentlySpeaking = false;
+            activeUtterance = null;
+            if (activeTriggerBtn) {
+              resetSpeakButtonUI(activeTriggerBtn);
+              activeTriggerBtn = null;
+            }
+          }, 18000);
+        } catch (err) {
+          clearSpeakTimers();
+          isCurrentlySpeaking = false;
+          activeUtterance = null;
+          if (activeTriggerBtn) {
+            resetSpeakButtonUI(activeTriggerBtn);
+            activeTriggerBtn = null;
+          }
+          setStatus(statusEl, `⚠️ 語音啟動失敗（${err.message || err}），請改用 Chrome／Safari 開啟。`, "error");
+        }
+      };
+
+      if (wasBusy) {
+        setTimeout(doSpeak, 60);
+      } else {
+        doSpeak();
+      }
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function formatMMSS(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function startTotalTimer() {
+      stopTotalTimer();
+      totalElapsedSec = 0;
+      totalTimerText.textContent = formatMMSS(0);
+      totalTimerInterval = setInterval(() => {
+        totalElapsedSec++;
+        totalTimerText.textContent = formatMMSS(totalElapsedSec);
+      }, 1000);
+    }
+
+    function stopTotalTimer() {
+      if (totalTimerInterval) {
+        clearInterval(totalTimerInterval);
+        totalTimerInterval = null;
+      }
+    }
+
+    function startQuestionTimer() {
+      stopQuestionTimer();
+      timeLimitPerQ = Number(document.getElementById("timeLimitSelect").value);
+      if (timeLimitPerQ <= 0) {
+        qTimerText.textContent = "不限時";
+        qTimerText.classList.remove("stat-timer-urgent");
+        countdownTrack.classList.add("hidden");
+        return;
+      }
+      countdownTrack.classList.remove("hidden");
+      qRemaining = timeLimitPerQ;
+      updateQTimerUI();
+      qTimerInterval = setInterval(() => {
+        qRemaining--;
+        updateQTimerUI();
+        if (qRemaining <= 0) {
+          stopQuestionTimer();
+          handleTimeOut();
+        }
+      }, 1000);
+    }
+
+    function stopQuestionTimer() {
+      if (qTimerInterval) {
+        clearInterval(qTimerInterval);
+        qTimerInterval = null;
+      }
+    }
+
+    function updateQTimerUI() {
+      qTimerText.textContent = `${Math.max(0, qRemaining)}s`;
+      const pct = timeLimitPerQ > 0 ? Math.max(0, (qRemaining / timeLimitPerQ) * 100) : 100;
+      countdownFill.style.width = `${pct}%`;
+      if (qRemaining <= 7) {
+        countdownFill.style.backgroundColor = "#dc2626";
+        qTimerText.classList.add("stat-timer-urgent");
+      } else if (qRemaining <= 15) {
+        countdownFill.style.backgroundColor = "#f59e0b";
+        qTimerText.classList.remove("stat-timer-urgent");
+      } else {
+        countdownFill.style.backgroundColor = "#16a34a";
+        qTimerText.classList.remove("stat-timer-urgent");
+      }
+    }
+
+    function startGame(unitKey, customItems = null) {
+
+      stopSpeech(true);
+      currentUnitKey = unitKey;
+      isRetryMode = Array.isArray(customItems);
+
+      if (customItems) {
+        questionPool = shuffle(customItems);
+      } else if (UNIT_META[unitKey]) {
+        questionPool = shuffle(UNIT_META[unitKey].keys.flatMap((k) => DATA[k].items));
+      } else {
+        questionPool = shuffle(DATA[unitKey].items);
+      }
+
+      currentIndex = 0;
+      score = 0;
+      combo = 0;
+      wrongList = [];
+
+      menuView.classList.add("hidden");
+      summaryView.classList.add("hidden");
+      gameView.classList.remove("hidden");
+      menuBtn.classList.remove("hidden");
+      window.scrollTo(0, 0);
+
+      startTotalTimer();
+      loadQuestion();
+    }
+
+    // 斷詞：句尾與句中的標點（. , ? ! …）獨立成一張卡；a.m. / p.m. 等縮寫維持原樣
+    function tokenize(text) {
+      const out = [];
+      text.trim().split(/\s+/).forEach((w) => {
+        const m = w.match(/^(.*?)([.,?!…]+)$/);
+        if (m && m[1] && !/^(?:[a-z]\.){2,}$/i.test(w) && !/^(?:[a-z]\.){1,}[a-z]$/i.test(m[1])) {
+          out.push(m[1]);
+          m[2].split("").forEach((ch) => out.push(ch));
+        } else {
+          out.push(w);
+        }
+      });
+      return out;
+    }
+
+    function updateHintBtn() {
+      hintBtn.textContent = hintsLeft === Infinity ? "💡 提示一字" : `💡 提示一字（剩 ${hintsLeft} 次）`;
+      if (hintsLeft <= 0) hintBtn.disabled = true;
+    }
+
+    function loadQuestion() {
+      stopSpeech(true);
+      answered = false;
+      usedHint = false;
+      const hintLimit = Number(document.getElementById("hintLimitSelect").value);
+      hintsLeft = hintLimit === 0 ? Infinity : hintLimit;
+      const item = questionPool[currentIndex];
+      const info = getUnitInfo(currentUnitKey);
+
+      progressText.textContent = `${currentIndex + 1} / ${questionPool.length}`;
+      scoreText.textContent = score;
+      comboText.textContent = combo >= 2 ? `(${combo} 連擊!)` : "";
+      unitBadge.textContent = `${info.grade}｜${info.name}${isRetryMode ? "（錯題重練）" : ""}`;
+      unitBadge.className = info.grade === "國二" ? "badge badge-g8" : "badge";
+zhPrompt.textContent = item.zh;
+
+      feedbackBox.className = "feedback";
+      feedbackBox.innerHTML = "";
+      submitBtn.classList.remove("hidden");
+      nextBtn.classList.add("hidden");
+      clearBtn.disabled = false;
+      hintBtn.disabled = false;
+      updateHintBtn();
+
+      targetTokens = tokenize(item.en);
+      let cards = targetTokens.map((w, i) => ({ id: `t_${i}`, text: w, isDistractor: false }));
+
+      const useDistractors = document.getElementById("distractorToggle").checked;
+      const dCount = Number(document.getElementById("distractorCountSelect").value);
+      if (useDistractors && item.distractors && item.distractors.length > 0) {
+        const norm = (w) => w.toLowerCase().replace(/[^a-z0-9']/g, "");
+        const targetSet = new Set(targetTokens.map(norm));
+        const valid = item.distractors.filter((d) => !targetSet.has(norm(d)));
+        const picked = shuffle(valid).slice(0, dCount);
+        picked.forEach((dw, i) => {
+          cards.push({ id: `d_${i}`, text: dw, isDistractor: true });
+        });
+        distractorBadge.textContent = `⚡ 含 ${picked.length} 個干擾字`;
+        distractorBadge.classList.remove("hidden");
+      } else {
+        distractorBadge.classList.add("hidden");
+      }
+
+      bankTokens = shuffle(cards);
+      selectedTokens = [];
+      renderTokens();
+      startQuestionTimer();
+    }
+
+    function renderTokens() {
+      answerZone.innerHTML = "";
+      selectedTokens.forEach((tok) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip in-answer";
+        btn.textContent = tok.text;
+        btn.onclick = () => {
+          if (answered) return;
+          selectedTokens = selectedTokens.filter((t) => t.id !== tok.id);
+          bankTokens.push(tok);
+          renderTokens();
+        };
+        answerZone.appendChild(btn);
+      });
+
+      wordBank.innerHTML = "";
+      bankTokens.forEach((tok) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip";
+        btn.textContent = tok.text;
+        btn.onclick = () => {
+          if (answered) return;
+          bankTokens = bankTokens.filter((t) => t.id !== tok.id);
+          selectedTokens.push(tok);
+          renderTokens();
+        };
+        wordBank.appendChild(btn);
+      });
+    }
+
+    function checkAnswer() {
+      if (answered || selectedTokens.length === 0) return;
+
+      stopQuestionTimer();
+      answered = true;
+      const item = questionPool[currentIndex];
+      const userSentence = selectedTokens.map((t) => t.text).join(" ");
+      const usedDistractors = selectedTokens.filter((t) => t.isDistractor).map((t) => t.text);
+
+      clearBtn.disabled = true;
+      hintBtn.disabled = true;
+      submitBtn.classList.add("hidden");
+      nextBtn.classList.remove("hidden");
+
+      if (userSentence === targetTokens.join(" ")) {
+        combo++;
+        removeWrong(item);
+        const timeBonus = timeLimitPerQ > 0 ? Math.min(30, qRemaining) : 0;
+        const gain = (usedHint ? 70 : 100) + (combo >= 2 ? combo * 10 : 0) + timeBonus;
+        score += gain;
+        scoreText.textContent = score;
+        comboText.textContent = combo >= 2 ? `(${combo} 連擊!)` : "";
+        feedbackBox.className = "feedback ok";
+        feedbackBox.innerHTML = `✅ 答對了！ +${gain} 分${timeBonus ? `（含速度獎勵 +${timeBonus}）` : ""}<span class="ans-text">${item.en}</span>`;
+        speakText(item.en, { rate: 0.92, manual: false, triggerBtn: speakBtn });
+      } else {
+        combo = 0;
+        comboText.textContent = "";
+        wrongList.push(item);
+        addWrong(item);
+        const trapHtml = usedDistractors.length > 0
+          ? `<span class="trap-text">⚠️ 你誤用了干擾字：${usedDistractors.join(", ")}</span>`
+          : "";
+        feedbackBox.className = "feedback err";
+        feedbackBox.innerHTML = `❌ 順序或字詞有誤！${trapHtml}<span class="ans-text">正確答案：${item.en}</span>`;
+        speakText(item.en, { rate: 0.92, manual: false, triggerBtn: speakBtn });
+      }
+    }
+
+    function handleTimeOut() {
+      if (answered) return;
+      answered = true;
+      combo = 0;
+      comboText.textContent = "";
+      const item = questionPool[currentIndex];
+      wrongList.push(item);
+      addWrong(item);
+
+      clearBtn.disabled = true;
+      hintBtn.disabled = true;
+      submitBtn.classList.add("hidden");
+      nextBtn.classList.remove("hidden");
+
+      feedbackBox.className = "feedback err";
+      feedbackBox.innerHTML = `⏰ 時間到！本題列入錯題重練。<span class="ans-text">正確答案：${item.en}</span>`;
+      speakText(item.en, { rate: 0.92, manual: false, triggerBtn: speakBtn });
+    }
+
+    function showSummary() {
+      stopSpeech(true);
+      stopQuestionTimer();
+      stopTotalTimer();
+      gameView.classList.add("hidden");
+      summaryView.classList.remove("hidden");
+      window.scrollTo(0, 0);
+
+      const total = questionPool.length;
+      const wrongCount = wrongList.length;
+      const correct = total - wrongCount;
+      const acc = total > 0 ? Math.round((correct / total) * 100) : 0;
+      const info = getUnitInfo(currentUnitKey);
+document.getElementById("sumScore").textContent = score;
+      document.getElementById("sumWrongCount").textContent = `${wrongCount} 題`;
+      document.getElementById("sumCorrect").textContent = `${correct} / ${total}`;
+      document.getElementById("sumAcc").textContent = `${acc}%`;
+      document.getElementById("sumTotalTime").textContent = `${totalElapsedSec} 秒 (${formatMMSS(totalElapsedSec)})`;
+
+      const retryBtn = document.getElementById("retryWrongBtn");
+      if (wrongBank.length > 0) {
+        retryBtn.classList.remove("hidden");
+        retryBtn.textContent = `🔁 進入錯題練習區（${wrongBank.length} 題）`;
+      } else {
+        retryBtn.classList.add("hidden");
+      }
+}
+
+    // 初始化語音清單
+    refreshVoices();
+    const synthInit = getSynth();
+    if (synthInit && "onvoiceschanged" in synthInit) {
+      synthInit.onvoiceschanged = refreshVoices;
+    }
+
+    // Event listeners
+    document.querySelectorAll(".unit-card").forEach((card) => {
+      card.addEventListener("click", () => startGame(card.dataset.unit));
+    });
+    document.getElementById("bankCard").addEventListener("click", startBankPractice);
+    document.getElementById("clearBankBtn").addEventListener("click", () => {
+      if (!wrongBank.length) return;
+      if (confirm("確定清空所有錯題嗎？")) { wrongBank = []; saveBank(); renderBankCard(); }
+    });
+    renderBankCard();
+
+    submitBtn.addEventListener("click", checkAnswer);
+
+    nextBtn.addEventListener("click", () => {
+      currentIndex++;
+      if (currentIndex >= questionPool.length) {
+        showSummary();
+      } else {
+        loadQuestion();
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      if (answered) return;
+      bankTokens = shuffle([...bankTokens, ...selectedTokens]);
+      selectedTokens = [];
+      renderTokens();
+    });
+
+    hintBtn.addEventListener("click", () => {
+      if (answered || hintsLeft <= 0) return;
+      const nextPos = selectedTokens.length;
+      if (nextPos >= targetTokens.length) return;
+      for (let i = 0; i < nextPos; i++) {
+        if (selectedTokens[i].text !== targetTokens[i]) {
+          bankTokens = shuffle([...bankTokens, ...selectedTokens]);
+          selectedTokens = [];
+          break;
+        }
+      }
+      const needIdx = selectedTokens.length;
+      const neededWord = targetTokens[needIdx];
+      const foundIdx = bankTokens.findIndex((t) => !t.isDistractor && t.text === neededWord);
+      if (foundIdx !== -1) {
+        const [tok] = bankTokens.splice(foundIdx, 1);
+        selectedTokens.push(tok);
+        usedHint = true;
+        if (hintsLeft !== Infinity) hintsLeft--;
+        updateHintBtn();
+        renderTokens();
+      }
+    });
+
+    speakBtn.addEventListener("click", () => {
+      if (!questionPool[currentIndex]) return;
+      speakText(questionPool[currentIndex].en, {
+        rate: 0.92,
+        manual: true,
+        triggerBtn: speakBtn,
+        statusEl: audioStatus
+      });
+    });
+
+    slowSpeakBtn.addEventListener("click", () => {
+      if (!questionPool[currentIndex]) return;
+      speakText(questionPool[currentIndex].en, {
+        rate: 0.65,
+        manual: true,
+        triggerBtn: slowSpeakBtn,
+        statusEl: audioStatus
+      });
+    });
+
+    testVoiceBtn.addEventListener("click", () => {
+      speakText("Hello! Let's practice English sentences together.", {
+        rate: 0.92,
+        manual: true,
+        triggerBtn: testVoiceBtn,
+        statusEl: menuAudioStatus
+      });
+    });
+
+    soundToggle.addEventListener("click", () => {
+      autoSoundOn = !autoSoundOn;
+      soundToggle.textContent = autoSoundOn ? "🔊 自動朗讀開" : "🔇 自動朗讀關";
+      if (!autoSoundOn) stopSpeech(false);
+    });
+
+    function goMenu() {
+      stopSpeech(true);
+      stopQuestionTimer();
+      stopTotalTimer();
+      gameView.classList.add("hidden");
+      summaryView.classList.add("hidden");
+      menuView.classList.remove("hidden");
+      menuBtn.classList.add("hidden");
+      renderBankCard();
+    }
+
+    menuBtn.addEventListener("click", goMenu);
+    document.getElementById("backMenuBtn").addEventListener("click", goMenu);
+    document.getElementById("playAgainBtn").addEventListener("click", () => currentUnitKey === "wrongbank" ? startBankPractice() : startGame(currentUnitKey));
+    document.getElementById("retryWrongBtn").addEventListener("click", startBankPractice);
+  </script>
+</body>
+</html>
