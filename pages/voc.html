@@ -46,7 +46,8 @@ input{font:inherit;width:100%;padding:11px;border:2px solid var(--ink);border-ra
 .fish:active{transform:none}.fish img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}.fish b{position:relative;z-index:2;white-space:nowrap}
 .fish.gold img{filter:drop-shadow(0 0 6px #ffd600) drop-shadow(0 0 10px #ffd600)}.fish.gold b{background:#ffe27a}
 @keyframes swim{to{left:103%}}
-body.sea-bg{background:url(../assets/voc/games/fish/page.webp) center/cover fixed}
+.fish.back{left:103%;animation-name:swimback}.fish.back img{transform:scaleX(-1)}@keyframes swimback{to{left:-34%}}
+body.sea-bg{background:linear-gradient(#bfe9f4,#5fb4d3 60%,#3f86b5) fixed}
 body.sea-bg .top,body.sea-bg .tag{background:var(--card);border-radius:12px;padding:4px 10px;opacity:1}
 #lair{aspect-ratio:1280/1000;background-image:url(../assets/voc/games/boss/bg.webp)}
 #lair .sign{left:32%;width:36%;top:3.6%;height:11.4%}
@@ -139,6 +140,9 @@ const sh=a=>[...a].sort(()=>Math.random()-.5);
 const CQ=(()=>{try{return parent!==window&&parent.vocBridge?parent.vocBridge():null}catch(e){return null}})();
 let S=JSON.parse((CQ?CQ.load():localStorage.getItem("wg"))||"null")||{p:null,pts:0,bonus:0,prog:{},wrong:{},board:[]};
 const save=()=>{if(CQ)return CQ.save(JSON.stringify(S));try{localStorage.setItem("wg",JSON.stringify(S))}catch(e){}};
+/* 所有遊戲的錯題都記到這裡;殭屍谷題目=全部課程+基礎題庫(同一個英文只算一次) */
+const addWrong=w=>{S.wrong[w.en]=2;save()};
+const reviewWords=()=>{const m=new Map();[...Object.values(LESSONS).flatMap(d=>d.w||[]),...WORD_BANK.map(a=>mk([a.en,a.zh]))].forEach(w=>{if(w.zh&&!m.has(w.en))m.set(w.en,w)});return[...m.values()]};
 let VO=null,sayT,sayU,AC;
 const pickVoice=()=>{try{const v=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));VO=v.find(v=>v.localService)||v[0]||null}catch(e){}};
 try{pickVoice();speechSynthesis.addEventListener("voiceschanged",pickVoice)}catch(e){}
@@ -168,7 +172,7 @@ nodes=nd("🕸️","分類蜘蛛網",`先認識 ${D.title},再分類(金幣×1.2
 else{LV.slice(0,D.els?3:5).forEach((l,i)=>{const open=i==0||pr[i];const st=pr[i+1]||0;nodes+=`<div class="node ${open?"":"lock"}"><button ${open?"":"disabled"} onclick="play('${L}',${i+1})" aria-label="${l[1]}">${open?l[0]:"🔒"}</button><div><b>第${i+1}關 ${l[1]}</b><div class="tag">${l[2]}(金幣×${LV_MULT[i+1]})</div><div>${"⭐".repeat(st)}${"☆".repeat(3-st)}</div></div></div>`});
 }
 const GM=GAMES[L],gd=D.mm?pr[6]:pr[D.els?3:5];nodes+=`<div class="node ${gd&&S.tk>0?"":"lock"}"><button ${gd&&S.tk>0?"":"disabled"} onclick="go(${GM[2]})" aria-label="${GM[1]}">${gd?GM[0]:"🔒"}</button><div><b>${GM[1]}</b><div class="tag">${!gd?"通關後解鎖":S.tk>0?GM[3]:"再過一關就能玩"}</div></div></div>`
-const wc=Object.values(LESSONS).flatMap(d=>d.mm?[]:d.w).filter(w=>S.wrong[w.en]).length;
+const wc=reviewWords().filter(w=>S.wrong[w.en]).length;
 const E=k=>k.startsWith("E6_"),tb=(k,t,on)=>`<button class="${on?"pri":""}" style="padding:8px 10px" onclick="cur='${k}';home()">${t}</button>`;
 const tabs=Object.keys(LESSONS).filter(k=>(!E(k)||k=="E6_1")&&(!isMM(k)||k=="MM1")).map(k=>tb(k,LESSONS[k].icon+" "+(E(k)?"小六":{MM1:"變形工廠"}[k]||k),E(k)?E(L):isMM(k)?isMM(L):k==L)).join("")+(E(L)?`<div style="width:100%"></div>`+E6K().map(k=>tb(k,LESSONS[k].icon+" "+LESSONS[k].name,k==L)).join(""):"")+(isMM(L)?`<div style="width:100%"></div>`+Object.keys(LESSONS).filter(isMM).map(k=>tb(k,LESSONS[k].icon+" "+LESSONS[k].title,k==L)).join(""):"");
 app.innerHTML=`<div class="top"><span>${petLogo()}${S.p.nick}(${S.p.seat}號)</span><span>🪙 ${S.pts+S.bonus}${CQ?` (⭐${Math.floor((S.pts+S.bonus)/CQ.rate)})`:""}　🎟️ ${S.tk||0}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">${tabs}</div><h2>${D.icon} ${D.name}</h2><div class="map">${nodes}</div>
@@ -187,7 +191,7 @@ ${Object.keys(CAT).map(k=>`<div class="card"><b>${CAT[k][0]} ${CAT[k][1]}</b><di
 
 /* ===== 關卡引擎 ===== */
 let G;
-function play(L,lv){useUnit(L);const all=lv==0?Object.values(LESSONS).flatMap(d=>d.mm?[]:d.w):LESSONS[L].w;const review=lv==0;let pool;
+function play(L,lv){useUnit(L);const all=lv==0?reviewWords():LESSONS[L].w;const review=lv==0;let pool;
 if(lv==0){pool=all.filter(w=>S.wrong[w.en]);lv=1+Math.floor(Math.random()*2)}else pool=all;
 
 if(lv==8)pool=LESSONS[L].q.map(a=>({en:a[1],zh:"",q:a[0],o:a[2]}));
@@ -228,7 +232,7 @@ function dayCounts(){const day=new Date().toDateString();if(!S.daily||S.daily.d!
 function end(){
 const paid=G.paid;
 if(paid)S.tk=(S.tk||0)+1;const acc=G.first/G.total,st=acc>=.9?3:acc>=.6?2:1,lucky=paid&&Math.random()<.25;const before=coins();let p=paid?Math.round(G.pts*LV_MULT[G.lv])*(lucky?2:1):0;S.pts+=p;
-const pr=S.prog[G.L]=S.prog[G.L]||{};pr[G.lv]=Math.max(pr[G.lv]||0,st);save();
+if(!G.review){const pr=S.prog[G.L]=S.prog[G.L]||{};pr[G.lv]=Math.max(pr[G.lv]||0,st)}save(); /* 殭屍谷是跨課複習,不算任何一課過關 */
 send({type:"level",lesson:G.L,level:G.lv,stars:st,first:G.first,total:G.total,pts:p,wrong:Object.keys(S.wrong).join("|")});
 app.innerHTML=`<div class="stars">${"⭐".repeat(st)}</div><h2 style="text-align:center">過關!</h2><div class="card" style="text-align:center">首次答對 ${G.first}/${G.total}<br>收集 <b>${p}</b> 金幣 🪙(本關 ×${LV_MULT[G.lv]})${newCars(before)}${lucky?"<br>🌟 幸運星星!金幣翻倍!":""}<br>${G.total} 個字全部學會<br>${paid?"🎟️ 獲得 1 次加碼遊戲":"今天這關已領滿 3 次，本次不掉落獎勵"}</div><button class="pri" style="width:100%" onclick="home()">回地圖</button>`;say("Great job")}
 
@@ -239,7 +243,7 @@ const ar=$("#arena");
 function round(){ar.innerHTML="";const set=sh(W).slice(0,5);tgt=set[0];say(tgt.en);const star=Math.random()<.25,img=sh(ASSETS.balloons);
 const q=document.createElement("div");q.className="sign";q.textContent=tgt.zh+(star?" ⭐×2":"");ar.appendChild(q);
 sh(set).forEach((w,i)=>{const b=document.createElement("button");b.className="spr bal";b.style.left=(i*19.4+.2)+"%";b.style.animationDelay=(i*.3)+"s";b.innerHTML=`<img src="../${img[i%img.length]}" alt=""><b>${w.en}</b>`;b.setAttribute("aria-label",w.en);
-b.onclick=e=>{const r=ar.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,ok=w==tgt;if(ok){sc+=star?20:10;beep(1)}else{beep(0);sc=Math.max(0,sc-2);t=Math.max(0,t-3);$("#t").textContent="⏱ "+t}$("#sc").textContent="🎈 "+sc;round();fx(ar,x,y,ok?(star?"🌟✨":"💖✨"):"💦 -3秒")};ar.appendChild(b)});
+b.onclick=e=>{const r=ar.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,ok=w==tgt;if(ok){sc+=star?20:10;beep(1)}else{addWrong(tgt);beep(0);sc=Math.max(0,sc-2);t=Math.max(0,t-3);$("#t").textContent="⏱ "+t}$("#sc").textContent="🎈 "+sc;round();fx(ar,x,y,ok?(star?"🌟✨":"💖✨"):"💦 -3秒")};ar.appendChild(b)});
 clearTimeout(window._r);window._r=setTimeout(()=>{if($("#arena"))round()},5600)}
 round();const iv=setInterval(()=>{t--;if(!$("#t")){clearInterval(iv);return}$("#t").textContent="⏱ "+t;if(t<=0){clearInterval(iv);clearTimeout(window._r);gameEnd(sc,"balloon")}},1000)}
 
@@ -258,8 +262,9 @@ function fish(){const W=LESSONS[cur].w.filter(w=>w.en.length<12);let t=30,sc=0,t
 app.innerHTML=`<div class="top"><span id="t">⏱ 30</span><span id="sc">🎣 0</span></div><div id="sea" class="board"></div><p class="tag" style="text-align:center">聽發音,撈起對的魚!🌟 金色回合分數 ×2</p>`;
 document.body.classList.add("sea-bg");const sea=$("#sea");
 function round(){sea.innerHTML=`<div class="sign"><button id="rp">🔊 再聽一次</button></div>`;$("#rp").onclick=()=>say(tgt.en);const set=sh(W).slice(0,4);tgt=set[0];say(tgt.en);const star=Math.random()<.25,img=sh(ASSETS.fish);
-sh(set).forEach((w,i)=>{const b=document.createElement("button");b.className="spr fish"+(star?" gold":"");b.style.top=(i*19+17)+"%";b.style.animationDelay=(i*.5)+"s";b.innerHTML=`<img src="../${img[i%img.length]}" alt=""><b>${w.en}</b>`;b.setAttribute("aria-label",w.en);
-b.onclick=e=>{const r=sea.getBoundingClientRect(),ok=w==tgt;if(ok){sc+=star?20:10;beep(1)}else{sc=Math.max(0,sc-2);beep(0);t=Math.max(0,t-3);$("#t").textContent="⏱ "+t}$("#sc").textContent="🎣 "+sc;round();fx(sea,e.clientX-r.left,e.clientY-r.top,ok?"💖✨":"💦 -3秒")};sea.appendChild(b)});
+const lanes=sh([0,1,2,3]),dirs=sh([0,0,1,1]),waits=sh([0,.35,.8,1.2]);
+sh(set).forEach((w,i)=>{const b=document.createElement("button");b.className="spr fish"+(star?" gold":"")+(dirs[i]?" back":"");b.style.top=(lanes[i]*19+17)+"%";b.style.animationDelay=waits[i]+"s";b.style.animationDuration=(5+Math.random()*1.4).toFixed(2)+"s";b.innerHTML=`<img src="../${img[i%img.length]}" alt=""><b>${w.en}</b>`;b.setAttribute("aria-label",w.en);
+b.onclick=e=>{const r=sea.getBoundingClientRect(),ok=w==tgt;if(ok){sc+=star?20:10;beep(1)}else{addWrong(tgt);sc=Math.max(0,sc-2);beep(0);t=Math.max(0,t-3);$("#t").textContent="⏱ "+t}$("#sc").textContent="🎣 "+sc;round();fx(sea,e.clientX-r.left,e.clientY-r.top,ok?"💖✨":"💦 -3秒")};sea.appendChild(b)});
 clearTimeout(window._r);window._r=setTimeout(()=>{if($("#sea"))round()},7500)}
 round();const iv=setInterval(()=>{t--;if(!$("#t")){clearInterval(iv);return}$("#t").textContent="⏱ "+t;if(t<=0){clearInterval(iv);clearTimeout(window._r);gameEnd(sc,"fish")}},1000)}
 function boss(){const W=LESSONS[cur].w.filter(w=>w.en.length<12);let hp=6,hearts=3,sc=0,w,lock;const foe=sh(ASSETS.monsters)[0];
@@ -271,7 +276,7 @@ if(ok){hp--;sc+=15;const m=document.createElement("img");m.className="shot";m.al
 m.animate([{left:"8%",bottom:"6%"},{left:"52%",bottom:"32%"}],{duration:450,easing:"ease-in",fill:"forwards"});
 setTimeout(()=>{m.remove();fx(lair,lair.clientWidth*.6,lair.clientHeight*.5,"💥");g.animate([{translate:"0",filter:"brightness(1)"},{translate:"5% 0",filter:"brightness(2.2)"},{translate:"-3% 0"},{translate:"0",filter:"brightness(1)"}],400);lair.querySelector(".bar i").style.width=hp/6*100+"%"},450);
 setTimeout(()=>{if(lair.isConnected)hp?next():gameEnd(sc+30,"boss")},1100)}
-else{hearts--;g.animate([{translate:"0",scale:"1"},{translate:"-30% 0",scale:"1.2"},{translate:"0",scale:"1"}],700);setTimeout(()=>{if(lair.isConnected)hearts?next():gameEnd(sc,"boss")},1300)}})}
+else{addWrong(w);hearts--;g.animate([{translate:"0",scale:"1"},{translate:"-30% 0",scale:"1.2"},{translate:"0",scale:"1"}],700);setTimeout(()=>{if(lair.isConnected)hearts?next():gameEnd(sc,"boss")},1300)}})}
 next()}
 function memory(){const W=sh(LESSONS[cur].w.filter(w=>w.en.length<14)).slice(0,8);let cs=sh(W.flatMap((w,i)=>[{p:i,t:w.en,e:1},{p:i,t:w.zh}])),open=[],done=0,miss=0,lock=0;
 function draw(){app.innerHTML=`<div class="top"><button onclick="home()" aria-label="離開">←</button><span>🃏 配對 ${done}/8</span><span>失誤 ${miss}</span></div><div class="mem">${cs.map((c,i)=>`<button class="${c.m?"ok":""}" ${c.m?"disabled":""} onclick="memP(${i})">${c.m||c.o?c.t:"❓"}</button>`).join("")}</div>`}
@@ -286,7 +291,7 @@ const w=Q[k],o=sh([w,...sh(P.filter(x=>x.en!=w.en&&x.zh!=w.zh)).slice(0,2)]);let
 app.innerHTML=`<div class="top"><button onclick="home()" aria-label="離開">←</button><span>${"❤️".repeat(hp)}</span><span>🪙 ${sc}</span></div>
 <div class="card" style="text-align:center"><div id="lt" style="font-size:2.4rem">🚦</div><div style="position:relative;height:70px;border-radius:10px;background:repeating-linear-gradient(90deg,#555 0 22px,#eee 22px 44px)"><span id="kid" style="position:absolute;top:8px;left:${k*11}%;font-size:2.6rem;transition:left .5s">🚶</span><span style="position:absolute;right:2px;top:12px;font-size:2rem">🏫</span></div><div class="big">${w.zh}</div><div class="tag">第 ${k+1}/${Q.length} 步:選對英文才能前進</div></div><div class="opts">${o.map(x=>`<button>${x.en}</button>`).join("")}</div>`;
 document.querySelectorAll(".opts button").forEach((b,i)=>b.onclick=()=>{if(lock)return;lock=1;const ok=o[i]==w;beep(ok);say(w.en);b.classList.add(ok?"ok":"no");
-if(ok){sc+=12;$("#lt").textContent="🟢";$("#kid").style.left=(k+1)*11+"%"}else{hp--;$("#lt").textContent="🔴";document.querySelectorAll(".opts button")[o.indexOf(w)].classList.add("ok")}
+if(ok){sc+=12;$("#lt").textContent="🟢";$("#kid").style.left=(k+1)*11+"%"}else{addWrong(w);hp--;$("#lt").textContent="🔴";document.querySelectorAll(".opts button")[o.indexOf(w)].classList.add("ok")}
 k++;setTimeout(()=>{if($("#kid"))nx()},ok?900:1600)})}
 nx()}
 function puzzle(){const P=sh(LESSONS[cur].w.filter(w=>{const n=w.s.replace(/[\[\]]/g,"").split(" ").length;return n>=4&&n<=9&&!w.s.includes(":")})).slice(0,4);let k=0,sc=0,ws,ch,bt;
@@ -297,7 +302,7 @@ const SPOT=[["gate","🚪"],["library","📚"],["playground","🎠"],["garden","
 function hunt(){const g=sh(SPOT);let r=0,sc=0,tg,lock,st;
 function nx(){if(r>=8)return gameEnd(sc,"hunt");lock=0;tg=g[Math.floor(Math.random()*9)];st=Math.random()<.25;say("Find the "+tg[0]);
 app.innerHTML=`<div class="top"><span>💎 ${r}/8</span><span>🎯 ${sc}</span></div><div class="big" style="font-size:1.2rem">🔊 聽發音,找到寶藏的地點!${st?" 🌟×2":""}</div><div style="text-align:center"><button id="rp">🔊 再聽一次</button></div><div class="mem" style="grid-template-columns:repeat(3,1fr)">${g.map((x,i)=>`<button style="font-size:2.4rem;min-height:92px" onclick="hp(${i})">${x[1]}</button>`).join("")}</div>`;$("#rp").onclick=()=>say("Find the "+tg[0])}
-window.hp=i=>{if(lock)return;lock=1;const ok=g[i]==tg;beep(ok);const b=document.querySelectorAll(".mem button")[i];b.innerHTML=(ok?"💎":g[i][1])+`<div class="tag">${g[i][0]}</div>`;b.classList.add(ok?"ok":"no");if(ok)sc+=st?20:10;r++;say(g[i][0]);setTimeout(nx,1400)};nx()}
+window.hp=i=>{if(lock)return;lock=1;const ok=g[i]==tg;if(!ok)addWrong({en:tg[0]});beep(ok);const b=document.querySelectorAll(".mem button")[i];b.innerHTML=(ok?"💎":g[i][1])+`<div class="tag">${g[i][0]}</div>`;b.classList.add(ok?"ok":"no");if(ok)sc+=st?20:10;r++;say(g[i][0]);setTimeout(nx,1400)};nx()}
 const CARS=[["🚗","紅色小車","#ff7a9c","sedan"],["🚕","黃色計程車","#ffd23f","taxi"],["🏎️","極速賽車","#4fc3f7","sport"],["🚙","越野車","#7bd88f","suv"],["🛻","小貨車","#ffa56b","truck"],["🦖","張HF騎恐龍","#7ed957","dino"],["👵","奶奶揹著張HF","#b48ee0","granny"]];
 const CAR_ART={sedan:{btn:"../assets/voc/race/sedan-select.webp",car:"../assets/voc/race/sedan-drive.webp"},taxi:{btn:"../assets/voc/race/taxi-select.webp",car:"../assets/voc/race/taxi-drive.webp"},sport:{btn:"../assets/voc/race/sport-select.webp",car:"../assets/voc/race/sport-drive.webp"},suv:{btn:"../assets/voc/race/suv-select.webp",car:"../assets/voc/race/suv-drive.webp"},truck:{btn:"../assets/voc/race/truck-select.webp",car:"../assets/voc/race/truck-drive.webp"}};
 for(const k in CAR_ART){const i=new Image();i.src=CAR_ART[k].car;CAR_ART[k].carI=i}
@@ -343,16 +348,24 @@ granny:{wave:"sine",f:180,r:110,cut:1200,ratio:1.25,beat:6,d:.95,vol:.07}}; // �
 const RACE_MULT={5:1,10:1.5,20:2},LV_MULT={1:1,2:1.25,3:1.5,4:1.75,5:2,6:1.25,7:1.5,8:1.75};
 const coins=()=>S.pts+S.bonus;
 const newCars=before=>CARS.filter(c=>{const n=CAR_SKILL[c[3]].need;return n>before&&n<=coins()}).map(c=>`<br>🔓 解鎖新車:<b>${c[1]}</b>`).join("");
+/* 手機平板傾斜操控:像握方向盤一樣左右轉動裝置 */
+const canTilt=()=>!!window.DeviceOrientationEvent&&(navigator.maxTouchPoints>0||"ontouchstart" in window);
+function tiltAngle(beta,gamma,screenAngle){const d=Math.PI/180,b=beta*d,g=gamma*d,a=((screenAngle%360)+360)%360;
+const v=a==90?-Math.sin(b):a==270?Math.sin(b):(a==180?1:-1)*Math.cos(b)*Math.sin(g);return -Math.asin(Math.max(-1,Math.min(1,v)))/d}
+const tiltSteer=deg=>Math.sign(deg)*Math.min(1,Math.max(0,Math.abs(deg)-4)/24);
+function useTilt(on){RC.tiltMsg="";if(!on){RC.gyro=0;return raceMenu()}const E=window.DeviceOrientationEvent,yes=()=>{RC.gyro=1;raceMenu()},no=()=>{RC.gyro=0;RC.tiltMsg="沒有取得動作感應權限,請先用按鈕操控。";raceMenu()};
+if(E&&E.requestPermission)E.requestPermission().then(r=>r=="granted"?yes():no(),no);else yes()}
 function raceMenu(){if(!(CQ&&CQ.dev)&&coins()<CAR_SKILL[CARS[RC.car][3]].need)RC.car=0;const b=(on,t,c)=>`<button class="${on?"pri":""}" style="padding:10px" onclick="${c};raceMenu()">${t}</button>`,row=h=>`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${h}</div>`;
 app.innerHTML=`<div class="top"><button onclick="home()" aria-label="返回">←</button><span>🏎️ 單字賽車</span><span></span></div><div class="card"><p class="tag" style="margin:0">看上方題目,開向下方正確的路牌。選錯車子會受損,撞 3 次就爆炸!</p></div>
 <div class="card"><b>選車</b> <span class="tag">目前 🪙 ${coins()}</span>${row(CARS.map((c,i)=>b(RC.car==i,`<div style="${!(CQ&&CQ.dev)&&coins()<CAR_SKILL[c[3]].need?"opacity:.35;filter:grayscale(1)":""}">${c[3]=="dino"?`<img src="${DINO_URI}" style="height:56px">`:c[3]=="granny"?`<img src="${GRAN_URI}" style="height:56px">`:`<img src="${CAR_ART[c[3]].btn}" alt="" style="width:84px;display:block;margin:auto">`}<div class="tag">${c[1]}</div></div><div class="tag">${!(CQ&&CQ.dev)&&coins()<CAR_SKILL[c[3]].need?"🔒 "+CAR_SKILL[c[3]].need+" 金幣解鎖":CAR_SKILL[c[3]].desc}</div>`,!(CQ&&CQ.dev)&&coins()<CAR_SKILL[c[3]].need?"void 0":`RC.car=${i}`)).join(""))}</div>
 <div class="card"><b>難度</b>${row([[5,"🌱 輕鬆 5 關 金幣×1"],[10,"🔥 挑戰 10 關 金幣×1.5"],[20,"🚀 地獄 20 關 金幣×2"]].map(d=>b(RC.n==d[0],d[1],`RC.n=${d[0]}`)).join(""))}</div>
 <div class="card"><b>單字範圍</b>${row(b(RC.all==2,"基礎題庫","RC.all=2")+b(!RC.all,"目前這一課","RC.all=0")+b(RC.all==1,"全部課程","RC.all=1"))}</div>
+${canTilt()?`<div class="card"><b>操控方式</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="${RC.gyro?"":"pri"}" style="padding:10px" onclick="useTilt(0)">🕹️ 按鈕/方向盤</button><button class="${RC.gyro?"pri":""}" style="padding:10px" onclick="useTilt(1)">📱 傾斜裝置(陀螺儀)</button></div><p class="tag">${RC.tiltMsg||(RC.gyro?"像握方向盤一樣左右轉動手機或平板。建議先鎖定螢幕旋轉;按鈕仍然可以用。":"")}</p></div>`:""}
 <button class="pri" style="width:100%" onclick="go(raceGo)">🚦 出發!(用 1 次)</button>`}
 function raceGo(){
 const pool=(RC.all==2?WORD_BANK:RC.all?Object.values(LESSONS).flatMap(d=>d.mm?[]:d.w):LESSONS[cur].w).filter(w=>w.en.length<16);let q=sh(pool);while(q.length<RC.n)q=q.concat(sh(pool));q=q.slice(0,RC.n);
 const TL={5:40,10:70,20:130}[RC.n],W=360,H=400,car=CARS[RC.car],K={...CAR_BASE,...CAR_SKILL[car[3]]},HZ=SCENE[car[3]]?SCENE[car[3]].hz:100,cl=(x,a,b)=>Math.max(a,Math.min(b,x));
-let i=0,dmg=0,sc=0,okn=0,t=TL,ph="play",rt=0,z=0,v=.22,cx=0,dist=0,tg,o,tx,toEn,star=0,rlane=1,rok=0,gas=0,brk=0,wS=0,kl=0,kr=0,last=performance.now(),shake=0,nitro=0,nt=0,pad=0,shield=K.shield,maxc=0,tilt=0,bend=0,beat=0,bn=0,eng=null,eg=null,items=[],FX=[],missed=[],t0=performance.now();
+let i=0,dmg=0,sc=0,okn=0,t=TL,ph="play",rt=0,z=0,v=.22,cx=0,dist=0,tg,o,tx,toEn,star=0,rlane=1,rok=0,gas=0,brk=0,wS=0,kl=0,kr=0,gy=0,gyOn=0,last=performance.now(),shake=0,nitro=0,nt=0,pad=0,shield=K.shield,maxc=0,tilt=0,bend=0,beat=0,bn=0,eng=null,eg=null,items=[],FX=[],missed=[],t0=performance.now();
 app.innerHTML=`<div id="rw"><div class="top" style="position:sticky;top:0;z-index:10;background:var(--bg);padding:4px 0"><button onclick="raceMenu()" aria-label="離開">←</button><span id="pg"></span><span id="tm"></span><span id="hp"></span><button id="mu" aria-label="靜音開關" style="padding:6px 10px"></button></div>
 <div class="big" id="pm" style="position:sticky;top:42px;z-index:10;font-size:1.5rem;margin:4px 0 6px;background:#fff3a8;color:#4a2c5a;border:3px solid #5b3a6b;border-radius:16px;padding:5px 8px;box-shadow:0 2px 8px #0002"></div>
 <canvas id="cv" width="${W*2}" height="${H*2}" style="width:100%;max-width:460px;display:block;margin:0 auto;border:3px solid #5b3a6b;border-radius:18px;box-shadow:4px 5px 0 #5b3a6b;touch-action:none"></canvas>
@@ -367,8 +380,12 @@ hold("#gas",()=>gas=1,()=>gas=0);hold("#brk",()=>brk=1,()=>brk=0);hold("#bl",()=
 const wh=$("#wh");let dr=0;wh.onpointerdown=e=>{dr=1;wh.setPointerCapture(e.pointerId);mv(e)};const mv=e=>{if(!dr)return;const r=wh.getBoundingClientRect();wS=cl((e.clientX-r.left-r.width/2)/(r.width*.4),-1,1)};wh.onpointermove=mv;wh.onpointerup=wh.onpointercancel=()=>{dr=0;wS=0};
 document.removeEventListener("keydown",window._rk);document.removeEventListener("keyup",window._ru);
 const kk=(e,d)=>{const k=e.key;if(k=="ArrowLeft")kl=d;else if(k=="ArrowRight")kr=d;else if(k=="ArrowUp")gas=d;else if(k=="ArrowDown")brk=d;else if(k==" "){if(d)boost()}else return;e.preventDefault()};
+const steerIn=()=>cl(wS+kr-kl+gy,-1,1);
+window.removeEventListener("deviceorientation",window._ro);
+if(RC.gyro&&canTilt()){window._ro=e=>{if(e.beta==null||e.gamma==null)return;gyOn=1;const a=screen.orientation?screen.orientation.angle:window.orientation||0;gy+=(tiltSteer(tiltAngle(e.beta,e.gamma,a))-gy)*.5};window.addEventListener("deviceorientation",window._ro);
+setTimeout(()=>{if(!gyOn&&$("#cv")&&$("#fb"))$("#fb").textContent="收不到陀螺儀訊號,請用按鈕操控"},2000)}
 window._rk=e=>kk(e,1);window._ru=e=>kk(e,0);document.addEventListener("keydown",window._rk);document.addEventListener("keyup",window._ru);
-const clean=()=>{window.MUTE=false;try{eng&&eng.stop()}catch(e){}eng=null;document.removeEventListener("keydown",window._rk);document.removeEventListener("keyup",window._ru)};
+const clean=()=>{window.MUTE=false;try{eng&&eng.stop()}catch(e){}eng=null;document.removeEventListener("keydown",window._rk);document.removeEventListener("keyup",window._ru);window.removeEventListener("deviceorientation",window._ro);gy=0};
 const hud=()=>{$("#pg").textContent=`🏁 ${Math.min(i+1,RC.n)}/${RC.n}`;$("#hp").textContent="💚".repeat(K.hp-dmg)+"💔".repeat(dmg)};
 function fin(k){ph="end";co.stop();clean();const st=k==1?Math.max(1,3-dmg):0,tot=sc=Math.round((sc+st*15)*RACE_MULT[RC.n]);
 window._over=k==0;window._again=raceGo;gameEnd(tot,"race"+RC.n,`<div class="card" style="text-align:center"><div style="font-size:3rem">${k==1?"🏁":k==2?"⏰":"💥"}</div><b>${k==1?"抵達終點!":k==2?"時間到!":"車子爆炸了…"}</b><div class="stars">${k==1?"⭐".repeat(st):"☆☆☆"}</div><div>答對 ${okn}/${RC.n} 題${k==1?`,星星獎勵 +${st*15},難度金幣 ×${RACE_MULT[RC.n]}`:",答錯的字已放進錯題殭屍谷"}</div></div>${report()}`)}
@@ -376,13 +393,13 @@ function newQ(){tg=q[i];toEn=true;spawn();star=Math.random()<.2;o=sh([tg,{en:tg.
 $("#pm").textContent=(star?"🌟 ":"")+(toEn?tg.zh:tg.en);$("#fb").textContent="";if(!toEn)say(tg.en);co.next();hud()}
 function resolve(){const l=cx<0?0:1,ok=o[l]==tg;rlane=l;rok=ok;rt=ok?1.4:1.2;ph="res";items=[];if(ok){tone(988,.15);tone(784,.3,"sine",.14,.13)}else{tone(140,.16,"square",.18);tone(95,.25,"square",.18,.17)}const mood=co.answer(ok);if(mood=="mile")em("spark",cxs(),300,40,320);if(mood=="calm")em("ring",cxs(),330,1,0);const fb=$("#fb");
 if(ok){const gn=(10+(co.state.combo>=3?5:0))*(star?2:1);sc+=gn;pop(gn);okn++;const n=co.state.combo;maxc=Math.max(maxc,n);pad=.6;confetti(W/2+(l-.5)*190,300);if(n>=2)nitro=Math.min(100,nitro+40*K.charge);if(n%3==0)shield=1;fb.textContent=(n>1?`🎉 漂亮漂移!連擊 x${n}!`:"🎉 太棒了!")+(shield?" 🛡️護盾啟動":"")+(star?" 🌟分數翻倍":"")}
-else{missed.push(tg);t=Math.max(0,t-3);if(shield){shield=0;fb.innerHTML=`🛡️ 護盾擋下了!正確是:<b>${tg.en}</b> ${tg.zh}`}else{dmg++;S.wrong[tg.en]=2;save();shake=.5;fb.innerHTML=`💥 撞到了!正確是:<b>${tg.en}</b> ${tg.zh}`;if(dmg>=K.hp){ph="boom";rt=2.4;boom()}else{hit();cx=cl(cx+(l?-.35:.35),-1.2,1.2)}}}
+else{missed.push(tg);addWrong(tg);t=Math.max(0,t-3);if(shield){shield=0;fb.innerHTML=`🛡️ 護盾擋下了!正確是:<b>${tg.en}</b> ${tg.zh}`}else{dmg++;shake=.5;fb.innerHTML=`💥 撞到了!正確是:<b>${tg.en}</b> ${tg.zh}`;if(dmg>=K.hp){ph="boom";rt=2.4;boom()}else{hit();cx=cl(cx+(l?-.35:.35),-1.2,1.2)}}}
 if(!ok)fb.innerHTML+="（-3 秒）";say(tg.en);hud()}
 function upd(dt){const m=K.v*(nt>0?1.8:pad>0?1.35:1),nb=$("#ni");nb&&nb.classList.toggle("rd",nitro>=100);nt-=dt;pad-=dt;extras(dt,m);dist+=v*m*dt;shake=Math.max(0,shake-dt*(ph=="play"));if(ph=="play"){t-=dt;if(t<=0)return fin(2);
 co.tick(dt);if(gas)v+=.4*dt;else if(brk)v-=.8*dt;else v+=(.22-v)*.8*dt;v=cl(v,.1,.6);
-cx=cl(cx+cl(wS+kr-kl,-1,1)*1.9*K.steer*dt,-1.2,1.2);z+=v*m*dt;if(z>=1){z=1;resolve()}}
+cx=cl(cx+steerIn()*1.9*K.steer*dt,-1.2,1.2);z+=v*m*dt;if(z>=1){z=1;resolve()}}
 else{v+=(.1-v)*3*dt;rt-=dt;shake=Math.max(0,shake-dt);if(rt<=0){if(ph=="boom")return fin(0);i++;if(i>=RC.n)return fin(1);newQ()}}
-parts(dt);$("#tm").textContent="⏱ "+Math.ceil(t);const w=$("#ws");if(w)w.style.transform=`rotate(${cl(wS+kr-kl,-1,1)*80}deg)`}
+parts(dt);$("#tm").textContent="⏱ "+Math.ceil(t);const w=$("#ws");if(w)w.style.transform=`rotate(${steerIn()*80}deg)`}
 const yOf=p=>HZ+(H-HZ)*Math.pow(p,1.7),hw=y=>28+162*(y-HZ)/(H-HZ),rr=(x,y,w,h,r)=>{c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)};
 function sign(l,p,col,txt){const y=yOf(p),tt=(y-HZ)/(H-HZ),s=.22+.78*tt,x=W/2+(l-.5)*Math.max(hw(y),108*s)+bx(y),bw=100*s,bh=64*s,by=y-70*s;
 c.strokeStyle="#5b3a6b";c.lineWidth=Math.max(1,4*s);c.beginPath();c.moveTo(x,y);c.lineTo(x,by+bh/2);c.stroke();c.fillStyle=col;rr(x-bw/2,by-bh/2,bw,bh,12*s);c.fill();c.stroke();
@@ -405,10 +422,10 @@ else if(p.k=="ring"){c.strokeStyle=`rgba(255,225,160,${1-f})`;c.lineWidth=9*(1-f
 else{c.globalAlpha=Math.min(1,2*(1-f));c.textAlign="center";c.textBaseline="middle";if(p.k=="txt"){c.font="bold 32px sans-serif";c.lineWidth=5;c.strokeStyle="#7a4b00";c.fillStyle="#fff27a";c.strokeText(p.t,p.x,p.y);c.fillText(p.t,p.x,p.y)}else{c.font="28px serif";c.fillText(p.t,p.x,p.y)}c.globalAlpha=1}})}
 function drawCar(x,y){const w=136,ty=car[3],col=car[2],Hh={truck:76,suv:66,sport:46,sedan:56,taxi:56}[ty];c.save();c.translate(x+(shake?Math.sin(shake*90)*6:0),y);INK=0;
 let g=c.createRadialGradient(0,0,5,0,0,w*.75);g.addColorStop(0,"rgba(0,0,0,.6)");g.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=g;c.beginPath();c.ellipse(0,3,w*.75,15,0,0,7);c.fill();
-const art=CAR_ART[ty];if(art&&art.carI.complete&&art.carI.width){const sw=ty=="sport"?176:136,sh2=sw*art.carI.height/art.carI.width,top=-sh2-8;c.rotate(cl(wS+kr-kl,-1,1)*.04);c.translate(0,Math.sin(dist*14)*1.5);c.drawImage(art.carI,-sw/2,top,sw,sh2);
+const art=CAR_ART[ty];if(art&&art.carI.complete&&art.carI.width){const sw=ty=="sport"?176:136,sh2=sw*art.carI.height/art.carI.width,top=-sh2-8;c.rotate(steerIn()*.04);c.translate(0,Math.sin(dist*14)*1.5);c.drawImage(art.carI,-sw/2,top,sw,sh2);
 const L={sedan:[[.115,.66],[.885,.66]],taxi:[[.127,.67],[.873,.67]],sport:[[.5,.67]],suv:[[.11,.53],[.89,.53]],truck:[[.13,.75],[.87,.75]]}[ty];c.globalCompositeOperation="lighter";
 L.forEach(q=>{const x=-sw/2+q[0]*sw,y=top+q[1]*sh2,rad=brk?30:10,g=c.createRadialGradient(x,y,1,x,y,rad);g.addColorStop(0,brk?"rgba(255,70,50,1)":"rgba(255,40,30,.45)");g.addColorStop(1,"rgba(255,0,0,0)");c.fillStyle=g;c.fillRect(x-rad,y-rad,rad*2,rad*2)});c.restore();return}
-if(ty=="dino"||ty=="granny"){const im=ty=="dino"?DINOI:GRANI,sw=156;if(im.complete){c.rotate(cl(wS+kr-kl,-1,1)*.09);if(brk){c.shadowColor="#ff6b5e";c.shadowBlur=28;c.globalAlpha=.9}c.drawImage(im,-sw/2,-sw+8+Math.sin(dist*14)*3,sw,sw);c.shadowBlur=0;c.globalAlpha=1;if((dmg>=1||ph=="boom")&&HFI2.complete)c.drawImage(HFI2,sw/2-58,-sw-14,64,64*HFI2.height/HFI2.width)}c.restore();return}
+if(ty=="dino"||ty=="granny"){const im=ty=="dino"?DINOI:GRANI,sw=156;if(im.complete){c.rotate(steerIn()*.09);if(brk){c.shadowColor="#ff6b5e";c.shadowBlur=28;c.globalAlpha=.9}c.drawImage(im,-sw/2,-sw+8+Math.sin(dist*14)*3,sw,sw);c.shadowBlur=0;c.globalAlpha=1;if((dmg>=1||ph=="boom")&&HFI2.complete)c.drawImage(HFI2,sw/2-58,-sw-14,64,64*HFI2.height/HFI2.width)}c.restore();return}
 [-w/2-5,w/2-11].forEach(sx=>{c.fillStyle=lg(sx,0,sx+16,0,["#08080c","#33333d","#08080c"]);rr(sx,-48,16,48,5);c.fill()});
 if(ty=="truck"){c.fillStyle=lg(0,-Hh-30,0,-10,["#9aa3ad","#6e7782","#454c55"]);rr(-w*.46,-Hh-30,w*.92,Hh+18,6);c.fill();c.strokeStyle="#2c323a55";c.lineWidth=2;for(let k=-3;k<=3;k++){c.beginPath();c.moveTo(k*17,-Hh-26);c.lineTo(k*17,-18);c.stroke()}c.fillStyle=lg(0,-Hh-48,0,-Hh-28,[mix(col,.3),col]);rr(-w*.34,-Hh-48,w*.68,22,7);c.fill()}
 else{c.fillStyle=lg(0,-Hh-10,0,-8,[mix(col,.38),col,mix(col,-.5)]);rr(-w/2,-Hh-10,w,Hh,17);c.fill();
@@ -479,7 +496,7 @@ eng={set(sp,on){const hz=P.f+sp*P.r;o1.frequency.value=hz;o2.frequency.value=hz*
 function puff(x,y,col,r,vy){FX.push({x,y,vx:(Math.random()-.5)*50,vy,l:0,m:.5,r,col})}
 function confetti(x,y){for(let k=0;k<40;k++)FX.push({x,y,vx:(Math.random()-.5)*300,vy:-Math.random()*220,l:0,m:1.2,r:4,col:["#ff5d73","#ffd23f","#4fc3f7","#7bd88f","#b48ee0"][k%5],g:380,sq:1})}
 function spawn(){items=[0,.15,.3].map(d=>({p:-d,x:[-.85,-.4,0,.4,.85][Math.random()*5|0],k:["coin","coin","box","pad"][Math.random()*4|0]}))}
-function extras(dt,m){const s=cl(wS+kr-kl,-1,1),x=cxs();tilt+=(s-tilt)*Math.min(1,8*dt);bend+=(Math.sin(dist*.8)*34-bend)*Math.min(1,3*dt);
+function extras(dt,m){const s=steerIn(),x=cxs();tilt+=(s-tilt)*Math.min(1,8*dt);bend+=(Math.sin(dist*.8)*34-bend)*Math.min(1,3*dt);
 if(eng)eng.set(v*m,!window.MUTE&&!document.hidden);
 beat-=dt;if(beat<=0){const fin=i==RC.n-1;beat=.3/(fin?1.25:1);tone([523,659,784,659,587,698,880,698][bn++%8],.14,"triangle",.035)}
 if(ph=="play"){if(Math.abs(s)>.3){if(nt<=0)nitro=Math.min(100,nitro+22*K.charge*dt);if(Math.random()<dt*25)puff(x-s*40,392,"255,255,255",8,20)}
@@ -507,7 +524,7 @@ function whack(){const W=LESSONS[cur].w.filter(w=>w.en.length<12&&w.zh.length<9)
 app.innerHTML=`<div class="top"><span id="t">⏱ 30</span><span id="sc">🔨 0</span></div><div class="big" id="tg" style="font-size:1.6rem;background:#fff3a8;color:#4a2c5a;border:3px solid #5b3a6b;border-radius:20px 14px 22px 12px;padding:8px"></div><div id="holes" class="mem" style="grid-template-columns:repeat(3,1fr)"></div><p class="tag" style="text-align:center">打中符合中文的英文地鼠!答錯扣 2 分、扣 3 秒</p>`;
 function round(){const a=sh(W);tgt=a[0];const set=[tgt,...a.slice(1).filter(x=>!dup(x,tgt)).slice(0,3)],pos=sh([0,1,2,3,4,5,6,7,8]).slice(0,set.length);$("#tg").textContent=tgt.zh;say(tgt.en);let h="";
 for(let k=0;k<9;k++){const m=pos.indexOf(k);h+=m<0?`<button disabled style="min-height:84px;background:#c9a26b;opacity:.6">🕳️</button>`:`<button class="mole" style="min-height:84px;background:#ffe3c2" data-i="${m}">🐹<div class="tag">${set[m].en}</div></button>`}
-$("#holes").innerHTML=h;document.querySelectorAll(".mole").forEach(b=>b.onclick=()=>{const ok=set[+b.dataset.i]==tgt;if(ok){sc+=10;beep(1)}else{sc=Math.max(0,sc-2);beep(0);t=Math.max(0,t-3);$("#t").textContent="⏱ "+t}$("#sc").textContent="🔨 "+sc;round()});
+$("#holes").innerHTML=h;document.querySelectorAll(".mole").forEach(b=>b.onclick=()=>{const ok=set[+b.dataset.i]==tgt;if(ok){sc+=10;beep(1)}else{addWrong(tgt);sc=Math.max(0,sc-2);beep(0);t=Math.max(0,t-3);$("#t").textContent="⏱ "+t}$("#sc").textContent="🔨 "+sc;round()});
 clearTimeout(window._r);window._r=setTimeout(()=>{if($("#holes"))round()},3500)}
 round();const iv=setInterval(()=>{t--;if(!$("#t")){clearInterval(iv);return}$("#t").textContent="⏱ "+t;if(t<=0){clearInterval(iv);clearTimeout(window._r);gameEnd(sc,"whack")}},1000)}
 const HF_URI="../assets/voc/characters/hf-happy.webp",HF2_URI="../assets/voc/characters/hf-sad.webp",DINO_URI="../assets/voc/race/dino-car.webp",GRAN_URI="../assets/voc/race/granny-car.webp",BGD_URI="../assets/voc/race/dino-scene.webp",BGG_URI="../assets/voc/race/granny-scene.webp";
@@ -531,7 +548,7 @@ const sl=sh([0,1,2,3,4,5,6,7,8]).slice(0,3),lt=sh([ch,...sh("abcdefghijklmnopqrs
 const mice=sh(ASSETS.moles);$("#mf").innerHTML=sl.map((k,i)=>`<button class="spr mouse mole" data-l="${lt[i]}" aria-label="${lt[i]}" style="left:${[15.5,38.5,61.5,84.5][k%4]-10.25}%;bottom:${[55.5,30.5,5.5][Math.floor(k/4)]}%;cursor:inherit"><img src="../${mice[i%mice.length]}" alt=""><span class="let">${lt[i].toUpperCase()}</span></button>`).join("");
 document.querySelectorAll("#mf .mole").forEach(b=>b.onclick=e=>hit(b,e))}
 function end(o){endSwat(sc,hits,o)}
-function miss(){if(lock||!$("#hp"))return;lock=1;hp--;beep(0);$("#hp").textContent="❤️".repeat(Math.max(hp,0))+"🖤".repeat(3-Math.max(hp,0));fx($("#ar"),$("#ar").clientWidth/2,60,"❌");if(hp<=0)return setTimeout(()=>end(1),800);setTimeout(show,700)}
+function miss(){if(lock||!$("#hp"))return;lock=1;addWrong(W[wi]);hp--;beep(0);$("#hp").textContent="❤️".repeat(Math.max(hp,0))+"🖤".repeat(3-Math.max(hp,0));fx($("#ar"),$("#ar").clientWidth/2,60,"❌");if(hp<=0)return setTimeout(()=>end(1),800);setTimeout(show,700)}
 function hit(b,e){if(lock)return;const ar=$("#ar"),r=ar.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top,s2=document.createElement("div");s2.className="slip";s2.textContent="🔨";s2.style.left=X+"px";s2.style.top=Y+"px";ar.appendChild(s2);
 if(b.dataset.l!=L0)return miss();lock=1;hits++;sc+=5;li++;beep(1);setTimeout(()=>fx(ar,X,Y,"😵⭐"),150);$("#sc").textContent="🔨 "+sc;
 if(li>=W[wi].en.length){sc+=15;$("#sp").textContent=W[wi].en.split("").join(" ");say(W[wi].en);wi++;li=0;if(wi>=W.length)return setTimeout(()=>end(0),1000);return setTimeout(show,1200)}setTimeout(show,500)}
