@@ -232,7 +232,7 @@ function dayCounts(){const day=new Date().toDateString();if(!S.daily||S.daily.d!
 function end(){
 const paid=G.paid;
 if(paid)S.tk=(S.tk||0)+1;const acc=G.first/G.total,st=acc>=.9?3:acc>=.6?2:1,lucky=paid&&Math.random()<.25;const before=coins();let p=paid?Math.round(G.pts*LV_MULT[G.lv])*(lucky?2:1):0;S.pts+=p;
-const pr=S.prog[G.L]=S.prog[G.L]||{};pr[G.lv]=Math.max(pr[G.lv]||0,st);save();
+if(!G.review){const pr=S.prog[G.L]=S.prog[G.L]||{};pr[G.lv]=Math.max(pr[G.lv]||0,st)}save(); /* 殭屍谷是跨課複習,不算任何一課過關 */
 send({type:"level",lesson:G.L,level:G.lv,stars:st,first:G.first,total:G.total,pts:p,wrong:Object.keys(S.wrong).join("|")});
 app.innerHTML=`<div class="stars">${"⭐".repeat(st)}</div><h2 style="text-align:center">過關!</h2><div class="card" style="text-align:center">首次答對 ${G.first}/${G.total}<br>收集 <b>${p}</b> 金幣 🪙(本關 ×${LV_MULT[G.lv]})${newCars(before)}${lucky?"<br>🌟 幸運星星!金幣翻倍!":""}<br>${G.total} 個字全部學會<br>${paid?"🎟️ 獲得 1 次加碼遊戲":"今天這關已領滿 3 次，本次不掉落獎勵"}</div><button class="pri" style="width:100%" onclick="home()">回地圖</button>`;say("Great job")}
 
